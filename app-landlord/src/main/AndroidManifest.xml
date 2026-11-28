@@ -59,6 +59,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.tenant.LandlordTenantsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.tenant.LandlordTenantDetailActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.billing.LandlordMeterReadingsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

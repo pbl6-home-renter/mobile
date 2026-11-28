@@ -8,10 +8,13 @@
 | Core Data | Hoàn thành chuẩn hóa (Hướng B) | AI & Dev | Đảm bảo 100% dùng chung: TokenDataStore, AppDataStore, SessionManager, BaseRepository, AuthRepository, UserRepository, AdministrativeUnitsRepository (In-Memory Cache & Snapshot Fallback) |
 | Core UI | Hoàn thành | AI & Dev | Đã chuẩn hóa thang đo Spacing 4dp, 50 icon Lucide, `RentifyTextField`, `Widget.Rentify.PillButton`, Card style và Empty/Error State dùng chung |
 | App Tenant | Hoàn thành | AI & Dev | Đã chuẩn hóa toàn diện layout, `LoginRequiredSheet`, `TenantLoadingView` (Full-Screen Blur Overlay), Realtime Chat Socket.IO v4, và nâng cấp giao diện Tab Tin nhắn (Search debounce 300ms, Filter Chips, Avatar bảng màu cố định, Skeleton 5 dòng) |
-| App Landlord | Đang nâng cấp (Phần 5/6 hoàn thành) | AI & Dev | Đã hoàn thành Phần 1 (`feature/landlord-property-room-detail`), Phần 2 (`feature/landlord-rate-billing-settings`), Phần 3 (`feature/landlord-contracts-upgrade`), Phần 4 (`feature/landlord-meters-invoices-issues`) và Phần 5 (`feature/landlord-chat-sync`); chuẩn bị Phần 6 (`feature/landlord-dashboard-notifications-profile`) |
+| App Landlord | Đang nâng cấp (Phần 5/6 hoàn thành + Khách thuê) | AI & Dev | Đã hoàn thành Phần 1–5 (`feature/landlord-property-room-detail`, `feature/landlord-rate-billing-settings`, `feature/landlord-contracts-upgrade`, `feature/landlord-meters-invoices-issues`, `feature/landlord-chat-sync`) và màn Khách thuê (`feature/landlord-tenants`); các phase đồng bộ web còn lại: Dashboard, Thông báo, Hồ sơ, đồng bộ core UI, đối chiếu chi tiết tòa/phòng (xem `landlord_app_sync_plan.md`) |
 
 ## 2. Quyết định
 <!-- Mới nhất ở trên. Mỗi mục 2–4 dòng -->
+### 2026-11-28 – Màn Khách thuê cho Landlord: gộp hai `scope` ở phía app, tra tên phòng qua `GET /rooms/{id}`
+- **Lý do:** Web landlord có màn Khách thuê (lọc Tất cả/Đang ở/Đã rời, lịch sử thuê) mà app chưa có. Spec `GET /contracts/tenants` chỉ lọc một `scope` (`current`/`history`) mỗi lần nên tab "Tất cả" gọi cả hai rồi gộp; lịch sử thuê chỉ có `roomId` nên tên phòng/tòa tra thêm qua `GET /rooms/{id}`. Không làm "Báo cáo vi phạm" của web vì spec không có endpoint.
+- **Ảnh hưởng:** `:core-network` thêm `ContractTenantDtos.kt` và 2 endpoint vào `ContractApiService`; `:app-landlord` thêm `ui/tenant` (danh sách, chi tiết, ViewModel, Factory, Adapter), `LandlordTenantRepository(Impl)`, thẻ "Khách thuê" ở `OperationsHubFragment` (thẻ cũ đổi tên "Hợp đồng"). Chưa kiểm thử trên máy với server thật.
 ### 2026-11-25 – Khu vực phổ biến toàn quốc theo vị trí & BottomSheet xin quyền dùng chung (`RentifyPermissionBottomSheet`)
 - **Lý do:** Thay thế danh sách khu vực phổ biến hardcode Đà Nẵng bằng dữ liệu toàn quốc từ `AdministrativeUnitsRepository`: ưu tiên lấy danh sách phường/xã theo tỉnh hiện tại nếu có vị trí (dùng `LocationManager` + `Geocoder`, không thêm thư viện Gradle) và fallback về các thành phố lớn khi chưa có vị trí. Đồng thời chuẩn hóa BottomSheet xin quyền 3 trạng thái trong `:core-ui` để tái sử dụng cho các quyền khác về sau.
 - **Ảnh hưởng:** `:core-ui` bổ sung `RentifyPermissionBottomSheet`, `bottom_sheet_permission.xml` và 3 vector minh họa vị trí; `:app-tenant` thêm quyền vị trí trong `AndroidManifest.xml`, bổ sung `TenantAppPreferences` (lưu cờ đã hỏi quyền lần đầu), `TenantLocationResolver`, cập nhật `PopularAreaAdapter`, `ExploreViewModel(Factory)` và `ExploreFragment`.
@@ -257,6 +260,7 @@
 
 ## 4. Nhật ký thay đổi lớn
 <!-- Chỉ thay đổi đáng kể, kèm link PR -->
+- 2026-11-28 – Triển khai màn Khách thuê cho `:app-landlord` (danh sách, chi tiết, lịch sử thuê) trên nhánh `feature/landlord-tenants`, biên dịch thành công APK debug.
 - 2026-11-19 – Đồng bộ và nâng cấp phân hệ Chat của `:app-landlord` (tìm kiếm, tạo chat 1:1 & nhóm, trả lời tin nhắn, ảnh đính kèm, quản lý thành viên/đổi tên/rời nhóm và Dropdown chọn Hóa đơn/Hợp đồng khi gửi Bot nhắc nhở) trên nhánh `feature/landlord-chat-sync`.
 - 2026-11-19 – Nâng cấp phân hệ Điện nước (chọn kỳ tháng, chỉ số cũ, nhập chi tiết & ảnh công tơ), Hóa đơn (lọc theo tòa nhà/kỳ, cập nhật phí khác) và Sự cố (chủ trọ báo sự cố mới) trên nhánh `feature/landlord-meters-invoices-issues`.
 - 2026-11-19 – Nâng cấp phân hệ Hợp đồng Landlord (quy trình 3 bước áp mẫu, sinh PDF nháp, upload bản ký thật, sửa số xe/ghi chú, lọc theo tòa nhà và quyết toán cọc chuyển khoản) trên nhánh `feature/landlord-contracts-upgrade`.
@@ -458,3 +462,9 @@
     - **Vị trí:** `mobile/core-network/.../api/UserApiService.kt` (`getUsersContacts`), `mobile/app-tenant/.../data/repository/TenantChatRepositoryImpl.kt` (`getChatContacts`).
     - **Nguyên nhân:** Endpoint mới `GET /users/contacts` (lấy người liên quan khi `q` trống và tìm theo tên/email khi có `q`) đang được BE cập nhật, nên app tạm fallback sang `/users/directory` nếu gặp HTTP 404 khi có từ khóa `q`.
     - **Điều kiện dọn dẹp:** Khi BE triển khai và cập nhật `GET /users/contacts` vào `api-doc`, xóa nhánh fallback `result.code == 404` trong `TenantChatRepositoryImpl.getChatContacts`.
+
+33. **[CHỜ DỌN DẸP] Tra tên phòng/tòa từng lần cư trú qua `GET /rooms/{id}` trong chi tiết khách thuê**:
+    - **Vị trí:** `mobile/app-landlord/.../ui/tenant/TenantDetailViewModel.kt` (`buildUiModel`), `TenantMembershipAdapter.kt`.
+    - **Nguyên nhân:** `ContractTenantMembershipResponseDto` chỉ có `roomId`, không có tên phòng/tòa nên app gọi thêm `GET /rooms/{id}` cho mỗi phòng khác nhau; lỗi thì hiện "Phòng chưa rõ tên".
+    - **Điều kiện dọn dẹp:** Khi BE trả `roomName`/`buildingName` trong membership, bỏ `LandlordRoomRepository` khỏi `TenantDetailViewModel` và đọc trực tiếp từ response.
+

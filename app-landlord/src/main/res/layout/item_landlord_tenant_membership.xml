@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginVertical="@dimen/spacing_sm"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="@color/rentify_surface"
+    app:cardCornerRadius="@dimen/radius_lg"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/rentify_divider"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_md">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvRoomName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:maxLines="1"
+                android:textColor="@color/rentify_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="Phòng DTN 101" />
+
+            <TextView
+                android:id="@+id/tvStayBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_sm"
+                android:background="@drawable/bg_badge_pill"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:paddingHorizontal="@dimen/spacing_smd"
+                android:paddingVertical="@dimen/spacing_xs"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="Đang lưu trú" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvBuildingName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_2xs"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:textColor="@color/rentify_text_secondary"
+            android:textSize="12sp"
+            tools:text="Nhà Trọ Destiny" />
+
+        <TextView
+            android:id="@+id/tvPeriod"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:textColor="@color/rentify_text_primary"
+            android:textSize="13sp"
+            tools:text="18/11/2026 → Hiện tại" />
+
+        <TextView
+            android:id="@+id/tvContractStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:background="@drawable/bg_badge_pill"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:paddingHorizontal="@dimen/spacing_smd"
+            android:paddingVertical="@dimen/spacing_xs"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="Đang hiệu lực" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

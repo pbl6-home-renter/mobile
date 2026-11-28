@@ -7,6 +7,7 @@ import com.rentify.app.landlord.databinding.FragmentOperationsHubBinding
 import com.rentify.app.landlord.ui.billing.LandlordInvoicesActivity
 import com.rentify.app.landlord.ui.billing.LandlordMeterReadingsActivity
 import com.rentify.app.landlord.ui.contract.LandlordContractsActivity
+import com.rentify.app.landlord.ui.tenant.LandlordTenantsActivity
 
 class OperationsHubFragment : BaseFragment<FragmentOperationsHubBinding>(FragmentOperationsHubBinding::inflate) {
 
@@ -15,6 +16,10 @@ class OperationsHubFragment : BaseFragment<FragmentOperationsHubBinding>(Fragmen
 
         binding.cardHubContracts.setOnClickListener {
             startActivity(Intent(requireContext(), LandlordContractsActivity::class.java))
+        }
+
+        binding.cardHubTenants.setOnClickListener {
+            startActivity(LandlordTenantsActivity.newIntent(requireContext()))
         }
 
         binding.cardHubMeters.setOnClickListener {
