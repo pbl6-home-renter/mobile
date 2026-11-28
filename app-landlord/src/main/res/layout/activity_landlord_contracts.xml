@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_sm"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Quản lý Hợp đồng"
             android:textColor="@color/rentify_text_primary"
             android:textSize="18sp"
@@ -43,7 +43,7 @@
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:paddingHorizontal="@dimen/spacing_smd"
             android:text="+ Tạo hợp đồng"
             android:textSize="12sp"
@@ -78,7 +78,7 @@
                 android:id="@+id/etSearchContract"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1"
@@ -103,7 +103,7 @@
                 android:id="@+id/actvFilterContractBuilding"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="none"
                 android:paddingVertical="@dimen/spacing_sm"
                 android:text="Tất cả tòa nhà"
@@ -136,7 +136,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Tất cả"
                 android:textSize="12sp" />
 
@@ -145,7 +145,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Bản nháp"
                 android:textSize="12sp" />
 
@@ -154,7 +154,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Đang hiệu lực"
                 android:textSize="12sp" />
 
@@ -163,7 +163,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Đã chấm dứt"
                 android:textSize="12sp" />
 
@@ -172,7 +172,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Hết hạn"
                 android:textSize="12sp" />
         </com.google.android.material.chip.ChipGroup>
@@ -238,7 +238,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_smd"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Chưa có hợp đồng nào"
                     android:textColor="@color/rentify_text_primary"
                     android:textSize="16sp"
@@ -249,7 +249,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_xs"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Nhấn '+ Tạo hợp đồng' để lập hợp đồng nháp mới cho phòng trống"
                     android:textAlignment="center"
                     android:textColor="@color/rentify_text_muted"

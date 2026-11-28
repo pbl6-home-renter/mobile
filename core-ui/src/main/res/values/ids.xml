@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="tag_clear_focus_on_touch_outside" type="id" />
+    <item name="tag_clear_focus_excluded_views" type="id" />
+</resources>

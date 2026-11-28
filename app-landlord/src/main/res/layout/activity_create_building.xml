@@ -60,7 +60,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:lineSpacingExtra="2dp"
                         android:text="Tòa nhà sau khi gửi yêu cầu sẽ được Admin xét duyệt thông tin pháp lý. Sau khi duyệt, bạn có thể tạo phòng và phát hành hóa đơn."
                         android:textColor="@color/rentify_text_secondary"
@@ -85,7 +85,7 @@
                     android:id="@+id/etBuildingName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="textCapWords"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -107,7 +107,7 @@
                     android:id="@+id/actvProvince"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="none"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -130,7 +130,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:enabled="false"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="none"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -152,7 +152,7 @@
                     android:id="@+id/etAddress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="textCapWords"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -163,7 +163,7 @@
                 style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Gửi yêu cầu phê duyệt"
                 android:textSize="15sp"
                 android:textStyle="bold"

@@ -8,15 +8,15 @@
 
     <!-- Slide 1 -->
     <string name="onboarding_title_1">Quản lý phòng trọ tập trung</string>
-    <string name="onboarding_desc_1">Theo dõi toàn bộ tòa nhà, phòng trọ và hợp đồng thuê chi trong một ứng dụng duy nhất.</string>
+    <string name="onboarding_desc_1">Quản lý tòa nhà, phòng trọ và hợp đồng trên một ứng dụng.</string>
 
     <!-- Slide 2 -->
     <string name="onboarding_title_2">Hóa đơn tự động</string>
-    <string name="onboarding_desc_2">Chốt số điện nước bằng camera, hệ thống tự tính và phát hành hóa đơn kèm mã VietQR.</string>
+    <string name="onboarding_desc_2">Chốt điện nước bằng camera, tự động tính tiền kèm mã VietQR.</string>
 
     <!-- Slide 3 -->
     <string name="onboarding_title_3">Kết nối trực tiếp với khách thuê</string>
-    <string name="onboarding_desc_3">Trò chuyện, xử lý sự cố và theo dõi công nợ ngay trong ứng dụng.</string>
+    <string name="onboarding_desc_3">Nhắn tin, xử lý sự cố và theo dõi công nợ dễ dàng.</string>
 
     <!-- Auth -->
     <string name="auth_login_subtitle">Chào mừng chủ trọ quay trở lại!</string>

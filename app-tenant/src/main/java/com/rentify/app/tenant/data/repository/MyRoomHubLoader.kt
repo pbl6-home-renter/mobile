@@ -6,6 +6,7 @@ import com.rentify.app.core.network.api.ContractApiService
 import com.rentify.app.core.network.api.InvoiceApiService
 import com.rentify.app.core.network.api.IssueApiService
 import com.rentify.app.core.network.client.NetworkClient
+import com.rentify.app.core.network.dto.contract.ContractMyListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceMyListResponseDto
 import com.rentify.app.core.network.dto.room.MyRoomHubItemDto
 import com.rentify.app.core.network.dto.room.MyRoomHubResponseDto
@@ -41,6 +42,46 @@ class MyRoomHubLoader(
             is NetworkResult.NetworkError -> result
             is NetworkResult.UnknownError -> result
         }
+    }
+
+    suspend fun loadForContract(contract: ContractMyListResponseDto): MyRoomHubResponseDto = coroutineScope {
+        val userId = currentUserId()
+        val detail = async { roomRepository.getRoomDetail(contract.roomId) }
+        val invoice = async { latestInvoiceOf(contract.id) }
+        val roommates = async { roommatesOf(contract.id, userId) }
+        val activeIssues = async { activeIssueCountOf(contract.roomId) }
+
+        val roomDetail = (detail.await() as? NetworkResult.Success)?.data?.data
+        val landlord = roomDetail?.landlord
+
+        MyRoomHubResponseDto(
+            room = RoomHubRoomDto(
+                id = contract.roomId,
+                name = contract.roomName.ifBlank { roomDetail?.name.orEmpty() },
+                area = roomDetail?.area,
+                rentPrice = contract.rentPrice.toLong(),
+                buildingId = roomDetail?.buildingId.orEmpty(),
+                buildingName = contract.buildingName.ifBlank { roomDetail?.buildingName.orEmpty() },
+                address = listOfNotNull(roomDetail?.address, roomDetail?.ward, roomDetail?.province)
+                    .filter { it.isNotBlank() }
+                    .joinToString(", "),
+                photoUrls = roomDetail?.photoUrls.orEmpty()
+            ),
+            landlord = landlord?.let {
+                RoomHubLandlordDto(id = it.id, name = it.name, phone = it.phone, avatarUrl = it.avatarUrl)
+            },
+            contract = RoomHubContractDto(
+                id = contract.id,
+                contractCode = contract.contractCode,
+                rentalType = contract.rentalType.orEmpty(),
+                startDate = contract.startDate,
+                endDate = contract.endDate,
+                status = contract.status
+            ),
+            currentInvoice = invoice.await(),
+            roommates = roommates.await(),
+            activeIssuesCount = activeIssues.await()
+        )
     }
 
     private suspend fun MyRoomHubItemDto.toHub(userId: String?): MyRoomHubResponseDto = coroutineScope {

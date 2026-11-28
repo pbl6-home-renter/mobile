@@ -3,11 +3,11 @@ package com.rentify.app.tenant.ui.search
 import android.content.res.ColorStateList
 import android.graphics.Color
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
 import coil.load
 import com.rentify.app.core.network.dto.room.RoomPublicListResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseListAdapter
-import com.rentify.app.core.ui.base.simpleDiff
 import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.core.ui.extension.toVnd
 import com.rentify.app.tenant.R
@@ -19,7 +19,7 @@ class SearchResultAdapter(
     private val onFavoriteClick: (RoomPublicListResponseDto) -> Unit
 ) : BaseListAdapter<RoomPublicListResponseDto, ItemRoomSearchResultBinding>(
     inflate = ItemRoomSearchResultBinding::inflate,
-    diffCallback = simpleDiff { oldItem, newItem -> oldItem.id == newItem.id }
+    diffCallback = SEARCH_DIFF_CALLBACK
 ) {
 
     override fun bind(binding: ItemRoomSearchResultBinding, item: RoomPublicListResponseDto, position: Int) {
@@ -48,6 +48,30 @@ class SearchResultAdapter(
 
         binding.tvRentPrice.text = item.rentPrice.toVnd()
 
+        bindFavorite(binding, item)
+
+        binding.root.setOnSingleClickListener {
+            onRoomClick(item)
+        }
+    }
+
+    override fun bindPayloads(
+        binding: ItemRoomSearchResultBinding,
+        item: RoomPublicListResponseDto,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.contains(PAYLOAD_FAVORITE)) {
+            bindFavorite(binding, item)
+            binding.root.setOnSingleClickListener {
+                onRoomClick(item)
+            }
+        } else {
+            bind(binding, item, position)
+        }
+    }
+
+    private fun bindFavorite(binding: ItemRoomSearchResultBinding, item: RoomPublicListResponseDto) {
         if (item.isFavorited) {
             binding.btnFavorite.setBackgroundResource(R.drawable.bg_heart_btn_default)
             binding.ivFavoriteIcon.setImageResource(CoreUiR.drawable.ic_heart_filled)
@@ -60,12 +84,37 @@ class SearchResultAdapter(
             binding.btnFavorite.contentDescription = "Lưu phòng"
         }
 
-        binding.root.setOnSingleClickListener {
-            onRoomClick(item)
-        }
-
         binding.btnFavorite.setOnSingleClickListener {
             onFavoriteClick(item)
+        }
+    }
+
+    companion object {
+        private const val PAYLOAD_FAVORITE = "favorite"
+
+        private val SEARCH_DIFF_CALLBACK = object : DiffUtil.ItemCallback<RoomPublicListResponseDto>() {
+            override fun areItemsTheSame(
+                oldItem: RoomPublicListResponseDto,
+                newItem: RoomPublicListResponseDto
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: RoomPublicListResponseDto,
+                newItem: RoomPublicListResponseDto
+            ): Boolean = oldItem == newItem
+
+            override fun getChangePayload(
+                oldItem: RoomPublicListResponseDto,
+                newItem: RoomPublicListResponseDto
+            ): Any? {
+                return if (oldItem.isFavorited != newItem.isFavorited &&
+                    oldItem.copy(isFavorited = newItem.isFavorited) == newItem
+                ) {
+                    PAYLOAD_FAVORITE
+                } else {
+                    null
+                }
+            }
         }
     }
 }

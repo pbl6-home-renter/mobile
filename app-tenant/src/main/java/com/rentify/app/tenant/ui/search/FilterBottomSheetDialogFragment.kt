@@ -48,7 +48,7 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
     private var selectedGenderPolicy: String = RoomFilter.default().genderPolicy
 
     private val regularTypeface: Typeface? by lazy {
-        context?.let { ResourcesCompat.getFont(it, CoreUiR.font.plus_jakarta_sans) }
+        context?.let { ResourcesCompat.getFont(it, CoreUiR.font.be_vietnam_pro) }
     }
 
     private val boldTypeface: Typeface? by lazy {

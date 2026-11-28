@@ -17,7 +17,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Thanh lý &amp; Quyết toán tiền cọc"
         android:textColor="@color/rentify_text_primary"
         android:textSize="18sp"
@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_xs"
         android:layout_marginBottom="@dimen/spacing_md"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Tính toán số tiền hoàn trả cho khách thuê sau khi trừ các chi phí phát sinh."
         android:textColor="@color/rentify_text_secondary"
         android:textSize="13sp" />
@@ -50,7 +50,7 @@
             android:id="@+id/etOriginalDeposit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="number"
             android:textColor="@color/rentify_text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -72,7 +72,7 @@
             android:id="@+id/etDeductionsAmount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="number"
             android:text="0"
             android:textColor="@color/rentify_text_primary" />
@@ -95,7 +95,7 @@
             android:id="@+id/etDeductionsReason"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="textCapSentences"
             android:textColor="@color/rentify_text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -117,7 +117,7 @@
             android:id="@+id/etRefundAmount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="number"
             android:textColor="@color/rentify_text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -139,7 +139,7 @@
             android:id="@+id/actvPaymentMethod"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="none"
             android:textColor="@color/rentify_text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -168,7 +168,7 @@
                 android:id="@+id/etRefundBankCode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="textCapCharacters"
                 android:textColor="@color/rentify_text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -189,7 +189,7 @@
                 android:id="@+id/etRefundAccountNumber"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="number"
                 android:textColor="@color/rentify_text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -210,7 +210,7 @@
                 android:id="@+id/etRefundAccountHolder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="textCapCharacters"
                 android:textColor="@color/rentify_text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -233,7 +233,7 @@
             android:id="@+id/etSettlementNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="textCapSentences"
             android:textColor="@color/rentify_text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -244,7 +244,7 @@
         style="@style/Widget.Material3.Button"
         android:layout_width="match_parent"
         android:layout_height="50dp"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Xác nhận quyết toán cọc"
         android:textSize="14sp"
         android:textStyle="bold"

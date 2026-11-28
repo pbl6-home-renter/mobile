@@ -26,7 +26,7 @@
         android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:ellipsize="end"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:maxLines="1"
         android:textColor="@color/rentify_chip_text"
         android:textSize="15sp"

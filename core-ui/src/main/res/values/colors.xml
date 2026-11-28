@@ -132,4 +132,13 @@
     <color name="rentify_message_info_border">#818CF8</color>
     <color name="rentify_message_info_accent">#4F46E5</color>
     <color name="rentify_message_info_text">#3730A3</color>
+
+    <!-- Location Permission Illustration -->
+    <color name="rentify_location_map_bg">#E8EEF5</color>
+    <color name="rentify_location_map_river">#D5DFEA</color>
+    <color name="rentify_location_map_denied_bg">#EEF1F5</color>
+    <color name="rentify_location_map_blocked_bg">#F1F5F9</color>
+    <color name="rentify_location_radius_fill">#142563EB</color>
+    <color name="rentify_location_radius_stroke">#4D2563EB</color>
+    <color name="rentify_location_dot_halo">#332563EB</color>
 </resources>

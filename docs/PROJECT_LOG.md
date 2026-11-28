@@ -12,6 +12,9 @@
 
 ## 2. Quyết định
 <!-- Mới nhất ở trên. Mỗi mục 2–4 dòng -->
+### 2026-11-25 – Khu vực phổ biến toàn quốc theo vị trí & BottomSheet xin quyền dùng chung (`RentifyPermissionBottomSheet`)
+- **Lý do:** Thay thế danh sách khu vực phổ biến hardcode Đà Nẵng bằng dữ liệu toàn quốc từ `AdministrativeUnitsRepository`: ưu tiên lấy danh sách phường/xã theo tỉnh hiện tại nếu có vị trí (dùng `LocationManager` + `Geocoder`, không thêm thư viện Gradle) và fallback về các thành phố lớn khi chưa có vị trí. Đồng thời chuẩn hóa BottomSheet xin quyền 3 trạng thái trong `:core-ui` để tái sử dụng cho các quyền khác về sau.
+- **Ảnh hưởng:** `:core-ui` bổ sung `RentifyPermissionBottomSheet`, `bottom_sheet_permission.xml` và 3 vector minh họa vị trí; `:app-tenant` thêm quyền vị trí trong `AndroidManifest.xml`, bổ sung `TenantAppPreferences` (lưu cờ đã hỏi quyền lần đầu), `TenantLocationResolver`, cập nhật `PopularAreaAdapter`, `ExploreViewModel(Factory)` và `ExploreFragment`.
 ### 2026-11-19 – Đồng bộ và Nâng cấp Phân hệ Chat Landlord (Tìm kiếm, Tạo Chat 1:1 & Nhóm, Trả lời, Ảnh Đính kèm, Quản lý Nhóm & Dropdown Bot Nhắc nhở)
 - **Lý do:** Đồng bộ giao diện và trải nghiệm Chat của Chủ trọ với `:app-tenant` (`RentifyAvatarView`) và Landlord Web: khắc phục lỗi truyền `currentUserId` rỗng bằng cách đọc từ `TokenDataStore`, hỗ trợ tìm kiếm hội thoại và tạo chat 1:1 / nhóm mới từ `/users/directory`, gửi ảnh đính kèm qua Media API, trích dẫn trả lời tin nhắn, quản lý thành viên/đổi tên/rời nhóm và chọn trực tiếp Hóa đơn/Hợp đồng từ Dropdown khi gửi Bot nhắc nhở.
 - **Ảnh hưởng:** `:core-network` cập nhật `UserDirectoryResponseDto.kt`; `:core-ui` thêm `ic_plus.xml`; `:app-landlord` cập nhật `LandlordChatRepository(Impl)`, `LandlordChatFragment`, `LandlordChatViewModel(Factory)`, `LandlordConversationAdapter`, `LandlordChatDetailActivity`, `LandlordChatDetailViewModel(Factory)`, `LandlordMessageAdapter` và thêm `bottom_sheet_new_chat.xml`, `bottom_sheet_landlord_group_info.xml`.
@@ -445,3 +448,13 @@
     - **Vị trí:** `mobile/app-tenant/.../data/repository/RoommateProfileResolver.kt`, `MatchRequestItem.kt`, `ui/matching/MatchingViewModel.loadRequests` và `MatchRequestAdapter`.
     - **Nguyên nhân:** `GET /match-requests` chỉ trả `requesterId`, `targetId` (không có `requester`, `target`). App tải các trang `GET /roommate-profiles` (100/trang, tối đa 10 trang, tải lại tối thiểu cách nhau 15 giây) để ghép `tenantId` thành tên và ảnh. Người ẩn hoặc xóa hồ sơ sẽ hiện "Người dùng"; lời mời không còn `message` và `matchScore`.
     - **Điều kiện dọn dẹp:** Khi BE trả `requester`/`target` rút gọn (hoặc cho tra user công khai theo ID), bỏ `RoommateProfileResolver` và lấy thông tin trực tiếp từ response (`BACKEND_REQUESTS` mục C1).
+
+31. **[ĐÃ DỌN DẸP] Bổ sung icon dấu hỏi (`ic_question_mark.xml`) và bánh răng (`ic_settings.xml`) cho minh họa xin quyền vị trí**:
+    - **Vị trí:** `mobile/core-ui/src/main/res/drawable/ic_question_mark.xml`, `mobile/core-ui/src/main/res/drawable/ic_settings.xml` (dùng trong `view_location_illus_denied.xml` và `view_location_illus_blocked.xml`).
+    - **Nguyên nhân:** Bộ icon cũ chưa có sẵn 2 icon này nên đã tạo tạm vector Lucide.
+    - **Kết quả dọn dẹp:** Đã thay thế đồng bộ toàn bộ 76 icon trong `:core-ui` sang bộ **Phosphor Icons (Regular)** (`question`, `gear-six`,...).
+
+32. **[CHỜ DỌN DẸP] Fallback `GET /users/directory` khi `GET /users/contacts` trả 404 trong Tạo nhóm chat**:
+    - **Vị trí:** `mobile/core-network/.../api/UserApiService.kt` (`getUsersContacts`), `mobile/app-tenant/.../data/repository/TenantChatRepositoryImpl.kt` (`getChatContacts`).
+    - **Nguyên nhân:** Endpoint mới `GET /users/contacts` (lấy người liên quan khi `q` trống và tìm theo tên/email khi có `q`) đang được BE cập nhật, nên app tạm fallback sang `/users/directory` nếu gặp HTTP 404 khi có từ khóa `q`.
+    - **Điều kiện dọn dẹp:** Khi BE triển khai và cập nhật `GET /users/contacts` vào `api-doc`, xóa nhánh fallback `result.code == 404` trong `TenantChatRepositoryImpl.getChatContacts`.

@@ -1,11 +1,11 @@
 package com.rentify.app.tenant.ui.explore
 
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
 import coil.load
 import com.rentify.app.core.network.dto.room.RoomPublicListResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseListAdapter
-import com.rentify.app.core.ui.base.simpleDiff
 import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.core.ui.extension.toVnd
 import com.rentify.app.tenant.databinding.ItemRoomForYouBinding
@@ -15,12 +15,10 @@ class RoomForYouAdapter(
     private val onFavoriteClick: (RoomPublicListResponseDto) -> Unit
 ) : BaseListAdapter<RoomPublicListResponseDto, ItemRoomForYouBinding>(
     inflate = ItemRoomForYouBinding::inflate,
-    diffCallback = simpleDiff { oldItem, newItem -> oldItem.id == newItem.id }
+    diffCallback = ROOM_DIFF_CALLBACK
 ) {
 
     override fun bind(binding: ItemRoomForYouBinding, item: RoomPublicListResponseDto, position: Int) {
-        val context = binding.root.context
-
         val photoUrl = resolveImageUrl(item.coverUrl, position)
         binding.ivThumbnail.load(photoUrl) {
             crossfade(true)
@@ -40,6 +38,31 @@ class RoomForYouAdapter(
         val locationText = item.ward.ifBlank { item.province }
         binding.tvRoomDetails.text = "$areaText m² · $locationText"
 
+        bindFavorite(binding, item)
+
+        binding.root.setOnSingleClickListener {
+            onRoomClick(item)
+        }
+    }
+
+    override fun bindPayloads(
+        binding: ItemRoomForYouBinding,
+        item: RoomPublicListResponseDto,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (PAYLOAD_FAVORITE in payloads) {
+            bindFavorite(binding, item)
+            binding.root.setOnSingleClickListener {
+                onRoomClick(item)
+            }
+        } else {
+            bind(binding, item, position)
+        }
+    }
+
+    private fun bindFavorite(binding: ItemRoomForYouBinding, item: RoomPublicListResponseDto) {
+        val context = binding.root.context
         if (item.isFavorited) {
             binding.ivFavoriteIcon.setImageResource(CoreUiR.drawable.ic_heart_filled)
             binding.ivFavoriteIcon.setColorFilter(ContextCompat.getColor(context, CoreUiR.color.rentify_card_saved_icon))
@@ -48,16 +71,38 @@ class RoomForYouAdapter(
             binding.ivFavoriteIcon.setColorFilter(ContextCompat.getColor(context, CoreUiR.color.rentify_neutral))
         }
 
-        binding.root.setOnSingleClickListener {
-            onRoomClick(item)
-        }
-
         binding.btnFavorite.setOnSingleClickListener {
             onFavoriteClick(item)
         }
     }
 
     companion object {
+        private const val PAYLOAD_FAVORITE = "payload_favorite"
+
+        private val ROOM_DIFF_CALLBACK = object : DiffUtil.ItemCallback<RoomPublicListResponseDto>() {
+            override fun areItemsTheSame(
+                oldItem: RoomPublicListResponseDto,
+                newItem: RoomPublicListResponseDto
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: RoomPublicListResponseDto,
+                newItem: RoomPublicListResponseDto
+            ): Boolean = oldItem == newItem
+
+            override fun getChangePayload(
+                oldItem: RoomPublicListResponseDto,
+                newItem: RoomPublicListResponseDto
+            ): Any? {
+                return if (oldItem.isFavorited != newItem.isFavorited &&
+                    oldItem.copy(isFavorited = newItem.isFavorited) == newItem
+                ) {
+                    PAYLOAD_FAVORITE
+                } else {
+                    null
+                }
+            }
+        }
         // TODO: Xóa bỏ workaround resolveImageUrl khi kết nối Backend production trả về URL ảnh thật
         fun resolveImageUrl(rawUrl: String?, position: Int = 0): String {
             val fallbackPhotos = listOf(

@@ -66,6 +66,7 @@ class MyRoomViewModel(
     val uiEvent: SharedFlow<MyRoomUiEvent> = _uiEvent.asSharedFlow()
 
     private var currentHubData: MyRoomHubResponseDto? = null
+    private var cachedHubs: List<MyRoomHubResponseDto> = emptyList()
     private var cachedActiveContracts: List<ContractMyListResponseDto> = emptyList()
     private var cachedEndedContracts: List<ContractMyListResponseDto> = emptyList()
 
@@ -90,6 +91,7 @@ class MyRoomViewModel(
             val token = tokenDataStore.accessToken.first()
             if (token.isNullOrBlank()) {
                 currentHubData = null
+                cachedHubs = emptyList()
                 _uiState.value = MyRoomUiState.Guest
                 return@launch
             }
@@ -97,6 +99,7 @@ class MyRoomViewModel(
             val tweak = tenantDevPreferences.devTweakHasRoom.first()
             if (tweak == false) {
                 currentHubData = null
+                cachedHubs = emptyList()
                 _uiState.value = MyRoomUiState.NoRoom()
                 return@launch
             }
@@ -104,6 +107,7 @@ class MyRoomViewModel(
             if (tweak == true) {
                 val mock = createMockRoomHub()
                 currentHubData = mock
+                cachedHubs = listOf(mock)
                 cachedActiveContracts = listOf(
                     ContractMyListResponseDto(
                         id = mock.contract.id,
@@ -126,6 +130,8 @@ class MyRoomViewModel(
                 )
                 return@launch
             }
+
+            val previousState = _uiState.value
 
             // Fetch contract list & room hub
             val contractsResult = contractRepository.getMyContracts(pageSize = 50)
@@ -164,23 +170,47 @@ class MyRoomViewModel(
                 }
             }
 
-            val hub = hubs.singleOrNull()
-            currentHubData = hub
+            cachedHubs = hubs
             val activeCount = if (hubs.isNotEmpty()) hubs.size else activeContracts.size
             val displayedActive = activeContracts.ifEmpty { hubs.map { it.toContractSummary() } }
             cachedActiveContracts = displayedActive
 
+            if (previousState is MyRoomUiState.SingleRoom) {
+                val selectedContractId = previousState.hub.contract.id
+                val selectedRoomId = previousState.hub.room.id
+                val refreshedHub = hubs.firstOrNull {
+                    (selectedContractId.isNotBlank() && it.contract.id == selectedContractId) ||
+                        it.room.id == selectedRoomId
+                } ?: (displayedActive + endedContracts).firstOrNull {
+                    (selectedContractId.isNotBlank() && it.id == selectedContractId) ||
+                        it.roomId == selectedRoomId
+                }?.let { hubLoader.loadForContract(it) }
+
+                if (refreshedHub != null) {
+                    currentHubData = refreshedHub
+                    _uiState.value = MyRoomUiState.SingleRoom(
+                        hub = refreshedHub,
+                        hasEndedContracts = endedContracts.isNotEmpty(),
+                        totalActiveContracts = activeCount
+                    )
+                    return@launch
+                }
+            }
+
+            val singleHub = hubs.singleOrNull()
+            currentHubData = singleHub
+
             _uiState.value = when {
-                activeCount == 1 && hub != null -> MyRoomUiState.SingleRoom(
-                    hub = hub,
+                activeCount == 1 && singleHub != null -> MyRoomUiState.SingleRoom(
+                    hub = singleHub,
                     hasEndedContracts = endedContracts.isNotEmpty(),
                     totalActiveContracts = 1
                 )
                 activeCount > 1 -> MyRoomUiState.MultiRooms(
                     activeContracts = displayedActive,
                     endedContracts = endedContracts,
-                    selectedTab = 0,
-                    currentSingleHub = null
+                    selectedTab = (previousState as? MyRoomUiState.MultiRooms)?.selectedTab ?: 0,
+                    currentSingleHub = currentHubData
                 )
                 activeCount == 0 && endedContracts.isNotEmpty() -> MyRoomUiState.MultiRooms(
                     activeContracts = emptyList(),
@@ -193,8 +223,8 @@ class MyRoomViewModel(
                 else -> MyRoomUiState.MultiRooms(
                     activeContracts = displayedActive,
                     endedContracts = endedContracts,
-                    selectedTab = 0,
-                    currentSingleHub = null
+                    selectedTab = (previousState as? MyRoomUiState.MultiRooms)?.selectedTab ?: 0,
+                    currentSingleHub = currentHubData
                 )
             }
         }
@@ -213,6 +243,34 @@ class MyRoomViewModel(
             startDate = contract.startDate,
             endDate = contract.endDate
         )
+    }
+
+    fun selectContractRoom(contract: ContractMyListResponseDto) {
+        val existingHub = cachedHubs.firstOrNull {
+            (contract.id.isNotBlank() && it.contract.id == contract.id) ||
+                it.room.id == contract.roomId
+        }
+        if (existingHub != null) {
+            currentHubData = existingHub
+            _uiState.value = MyRoomUiState.SingleRoom(
+                hub = existingHub,
+                hasEndedContracts = cachedEndedContracts.isNotEmpty(),
+                totalActiveContracts = cachedActiveContracts.size
+            )
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.value = MyRoomUiState.Loading
+            val loadedHub = hubLoader.loadForContract(contract)
+            cachedHubs = cachedHubs + loadedHub
+            currentHubData = loadedHub
+            _uiState.value = MyRoomUiState.SingleRoom(
+                hub = loadedHub,
+                hasEndedContracts = cachedEndedContracts.isNotEmpty(),
+                totalActiveContracts = cachedActiveContracts.size
+            )
+        }
     }
 
     fun toggleViewAllContracts() {

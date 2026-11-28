@@ -17,7 +17,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Chỉnh sửa Tòa nhà"
         android:textColor="@color/rentify_text_primary"
         android:textSize="18sp"
@@ -38,7 +38,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:padding="@dimen/spacing_smd"
             android:text="Tỉnh/Thành phố và Phường/Xã được cố định theo hồ sơ pháp lý của tòa nhà."
             android:textColor="@color/rentify_text_secondary"
@@ -61,7 +61,7 @@
             android:id="@+id/etEditBuildingName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="textCapWords"
             android:textColor="@color/rentify_text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -90,7 +90,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:enabled="false"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:textColor="@color/rentify_text_muted"
                 android:textSize="13sp" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -113,7 +113,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:enabled="false"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:textColor="@color/rentify_text_muted"
                 android:textSize="13sp" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -135,7 +135,7 @@
             android:id="@+id/etEditBuildingAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="textCapWords"
             android:textColor="@color/rentify_text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -152,7 +152,7 @@
             android:layout_height="48dp"
             android:layout_marginEnd="@dimen/spacing_sm"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Hủy"
             android:textColor="@color/rentify_text_secondary"
             app:cornerRadius="12dp"
@@ -165,7 +165,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="@dimen/spacing_sm"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Lưu thay đổi"
             android:textStyle="bold"
             app:cornerRadius="12dp" />

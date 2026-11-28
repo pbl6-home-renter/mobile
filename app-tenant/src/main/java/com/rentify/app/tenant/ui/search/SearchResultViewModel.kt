@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.tenant.data.repository.FavoriteResultMessages
+import com.rentify.app.tenant.data.repository.PopularAreasProvider
 import com.rentify.app.tenant.data.repository.TenantRoomRepository
+import com.rentify.app.tenant.ui.explore.PopularAreaItem
 import com.rentify.app.core.network.adapter.NetworkResult
 import com.rentify.app.core.network.dto.room.RoomPublicListResponseDto
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -27,6 +29,7 @@ data class SearchResultUiState(
     val hasNextPage: Boolean = false,
     val totalItems: Int = 0,
     val isLoggedIn: Boolean = false,
+    val popularAreas: List<PopularAreaItem> = emptyList(),
     val errorMessage: String? = null
 )
 
@@ -37,6 +40,7 @@ sealed interface SearchResultEvent {
 
 class SearchResultViewModel(
     private val roomRepository: TenantRoomRepository,
+    private val popularAreasProvider: PopularAreasProvider,
     private val tokenDataStore: TokenDataStore,
     initialFilter: RoomFilter
 ) : ViewModel() {
@@ -49,7 +53,17 @@ class SearchResultViewModel(
 
     init {
         checkAuth()
+        loadPopularAreas()
         loadInitial()
+    }
+
+    fun loadPopularAreas() {
+        viewModelScope.launch {
+            val result = popularAreasProvider.loadPopularAreas()
+            if (result.items.isNotEmpty()) {
+                _uiState.update { it.copy(popularAreas = result.items) }
+            }
+        }
     }
 
     fun checkAuth() {

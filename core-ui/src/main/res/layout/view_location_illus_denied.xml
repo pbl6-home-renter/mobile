@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="128dp"
+    android:importantForAccessibility="noHideDescendants"
+    app:cardBackgroundColor="@color/rentify_location_map_denied_bg"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/rentify_location_map_denied_bg"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/bg_location_map_plain" />
+
+        <!-- Nhãn giá 1 (mờ 45%) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="30dp"
+            android:layout_marginTop="20dp"
+            android:alpha="0.45"
+            android:background="@drawable/bg_location_pill"
+            android:elevation="2dp"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:importantForAccessibility="no"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="@string/permission_location_price_1"
+            android:textColor="@color/rentify_teal_primary"
+            android:textSize="10sp" />
+
+        <!-- Nhãn giá 2 (mờ 45%) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="44dp"
+            android:layout_marginEnd="26dp"
+            android:alpha="0.45"
+            android:background="@drawable/bg_location_pill"
+            android:elevation="2dp"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:importantForAccessibility="no"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="@string/permission_location_price_2"
+            android:textColor="@color/rentify_teal_primary"
+            android:textSize="10sp" />
+
+        <!-- Hình tròn dấu hỏi ở chính giữa -->
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_location_circle_white"
+            android:elevation="3dp"
+            android:importantForAccessibility="no">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_question_mark"
+                app:tint="@color/rentify_slate_medium" />
+        </FrameLayout>
+
+    </FrameLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -70,7 +70,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_smd"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:textColor="@color/rentify_text"
                             android:textSize="18sp"
                             tools:text="Nguyễn Thu Hà" />
@@ -80,7 +80,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:textColor="@color/rentify_text_muted"
                             android:textSize="13sp"
                             tools:text="Nữ · 22 tuổi · Sinh viên ĐH Bách Khoa" />
@@ -122,7 +122,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/spacing_sm"
                                 android:layout_weight="1"
-                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:fontFamily="@font/be_vietnam_pro"
                                 android:text="Phân tích tương thích AI"
                                 android:textColor="@color/rentify_text"
                                 android:textSize="15sp"
@@ -133,7 +133,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:background="@drawable/bg_pill_badge_role"
-                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:fontFamily="@font/be_vietnam_pro"
                                 android:paddingHorizontal="@dimen/spacing_smd"
                                 android:paddingVertical="@dimen/spacing_xs"
                                 android:textColor="@color/rentify_primary_gradient_end"
@@ -147,7 +147,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_smd"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:lineSpacingExtra="3dp"
                             android:textColor="@color/rentify_text_secondary"
                             android:textSize="13sp"
@@ -175,7 +175,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Tiêu chí tìm phòng"
                             android:textColor="@color/rentify_text"
                             android:textSize="15sp"
@@ -190,7 +190,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:fontFamily="@font/be_vietnam_pro"
                                 android:text="Ngân sách dự kiến: "
                                 android:textColor="@color/rentify_text_muted"
                                 android:textSize="13sp" />
@@ -199,7 +199,7 @@
                                 android:id="@+id/tvDetailBudget"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:fontFamily="@font/be_vietnam_pro"
                                 android:textColor="@color/rentify_primary_gradient_start"
                                 android:textSize="14sp"
                                 android:textStyle="bold"
@@ -215,7 +215,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:fontFamily="@font/be_vietnam_pro"
                                 android:text="Khu vực mong muốn: "
                                 android:textColor="@color/rentify_text_muted"
                                 android:textSize="13sp" />
@@ -224,7 +224,7 @@
                                 android:id="@+id/tvDetailArea"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:fontFamily="@font/be_vietnam_pro"
                                 android:textColor="@color/rentify_text"
                                 android:textSize="13sp"
                                 tools:text="Liên Chiểu · Gần ĐH Bách Khoa" />
@@ -252,7 +252,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Lối sống và thói quen"
                             android:textColor="@color/rentify_text"
                             android:textSize="15sp"
@@ -266,14 +266,14 @@
 
                             <TableRow android:layout_marginBottom="@dimen/spacing_sm">
                                 <TextView
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Ngăn nắp, gọn gàng:"
                                     android:textColor="@color/rentify_text_muted"
                                     android:textSize="13sp" />
                                 <TextView
                                     android:id="@+id/tvHabitClean"
                                     android:textColor="@color/rentify_text_primary"
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:gravity="end"
                                     android:textStyle="bold"
                                     android:textSize="13sp"
@@ -282,14 +282,14 @@
 
                             <TableRow android:layout_marginBottom="@dimen/spacing_sm">
                                 <TextView
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Giờ giấc sinh hoạt:"
                                     android:textColor="@color/rentify_text_muted"
                                     android:textSize="13sp" />
                                 <TextView
                                     android:id="@+id/tvHabitSleep"
                                     android:textColor="@color/rentify_text_primary"
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:gravity="end"
                                     android:textStyle="bold"
                                     android:textSize="13sp"
@@ -298,14 +298,14 @@
 
                             <TableRow android:layout_marginBottom="@dimen/spacing_sm">
                                 <TextView
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Nấu ăn tại phòng:"
                                     android:textColor="@color/rentify_text_muted"
                                     android:textSize="13sp" />
                                 <TextView
                                     android:id="@+id/tvHabitCooking"
                                     android:textColor="@color/rentify_text_primary"
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:gravity="end"
                                     android:textStyle="bold"
                                     android:textSize="13sp"
@@ -314,14 +314,14 @@
 
                             <TableRow android:layout_marginBottom="@dimen/spacing_sm">
                                 <TextView
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Thú cưng:"
                                     android:textColor="@color/rentify_text_muted"
                                     android:textSize="13sp" />
                                 <TextView
                                     android:id="@+id/tvHabitPet"
                                     android:textColor="@color/rentify_text_primary"
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:gravity="end"
                                     android:textStyle="bold"
                                     android:textSize="13sp"
@@ -330,14 +330,14 @@
 
                             <TableRow android:layout_marginBottom="@dimen/spacing_sm">
                                 <TextView
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Hút thuốc:"
                                     android:textColor="@color/rentify_text_muted"
                                     android:textSize="13sp" />
                                 <TextView
                                     android:id="@+id/tvHabitSmoking"
                                     android:textColor="@color/rentify_text_primary"
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:gravity="end"
                                     android:textStyle="bold"
                                     android:textSize="13sp"
@@ -346,14 +346,14 @@
 
                             <TableRow>
                                 <TextView
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Dẫn bạn bè về phòng:"
                                     android:textColor="@color/rentify_text_muted"
                                     android:textSize="13sp" />
                                 <TextView
                                     android:id="@+id/tvHabitGuests"
                                     android:textColor="@color/rentify_text_primary"
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:gravity="end"
                                     android:textStyle="bold"
                                     android:textSize="13sp"
@@ -383,7 +383,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Giới thiệu bản thân"
                             android:textColor="@color/rentify_text"
                             android:textSize="15sp"
@@ -394,7 +394,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_sm"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:lineSpacingExtra="3dp"
                             android:textColor="@color/rentify_text_secondary"
                             android:textSize="13sp"

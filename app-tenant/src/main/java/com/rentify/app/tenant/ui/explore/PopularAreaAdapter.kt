@@ -9,9 +9,10 @@ import com.rentify.app.tenant.databinding.ItemPopularAreaBinding
 data class PopularAreaItem(
     val id: String,
     val name: String,
-    val type: String = "Quận",
-    val province: String = "Đà Nẵng",
-    val bgColorRes: Int = CoreUiR.color.rentify_slate_surface
+    val type: String,
+    val provinceName: String,
+    val wardName: String? = null,
+    val bgColorRes: Int = CoreUiR.color.rentify_area_blue
 )
 
 class PopularAreaAdapter(

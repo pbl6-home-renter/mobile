@@ -21,7 +21,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Quản lý Tài sản"
             android:textColor="@color/rentify_text_primary"
             android:textSize="20sp"
@@ -32,7 +32,7 @@
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:paddingHorizontal="@dimen/spacing_smd"
             android:text="+ Thêm mới"
             android:textSize="12sp"
@@ -101,7 +101,7 @@
                 android:id="@+id/etSearchBuilding"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1"
@@ -132,7 +132,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Tất cả trạng thái"
                     android:textSize="12sp" />
 
@@ -141,7 +141,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Đã duyệt"
                     android:textSize="12sp" />
 
@@ -150,7 +150,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Chờ duyệt"
                     android:textSize="12sp" />
 
@@ -159,7 +159,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Bị từ chối"
                     android:textSize="12sp" />
             </com.google.android.material.chip.ChipGroup>
@@ -192,7 +192,7 @@
                 android:id="@+id/actvFilterRoomBuilding"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="none"
                 android:paddingVertical="@dimen/spacing_sm"
                 android:text="Tất cả tòa nhà"
@@ -222,7 +222,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Tất cả trạng thái"
                     android:textSize="12sp" />
 
@@ -231,7 +231,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Phòng trống"
                     android:textSize="12sp" />
 
@@ -240,7 +240,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Đang thuê"
                     android:textSize="12sp" />
 
@@ -249,7 +249,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Đang bảo trì"
                     android:textSize="12sp" />
             </com.google.android.material.chip.ChipGroup>
@@ -337,7 +337,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_smd"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Chưa có tòa nhà nào"
                     android:textColor="@color/rentify_text_primary"
                     android:textSize="16sp"
@@ -348,7 +348,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_xs"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Nhấn '+ Thêm mới' để gửi yêu cầu phê duyệt tòa nhà"
                     android:textColor="@color/rentify_text_muted"
                     android:textSize="13sp" />

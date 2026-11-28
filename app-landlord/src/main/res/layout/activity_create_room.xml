@@ -48,7 +48,7 @@
                     android:id="@+id/actvBuilding"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="none"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -70,7 +70,7 @@
                     android:id="@+id/etRoomName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="textCapWords"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -99,7 +99,7 @@
                         android:id="@+id/etFloorNumber"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:inputType="number"
                         android:textColor="@color/rentify_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -121,7 +121,7 @@
                         android:id="@+id/etArea"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:inputType="numberDecimal"
                         android:textColor="@color/rentify_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -151,7 +151,7 @@
                         android:id="@+id/etRentPrice"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:inputType="number"
                         android:textColor="@color/rentify_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -173,7 +173,7 @@
                         android:id="@+id/etDepositAmount"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:inputType="number"
                         android:textColor="@color/rentify_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -187,7 +187,7 @@
                 android:layout_gravity="end"
                 android:layout_marginTop="-8dp"
                 android:layout_marginBottom="@dimen/spacing_sm"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minHeight="0dp"
@@ -221,7 +221,7 @@
                         android:id="@+id/etMaxOccupancy"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:inputType="number"
                         android:textColor="@color/rentify_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -243,7 +243,7 @@
                         android:id="@+id/actvGenderPolicy"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:inputType="none"
                         android:textColor="@color/rentify_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -254,7 +254,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_sm"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Tiện ích phòng:"
                 android:textColor="@color/rentify_text_primary"
                 android:textSize="14sp"
@@ -264,49 +264,49 @@
                 android:id="@+id/cbAircon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Điều hòa nhiệt độ" />
 
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/cbFridge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Tủ lạnh" />
 
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/cbWcInside"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Vệ sinh khép kín trong phòng" />
 
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/cbWaterHeater"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Bình nóng lạnh" />
 
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/cbMezzanine"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Gác lửng" />
 
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/cbTable"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Bàn làm việc" />
 
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/cbChair"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Ghế" />
 
             <!-- Submit Button -->
@@ -316,7 +316,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="@dimen/spacing_ml"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Tạo phòng mới"
                 android:textSize="15sp"
                 android:textStyle="bold"

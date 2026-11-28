@@ -227,7 +227,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
         val density = resources.displayMetrics.density
         val avatarSizePx = (36f * density).roundToInt()
         val padPx = (6f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
 
         for (member in activeMembers) {
             val row = LinearLayout(this).apply {

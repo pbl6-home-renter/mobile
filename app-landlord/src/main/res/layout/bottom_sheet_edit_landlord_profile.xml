@@ -22,7 +22,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Cập nhật hồ sơ &amp; Tài khoản nhận tiền"
             android:textColor="@color/rentify_text_primary"
             android:textSize="18sp"
@@ -32,7 +32,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_2xs"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Chỉnh sửa thông tin liên hệ và cấu hình tài khoản ngân hàng mặc định để nhận tiền thuê hoặc hoàn cọc."
             android:textColor="@color/rentify_text_secondary"
             android:textSize="13sp" />
@@ -54,7 +54,7 @@
                 android:id="@+id/etEditName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="textPersonName"
                 android:textColor="@color/rentify_text_primary"
                 android:textSize="14sp" />
@@ -77,7 +77,7 @@
                 android:id="@+id/etEditPhone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="phone"
                 android:textColor="@color/rentify_text_primary"
                 android:textSize="14sp" />
@@ -102,7 +102,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:enabled="false"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="textEmailAddress"
                 android:textColor="@color/rentify_text_muted"
                 android:textSize="14sp" />
@@ -113,7 +113,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_md"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Tài khoản ngân hàng nhận tiền (Tùy chọn)"
             android:textColor="@color/rentify_text_primary"
             android:textSize="14sp"
@@ -135,7 +135,7 @@
                 android:id="@+id/etBankCode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="textCapCharacters"
                 android:textColor="@color/rentify_text_primary"
                 android:textSize="14sp" />
@@ -157,7 +157,7 @@
                 android:id="@+id/etAccountNumber"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="number"
                 android:textColor="@color/rentify_text_primary"
                 android:textSize="14sp" />
@@ -179,7 +179,7 @@
                 android:id="@+id/etAccountName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="textCapCharacters"
                 android:textColor="@color/rentify_text_primary"
                 android:textSize="14sp" />

@@ -46,6 +46,8 @@ class TenantMainFragment : BaseFragment<FragmentTenantMainBinding>(FragmentTenan
     private val matchingFragment by lazy { MatchingFragment.newInstance() }
     private val profileFragment by lazy { ProfileFragment.newInstance() }
 
+    private var pendingTabSwitchRunnable: Runnable? = null
+
     override fun onAttach(context: Context) {
         super.onAttach(context)
         listener = context as? TenantMainListener
@@ -84,6 +86,7 @@ class TenantMainFragment : BaseFragment<FragmentTenantMainBinding>(FragmentTenan
         binding.bottomNav.setOnTabSelectedListener { tabId ->
             when (tabId) {
                 R.id.nav_explore -> {
+                    cancelPendingTabSwitch()
                     switchTab(exploreFragment, TAG_EXPLORE)
                     true
                 }
@@ -100,11 +103,11 @@ class TenantMainFragment : BaseFragment<FragmentTenantMainBinding>(FragmentTenan
     }
 
     private fun navigateToProtectedTab(tabId: Int, animate: Boolean = true) {
-        val feature = when (tabId) {
-            R.id.nav_chat -> LoginFeature.MESSAGES
-            R.id.nav_my_room -> LoginFeature.MY_ROOM
-            R.id.nav_matching -> LoginFeature.ROOMMATE
-            R.id.nav_profile -> LoginFeature.PROFILE
+        val (feature, targetFragment, targetTag) = when (tabId) {
+            R.id.nav_chat -> Triple(LoginFeature.MESSAGES, chatFragment, TAG_CHAT)
+            R.id.nav_my_room -> Triple(LoginFeature.MY_ROOM, myRoomFragment, TAG_MY_ROOM)
+            R.id.nav_matching -> Triple(LoginFeature.ROOMMATE, matchingFragment, TAG_MATCHING)
+            R.id.nav_profile -> Triple(LoginFeature.PROFILE, profileFragment, TAG_PROFILE)
             else -> return
         }
 
@@ -115,14 +118,29 @@ class TenantMainFragment : BaseFragment<FragmentTenantMainBinding>(FragmentTenan
                     listener?.onTenantLoginRequested(targetTabId = tabId)
                 }
             } else {
-                when (tabId) {
-                    R.id.nav_chat -> switchTab(chatFragment, TAG_CHAT)
-                    R.id.nav_my_room -> switchTab(myRoomFragment, TAG_MY_ROOM)
-                    R.id.nav_matching -> switchTab(matchingFragment, TAG_MATCHING)
-                    R.id.nav_profile -> switchTab(profileFragment, TAG_PROFILE)
-                }
+                cancelPendingTabSwitch()
                 binding.bottomNav.setSelectedTab(tabId, animate = animate)
+                val isFirstAttach = childFragmentManager.findFragmentByTag(targetTag) == null
+                if (animate && isFirstAttach) {
+                    val runnable = Runnable {
+                        pendingTabSwitchRunnable = null
+                        if (isAdded && !childFragmentManager.isStateSaved) {
+                            switchTab(targetFragment, targetTag)
+                        }
+                    }
+                    pendingTabSwitchRunnable = runnable
+                    binding.bottomNav.postDelayed(runnable, TAB_ANIMATION_DELAY_MS)
+                } else {
+                    switchTab(targetFragment, targetTag)
+                }
             }
+        }
+    }
+
+    private fun cancelPendingTabSwitch() {
+        pendingTabSwitchRunnable?.let {
+            binding.bottomNav.removeCallbacks(it)
+            pendingTabSwitchRunnable = null
         }
     }
 
@@ -175,7 +193,13 @@ class TenantMainFragment : BaseFragment<FragmentTenantMainBinding>(FragmentTenan
         navigateToProtectedTab(R.id.nav_my_room, animate = true)
     }
 
+    override fun onDestroyView() {
+        cancelPendingTabSwitch()
+        super.onDestroyView()
+    }
+
     companion object {
+        private const val TAB_ANIMATION_DELAY_MS = 260L
         private const val TAG_EXPLORE = "tag_explore"
         private const val TAG_CHAT = "tag_chat"
         private const val TAG_MY_ROOM = "tag_my_room"

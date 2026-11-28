@@ -1,6 +1,7 @@
 package com.rentify.app.landlord
 
 import androidx.lifecycle.lifecycleScope
+import com.airbnb.lottie.LottieCompositionFactory
 import com.rentify.app.core.data.local.datastore.AppDataStore
 import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.core.data.repository.auth.AuthRepositoryImpl
@@ -16,16 +17,19 @@ import com.rentify.app.core.ui.auth.VerifyEmailFragment
 import com.rentify.app.core.ui.auth.VerifyOtpFragment
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.showSuccess
+import com.rentify.app.core.ui.splash.SplashFragment
 import com.rentify.app.core.ui.home.HomePlaceholderFragment
 import com.rentify.app.landlord.databinding.ActivityMainBinding
 import com.rentify.app.landlord.ui.main.LandlordMainFragment
 import com.rentify.app.landlord.ui.onboarding.OnboardingFragment
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainActivity : BaseActivity<ActivityMainBinding>(
     ActivityMainBinding::inflate,
-), OnboardingFragment.OnboardingListener,
+), SplashFragment.SplashListener,
+    OnboardingFragment.OnboardingListener,
     LoginFragment.LoginListener,
     RegisterFragment.RegisterListener,
     ForgotPasswordFragment.ForgotPasswordListener,
@@ -39,8 +43,11 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
     private val appDataStore by lazy { AppDataStore(applicationContext) }
 
     override fun initView() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            NetworkClient.warmUp()
+        }
         if (supportFragmentManager.findFragmentById(R.id.fragmentContainer) == null) {
-            checkAppStartDestination()
+            showSplashScreen()
         }
     }
 
@@ -63,8 +70,16 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         }
     }
 
+    override fun onSplashCompleted(isOnboardingCompleted: Boolean, hasAccessToken: Boolean) {
+        when {
+            hasAccessToken -> showHomeScreen()
+            isOnboardingCompleted -> showLoginScreen()
+            else -> showOnboardingScreen()
+        }
+    }
+
     override fun onNavigateToLogin() {
-        lifecycleScope.launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             appDataStore.setOnboardingCompleted(true)
         }
         showLoginScreen()
@@ -119,15 +134,30 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         showLoginScreen()
     }
 
+    private fun showSplashScreen() {
+        LottieCompositionFactory.fromAsset(applicationContext, "onboarding_1.json")
+        LottieCompositionFactory.fromAsset(applicationContext, "onboarding_2.json")
+        LottieCompositionFactory.fromAsset(applicationContext, "onboarding_3.json")
+        val splashFragment = SplashFragment.newInstance(
+            iconRes = R.mipmap.ic_launcher_round,
+            title = getString(R.string.app_name),
+        )
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, splashFragment)
+            .commit()
+    }
+
     private fun showOnboardingScreen() {
         val onboardingFragment = OnboardingFragment.newInstance()
         supportFragmentManager.beginTransaction()
+            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             .replace(R.id.fragmentContainer, onboardingFragment)
             .commit()
     }
 
     private fun showLoginScreen() {
         supportFragmentManager.beginTransaction()
+            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             .replace(R.id.fragmentContainer, LoginFragment.newInstance())
             .commit()
     }

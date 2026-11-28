@@ -17,17 +17,28 @@ object NetworkClient {
     @Volatile
     var tokenRefresher: TokenRefresher? = null
 
-    fun createMoshi(): Moshi {
-        return Moshi.Builder()
+    private val sharedMoshi: Moshi by lazy {
+        Moshi.Builder()
             .addLast(KotlinJsonAdapterFactory())
             .build()
     }
+
+    private val baseOkHttpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder().build()
+    }
+
+    fun warmUp() {
+        sharedMoshi
+        baseOkHttpClient
+    }
+
+    fun createMoshi(): Moshi = sharedMoshi
 
     fun createOkHttpClient(
         tokenProvider: (() -> String?)? = null,
         networkConfig: NetworkConfig = NetworkConfig()
     ): OkHttpClient {
-        val builder = OkHttpClient.Builder()
+        val builder = baseOkHttpClient.newBuilder()
             .connectTimeout(networkConfig.connectTimeoutSeconds, TimeUnit.SECONDS)
             .readTimeout(networkConfig.readTimeoutSeconds, TimeUnit.SECONDS)
 

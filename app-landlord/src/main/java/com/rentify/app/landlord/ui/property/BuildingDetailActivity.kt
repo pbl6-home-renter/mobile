@@ -469,7 +469,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         binding.layoutBuildingRatesList.visibility = View.VISIBLE
         val density = resources.displayMetrics.density
         val padV = (4f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
 
         for (rate in rates) {
             val tv = TextView(this).apply {

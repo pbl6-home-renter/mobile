@@ -23,7 +23,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans_medium"
+            android:fontFamily="@font/be_vietnam_pro_medium"
             android:includeFontPadding="false"
             android:text="Tin nhắn"
             android:textColor="@color/rentify_text"
@@ -67,8 +67,8 @@
             android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:background="@null"
-            android:fontFamily="@font/plus_jakarta_sans"
-            android:hint="Tìm theo tên, nội dung"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:hint="Tìm theo tên, nhóm trò chuyện"
             android:imeOptions="actionSearch"
             android:importantForAutofill="no"
             android:includeFontPadding="false"
@@ -105,7 +105,7 @@
                 android:background="@drawable/bg_chat_filter_chip_selected"
                 android:clickable="true"
                 android:focusable="true"
-                android:fontFamily="@font/plus_jakarta_sans_medium"
+                android:fontFamily="@font/be_vietnam_pro_medium"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:paddingHorizontal="14dp"
@@ -121,7 +121,7 @@
                 android:background="@drawable/bg_chat_filter_chip_normal"
                 android:clickable="true"
                 android:focusable="true"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:paddingHorizontal="14dp"
@@ -138,7 +138,7 @@
                 android:background="@drawable/bg_chat_filter_chip_normal"
                 android:clickable="true"
                 android:focusable="true"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:paddingHorizontal="14dp"
@@ -155,7 +155,7 @@
                 android:background="@drawable/bg_chat_filter_chip_normal"
                 android:clickable="true"
                 android:focusable="true"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:paddingHorizontal="14dp"
@@ -223,55 +223,6 @@
             android:layout_gravity="center"
             android:visibility="gone"
             tools:visibility="gone" />
-
-        <!-- Guest state (Not Logged In) -->
-        <LinearLayout
-            android:id="@+id/layoutGuest"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="@dimen/spacing_lg"
-            android:visibility="gone"
-            tools:visibility="gone">
-
-            <ImageView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_user_circle"
-                app:tint="@color/rentify_primary_gradient_start" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_md"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="Đăng nhập để xem tin nhắn"
-                android:textColor="@color/rentify_text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_sm"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:gravity="center"
-                android:text="Vui lòng đăng nhập vào tài khoản người thuê để liên hệ với chủ trọ và cập nhật thông báo trao đổi."
-                android:textColor="@color/rentify_text_secondary"
-                android:textSize="13sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLogin"
-                style="@style/Widget.Rentify.PillButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_ml"
-                android:paddingHorizontal="@dimen/spacing_xl"
-                android:text="Đăng nhập ngay" />
-        </LinearLayout>
 
     </FrameLayout>
 </LinearLayout>

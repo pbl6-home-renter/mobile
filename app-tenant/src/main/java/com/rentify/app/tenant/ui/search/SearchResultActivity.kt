@@ -16,8 +16,11 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import com.rentify.app.tenant.ui.explore.PopularAreaItem
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -26,6 +29,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.room.RoomPublicListResponseDto
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.extension.showMessage
 import com.rentify.app.core.ui.extension.toViFormatted
@@ -50,6 +54,7 @@ class SearchResultActivity : BaseActivity<ActivitySearchResultBinding>(ActivityS
 
     private val recentSearchManager by lazy { RecentSearchManager(this) }
     private var pendingFavoriteRoom: RoomPublicListResponseDto? = null
+    private var renderedPopularAreas: List<PopularAreaItem> = emptyList()
 
     private val adapter by lazy {
         SearchResultAdapter(
@@ -92,6 +97,18 @@ class SearchResultActivity : BaseActivity<ActivitySearchResultBinding>(ActivityS
         } else {
             hideInitialState()
         }
+
+        if (intent.getBooleanExtra(EXTRA_AUTO_FOCUS_SEARCH, false)) {
+            focusSearchAndShowKeyboard()
+        }
+    }
+
+    private fun focusSearchAndShowKeyboard() {
+        binding.etSearchKeyword.requestFocus()
+        binding.etSearchKeyword.post {
+            WindowCompat.getInsetsController(window, binding.etSearchKeyword)
+                .show(WindowInsetsCompat.Type.ime())
+        }
     }
 
     override fun onResume() {
@@ -100,6 +117,8 @@ class SearchResultActivity : BaseActivity<ActivitySearchResultBinding>(ActivityS
     }
 
     private fun setupTopSearchBar() {
+        binding.etSearchKeyword.enableClearFocusOnTouchOutside(binding.btnClearKeyword)
+
         binding.btnBack.setOnClickListener {
             finish()
         }
@@ -232,7 +251,7 @@ class SearchResultActivity : BaseActivity<ActivitySearchResultBinding>(ActivityS
         val primaryBlue = ContextCompat.getColor(this, com.rentify.app.core.ui.R.color.rentify_header_blue)
         val textDefault = Color.parseColor("#0F172A")
         val boldTypeface = try {
-            ResourcesCompat.getFont(this, com.rentify.app.core.ui.R.font.plus_jakarta_sans)
+            ResourcesCompat.getFont(this, com.rentify.app.core.ui.R.font.be_vietnam_pro)
         } catch (_: Exception) {
             null
         }
@@ -301,8 +320,6 @@ class SearchResultActivity : BaseActivity<ActivitySearchResultBinding>(ActivityS
             recentSearchManager.clearAll()
             renderRecentSearches()
         }
-
-        setupPopularAreas()
     }
 
     private fun renderRecentSearches() {
@@ -330,19 +347,20 @@ class SearchResultActivity : BaseActivity<ActivitySearchResultBinding>(ActivityS
         }
     }
 
-    private fun setupPopularAreas() {
-        val popularAreas = listOf("Hòa Khánh", "Hải Châu", "Ngũ Hành Sơn", "Sơn Trà", "Thanh Khê", "Cẩm Lệ")
+    private fun renderPopularAreas(popularAreas: List<PopularAreaItem>) {
+        if (popularAreas == renderedPopularAreas) return
+        renderedPopularAreas = popularAreas
         binding.chipGroupPopularAreas.removeAllViews()
 
         val typeface = try {
-            ResourcesCompat.getFont(this, com.rentify.app.core.ui.R.font.plus_jakarta_sans)
+            ResourcesCompat.getFont(this, com.rentify.app.core.ui.R.font.be_vietnam_pro)
         } catch (_: Exception) {
             android.graphics.Typeface.DEFAULT
         }
 
-        popularAreas.forEach { areaName ->
+        popularAreas.forEach { area ->
             val chip = TextView(this).apply {
-                text = areaName
+                text = area.name
                 setBackgroundResource(R.drawable.bg_chip_pill_default)
                 setTextColor(Color.parseColor("#14161B"))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
@@ -357,17 +375,16 @@ class SearchResultActivity : BaseActivity<ActivitySearchResultBinding>(ActivityS
                 }
                 isClickable = true
                 isFocusable = true
-                contentDescription = "Chọn khu vực $areaName"
+                contentDescription = "Chọn khu vực ${area.name}"
                 setOnClickListener {
-                    binding.etSearchKeyword.setText(areaName)
-                    recentSearchManager.saveSearch(areaName)
+                    recentSearchManager.saveSearch(area.name)
                     hideInitialState()
                     val current = viewModel.uiState.value.filter
                     viewModel.applyFilter(
                         current.copy(
-                            keyword = areaName,
-                            ward = null,
-                            province = "Thành phố Đà Nẵng"
+                            keyword = null,
+                            province = area.provinceName,
+                            ward = area.wardName
                         )
                     )
                 }
@@ -403,6 +420,7 @@ class SearchResultActivity : BaseActivity<ActivitySearchResultBinding>(ActivityS
 
                     binding.swipeRefreshLayout.isRefreshing = state.isRefreshing
                     binding.pbLoadingMore.isVisible = state.isLoadingMore
+                    renderPopularAreas(state.popularAreas)
 
                     if (binding.layoutInitialState.isVisible) {
                         return@collect
@@ -513,10 +531,16 @@ class SearchResultActivity : BaseActivity<ActivitySearchResultBinding>(ActivityS
 
     companion object {
         const val EXTRA_FILTER = "extra_filter"
+        const val EXTRA_AUTO_FOCUS_SEARCH = "extra_auto_focus_search"
 
-        fun start(context: Context, filter: RoomFilter = RoomFilter.default()) {
+        fun start(
+            context: Context,
+            filter: RoomFilter = RoomFilter.default(),
+            autoFocusSearch: Boolean = false
+        ) {
             val intent = Intent(context, SearchResultActivity::class.java).apply {
                 putExtra(EXTRA_FILTER, filter)
+                putExtra(EXTRA_AUTO_FOCUS_SEARCH, autoFocusSearch)
             }
             context.startActivity(intent)
         }

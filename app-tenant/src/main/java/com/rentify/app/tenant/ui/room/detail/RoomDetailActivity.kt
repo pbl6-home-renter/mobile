@@ -490,7 +490,7 @@ class RoomDetailActivity : BaseActivity<ActivityRoomDetailBinding>(ActivityRoomD
         val padV = (8f * density).roundToInt()
         val iconSize = (16f * density).roundToInt()
         val iconGap = (6f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
         val iconColor = ContextCompat.getColor(this, CoreUiR.color.rentify_icon_slate)
         val textColor = ContextCompat.getColor(this, CoreUiR.color.rentify_text)
 

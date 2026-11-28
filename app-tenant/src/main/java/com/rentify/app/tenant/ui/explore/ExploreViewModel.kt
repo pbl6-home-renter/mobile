@@ -3,12 +3,6 @@ package com.rentify.app.tenant.ui.explore
 import androidx.lifecycle.viewModelScope
 import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.core.data.repository.user.UserRepository
-import com.rentify.app.tenant.data.local.TenantDevPreferences
-import com.rentify.app.tenant.data.repository.BuildingSummary
-import com.rentify.app.tenant.data.repository.FavoriteResultMessages
-import com.rentify.app.tenant.data.repository.MyRoomHubLoader
-import com.rentify.app.tenant.data.repository.TenantBuildingRepository
-import com.rentify.app.tenant.data.repository.TenantRoomRepository
 import com.rentify.app.core.network.adapter.NetworkResult
 import com.rentify.app.core.network.dto.room.MyRoomHubResponseDto
 import com.rentify.app.core.network.dto.room.RoomHubContractDto
@@ -19,6 +13,15 @@ import com.rentify.app.core.network.dto.room.RoomPublicListResponseDto
 import com.rentify.app.core.network.dto.user.UserCurrentResponseDto
 import com.rentify.app.core.ui.base.BaseViewModel
 import com.rentify.app.core.ui.state.UiState
+import com.rentify.app.tenant.data.local.TenantAppPreferences
+import com.rentify.app.tenant.data.local.TenantDevPreferences
+import com.rentify.app.tenant.data.location.TenantLocationResolver
+import com.rentify.app.tenant.data.repository.BuildingSummary
+import com.rentify.app.tenant.data.repository.FavoriteResultMessages
+import com.rentify.app.tenant.data.repository.MyRoomHubLoader
+import com.rentify.app.tenant.data.repository.PopularAreasProvider
+import com.rentify.app.tenant.data.repository.TenantBuildingRepository
+import com.rentify.app.tenant.data.repository.TenantRoomRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -33,8 +36,11 @@ class ExploreViewModel(
     private val buildingRepository: TenantBuildingRepository,
     private val hubLoader: MyRoomHubLoader,
     private val userRepository: UserRepository,
+    private val popularAreasProvider: PopularAreasProvider,
+    private val locationResolver: TenantLocationResolver,
     private val tokenDataStore: TokenDataStore,
-    private val tenantDevPreferences: TenantDevPreferences
+    private val tenantDevPreferences: TenantDevPreferences,
+    private val tenantAppPreferences: TenantAppPreferences
 ) : BaseViewModel() {
 
     private val _isLoggedIn = MutableStateFlow(false)
@@ -69,8 +75,23 @@ class ExploreViewModel(
     private val _isLoadingMore = MutableStateFlow(false)
     val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
 
+    private val _hasMorePages = MutableStateFlow(false)
+    val hasMorePages: StateFlow<Boolean> = _hasMorePages.asStateFlow()
+
     private val _devTweakHasRoom = MutableStateFlow<Boolean?>(null)
     val devTweakHasRoom: StateFlow<Boolean?> = _devTweakHasRoom.asStateFlow()
+
+    private val _popularAreas = MutableStateFlow<List<PopularAreaItem>>(emptyList())
+    val popularAreas: StateFlow<List<PopularAreaItem>> = _popularAreas.asStateFlow()
+
+    private val _detectedProvince = MutableStateFlow<String?>(null)
+    val detectedProvince: StateFlow<String?> = _detectedProvince.asStateFlow()
+
+    private val _shouldPromptLocationPermission = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val shouldPromptLocationPermission: SharedFlow<Unit> = _shouldPromptLocationPermission.asSharedFlow()
+
+    private var lastKnownLocationAccess: Boolean = false
+    private var lastLoadMoreErrorTimeMs: Long = 0L
 
     private var currentPage = 1
     private var hasNextPage = true
@@ -83,6 +104,41 @@ class ExploreViewModel(
         observeDevTweak()
         checkAuthAndLoadData()
         loadRooms(isRefresh = true)
+        loadPopularAreas()
+        checkFirstLaunchLocationPrompt()
+    }
+
+    private fun checkFirstLaunchLocationPrompt() {
+        viewModelScope.launch {
+            val alreadyPrompted = tenantAppPreferences.hasPromptedLocationPermission()
+            if (!alreadyPrompted && !locationResolver.hasLocationPermission()) {
+                _shouldPromptLocationPermission.tryEmit(Unit)
+            }
+        }
+    }
+
+    fun markLocationPermissionPrompted() {
+        viewModelScope.launch {
+            tenantAppPreferences.setLocationPermissionPrompted(true)
+        }
+    }
+
+    fun refreshPopularAreasIfAccessChanged() {
+        val currentAccess = popularAreasProvider.hasLocationAccess()
+        if (currentAccess != lastKnownLocationAccess) {
+            loadPopularAreas()
+        }
+    }
+
+    fun loadPopularAreas() {
+        viewModelScope.launch {
+            val result = popularAreasProvider.loadPopularAreas()
+            lastKnownLocationAccess = result.hasLocationAccess
+            _detectedProvince.value = result.detectedProvince
+            if (result.items.isNotEmpty()) {
+                _popularAreas.value = result.items
+            }
+        }
     }
 
     private fun observeDevTweak() {
@@ -190,6 +246,8 @@ class ExploreViewModel(
             loadBuildings()
             currentPage = 1
             hasNextPage = true
+            _hasMorePages.value = false
+            lastLoadMoreErrorTimeMs = 0L
             if (currentRoomsList.isEmpty()) {
                 _roomsState.value = UiState.Loading
             }
@@ -209,6 +267,7 @@ class ExploreViewModel(
                     val pagination = result.data.pagination
 
                     hasNextPage = pagination?.hasNextPage ?: (newRooms.size >= 20)
+                    _hasMorePages.value = hasNextPage && (newRooms.isNotEmpty() || currentRoomsList.isNotEmpty())
 
                     if (isRefresh) {
                         currentRoomsList.clear()
@@ -236,7 +295,9 @@ class ExploreViewModel(
     }
 
     fun loadNextPage() {
-        if (_isLoadingMore.value || !hasNextPage) return
+        if (_isLoadingMore.value || !hasNextPage || currentRoomsList.isEmpty()) return
+        val now = System.currentTimeMillis()
+        if (now - lastLoadMoreErrorTimeMs < LOAD_MORE_ERROR_COOLDOWN_MS) return
 
         _isLoadingMore.value = true
         currentPage++
@@ -256,12 +317,15 @@ class ExploreViewModel(
                     val newRooms = result.data.data
                     val pagination = result.data.pagination
 
-                    hasNextPage = pagination?.hasNextPage ?: (newRooms.isNotEmpty())
+                    hasNextPage = pagination?.hasNextPage ?: (newRooms.size >= 20)
+                    _hasMorePages.value = hasNextPage
+                    lastLoadMoreErrorTimeMs = 0L
                     currentRoomsList.addAll(newRooms)
                     _roomsState.value = UiState.Success(currentRoomsList.toList())
                 }
                 else -> {
                     currentPage--
+                    lastLoadMoreErrorTimeMs = System.currentTimeMillis()
                 }
             }
         }
@@ -345,5 +409,9 @@ class ExploreViewModel(
             ),
             activeIssuesCount = 0
         )
+    }
+
+    companion object {
+        private const val LOAD_MORE_ERROR_COOLDOWN_MS = 4_000L
     }
 }

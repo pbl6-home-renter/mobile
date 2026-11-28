@@ -65,7 +65,7 @@
                             android:layout_centerVertical="true"
                             android:layout_toStartOf="@id/btnGuestLogin"
                             android:layout_marginEnd="@dimen/spacing_md"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:text="Bạn muốn tìm phòng ở đâu?"
                             android:textColor="#FFFFFF"
                             android:textSize="22sp"
@@ -78,7 +78,7 @@
                             android:layout_alignParentEnd="true"
                             android:layout_centerVertical="true"
                             android:background="@drawable/bg_btn_pill_glass"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:gravity="center"
                             android:paddingHorizontal="16dp"
                             android:text="Đăng nhập"
@@ -108,7 +108,7 @@
                                 android:id="@+id/tvGreetingPrefix"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:fontFamily="@font/be_vietnam_pro"
                                 android:text="Xin chào,"
                                 android:textColor="#CCFFFFFF"
                                 android:textSize="14sp" />
@@ -119,7 +119,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
                                 android:ellipsize="end"
-                                android:fontFamily="@font/plus_jakarta_sans_medium"
+                                android:fontFamily="@font/be_vietnam_pro_medium"
                                 android:maxLines="1"
                                 android:textColor="#FFFFFF"
                                 android:textSize="22sp"
@@ -130,7 +130,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="3dp"
-                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:fontFamily="@font/be_vietnam_pro"
                                 android:text="Hôm nay của bạn thế nào?"
                                 android:textColor="#DCE7FD"
                                 android:textSize="13sp" />
@@ -201,7 +201,7 @@
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:gravity="center_vertical"
                     android:includeFontPadding="false"
                     android:maxLines="1"
@@ -286,7 +286,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_sm"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:text="Tìm gần tôi"
                             android:textColor="#374151"
                             android:textSize="12sp" />
@@ -329,7 +329,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_sm"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:text="Trọ đã lưu"
                             android:textColor="#374151"
                             android:textSize="12sp" />
@@ -372,7 +372,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_sm"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:text="Ghép bạn"
                             android:textColor="#374151"
                             android:textSize="12sp" />
@@ -425,7 +425,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_sm"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:text="Hóa đơn"
                             android:textColor="#374151"
                             android:textSize="12sp" />
@@ -442,9 +442,12 @@
                 android:visibility="gone"
                 tools:visibility="visible">
 
-                <include
-                    android:id="@+id/layoutMyRoom"
-                    layout="@layout/view_my_room_card" />
+                <ViewStub
+                    android:id="@+id/stubMyRoom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inflatedId="@+id/layoutMyRoom"
+                    android:layout="@layout/view_my_room_card" />
             </FrameLayout>
 
             <!-- KHỐI KHU VỰC PHỔ BIẾN -->
@@ -466,7 +469,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:text="Khu vực phổ biến"
                         android:textColor="#161B2C"
                         android:textSize="18sp"
@@ -478,7 +481,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:padding="@dimen/spacing_xs"
                         android:text="Xem tất cả"
                         android:textColor="#006876"
@@ -517,7 +520,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:text="Tòa nhà nổi bật"
                         android:textColor="#161B2C"
                         android:textSize="18sp"
@@ -529,7 +532,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:padding="@dimen/spacing_xs"
                         android:text="Xem tất cả"
                         android:textColor="#006876"
@@ -559,7 +562,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/spacing_smd"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:paddingHorizontal="@dimen/spacing_md"
                     android:text="Dành cho bạn"
                     android:textColor="#161B2C"
@@ -573,23 +576,27 @@
                     android:layout_height="wrap_content"
                     android:nestedScrollingEnabled="false" />
 
-                <!-- Vòng tải lần đầu -->
-                <com.rentify.app.tenant.ui.component.TenantLoadingView
-                    android:id="@+id/pbLoading"
-                    android:layout_width="120dp"
-                    android:layout_height="120dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginVertical="@dimen/spacing_lg"
+                <!-- Skeleton tải lần đầu -->
+                <LinearLayout
+                    android:id="@+id/layoutRoomsSkeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
                     android:visibility="gone"
-                    tools:visibility="visible" />
+                    tools:visibility="visible">
+
+                    <include layout="@layout/item_explore_room_skeleton" />
+
+                    <include layout="@layout/item_explore_room_skeleton" />
+                </LinearLayout>
 
                 <!-- Vòng xoay khi tải thêm trang tiếp theo -->
-                <com.rentify.app.tenant.ui.component.TenantLoadingView
+                <ProgressBar
                     android:id="@+id/pbLoadingMore"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginVertical="@dimen/spacing_xs"
+                    android:layout_marginVertical="@dimen/spacing_sm"
                     android:visibility="gone"
                     tools:visibility="visible" />
 

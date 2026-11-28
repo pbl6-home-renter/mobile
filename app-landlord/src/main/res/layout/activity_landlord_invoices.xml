@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_sm"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Quản lý Hóa đơn"
             android:textColor="@color/rentify_text_primary"
             android:textSize="18sp"
@@ -43,7 +43,7 @@
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:paddingHorizontal="@dimen/spacing_smd"
             android:text="+ Lập hóa đơn"
             android:textSize="12sp"
@@ -78,7 +78,7 @@
                 android:id="@+id/actvFilterInvoiceBuilding"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="none"
                 android:paddingVertical="@dimen/spacing_sm"
                 android:text="Tất cả tòa nhà"
@@ -103,7 +103,7 @@
                 android:id="@+id/actvFilterInvoicePeriod"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="none"
                 android:paddingVertical="@dimen/spacing_sm"
                 android:text="Tất cả kỳ"
@@ -136,7 +136,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Tất cả"
                 android:textSize="13sp" />
 
@@ -145,7 +145,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Chờ phát hành"
                 android:textSize="13sp" />
 
@@ -154,7 +154,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Đã phát hành"
                 android:textSize="13sp" />
 
@@ -163,7 +163,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Đã thanh toán"
                 android:textSize="13sp" />
 
@@ -172,7 +172,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Đã hủy"
                 android:textSize="13sp" />
         </com.google.android.material.chip.ChipGroup>
@@ -195,7 +195,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Hóa đơn chờ phát hành: 0"
             android:textColor="@color/rentify_text_secondary"
             android:textSize="13sp" />
@@ -204,7 +204,7 @@
             android:id="@+id/btnIssueAll"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:paddingHorizontal="@dimen/spacing_md"
             android:text="Phát hành tất cả"
             android:textSize="12sp"
@@ -269,7 +269,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_md"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Không có hóa đơn nào"
                     android:textColor="@color/rentify_text_primary"
                     android:textSize="16sp"

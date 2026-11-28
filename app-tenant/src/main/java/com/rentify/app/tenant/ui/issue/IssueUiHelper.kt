@@ -1,11 +1,17 @@
 package com.rentify.app.tenant.ui.issue
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.net.Uri
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.rentify.app.core.ui.R as CoreR
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
@@ -127,6 +133,27 @@ object IssueUiHelper {
             outputFormat.format(date)
         } catch (_: Exception) {
             isoDateString
+        }
+    }
+
+    suspend fun compressImageToJpegBytes(context: Context, uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
+        try {
+            val bitmap = context.contentResolver.openInputStream(uri)?.use { stream ->
+                BitmapFactory.decodeStream(stream)
+            } ?: return@withContext null
+
+            val maxDim = 1400
+            val scaled = if (bitmap.width > maxDim || bitmap.height > maxDim) {
+                val ratio = kotlin.math.min(maxDim.toFloat() / bitmap.width, maxDim.toFloat() / bitmap.height)
+                Bitmap.createScaledBitmap(bitmap, (bitmap.width * ratio).toInt(), (bitmap.height * ratio).toInt(), true)
+            } else {
+                bitmap
+            }
+            val out = ByteArrayOutputStream()
+            scaled.compress(Bitmap.CompressFormat.JPEG, 82, out)
+            out.toByteArray()
+        } catch (_: Exception) {
+            null
         }
     }
 

@@ -20,7 +20,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans_medium"
+            android:fontFamily="@font/be_vietnam_pro_medium"
             android:text="Ghép bạn ở cùng"
             android:textColor="@color/rentify_text"
             android:textSize="22sp" />
@@ -107,7 +107,7 @@
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:background="@null"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:hint="Tìm theo khu vực"
                     android:imeOptions="actionSearch"
                     android:importantForAutofill="no"
@@ -173,7 +173,7 @@
                             android:id="@+id/tvBannerTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Hồ sơ ghép bạn đang tạm ẩn"
                             android:textColor="@color/profile_icon_amber_tint"
                             android:textSize="13sp"
@@ -184,7 +184,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_2xs"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Người khác sẽ không nhìn thấy bạn trên bảng tin tìm bạn ở."
                             android:textColor="@color/rentify_text_secondary"
                             android:textSize="12sp" />
@@ -197,7 +197,7 @@
                         android:layout_marginStart="@dimen/spacing_sm"
                         android:paddingHorizontal="@dimen/spacing_smd"
                         android:backgroundTint="@color/profile_icon_amber_tint"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:text="Bật lại"
                         android:textColor="@color/rentify_on_primary"
                         android:textSize="12sp"
@@ -221,7 +221,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
                     android:gravity="center"
                     android:text="Hồ sơ ghép bạn đang tạm ẩn"
                     android:textColor="@color/rentify_text"
@@ -231,7 +231,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:gravity="center"
                     android:lineSpacingExtra="3dp"
                     android:text="Người khác sẽ không nhìn thấy bạn trên bảng tin. Bật lại hồ sơ để khám phá và kết nối với các bạn cùng phòng tiềm năng."
@@ -281,7 +281,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:text="Chưa tìm thấy bạn ở ghép phù hợp"
                             android:textColor="@color/rentify_text"
                             android:textSize="16sp" />
@@ -291,7 +291,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:gravity="center"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Hãy thử tìm khu vực khác hoặc hoàn thiện hồ sơ của bạn để tăng độ tương thích AI."
                             android:textColor="@color/rentify_text_muted"
                             android:textSize="13sp" />
@@ -334,7 +334,7 @@
                     android:checked="true"
                     app:chipCornerRadius="18dp"
                     app:chipStrokeColor="@color/rentify_border"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Đã nhận"
                     android:textSize="13sp" />
 
@@ -345,7 +345,7 @@
                     android:layout_height="wrap_content"
                     app:chipCornerRadius="18dp"
                     app:chipStrokeColor="@color/rentify_border"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Đã gửi"
                     android:textSize="13sp" />
             </com.google.android.material.chip.ChipGroup>
@@ -383,7 +383,7 @@
                             android:id="@+id/tvEmptyRequestsTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:text="Chưa có lời mời ghép đôi nào"
                             android:textColor="@color/rentify_text"
                             android:textSize="16sp" />
@@ -394,7 +394,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:gravity="center"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Khi có người gửi lời mời ghép đôi tới bạn, danh sách sẽ hiển thị tại đây."
                             android:textColor="@color/rentify_text_muted"
                             android:textSize="13sp" />
@@ -409,64 +409,6 @@
                         android:visibility="gone" />
                 </FrameLayout>
             </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-        </LinearLayout>
-
-        <!-- 3. Guest Layout (Chưa đăng nhập) -->
-        <LinearLayout
-            android:id="@+id/layoutGuest"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="@dimen/spacing_xl"
-            android:visibility="gone">
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                app:cardBackgroundColor="#102563EB"
-                app:cardCornerRadius="40dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/rentify_primary_gradient_start"
-                app:strokeWidth="1.5dp">
-
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_nav_matching"
-                    app:tint="@color/rentify_primary_gradient_start" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_ml"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="Chưa đăng nhập"
-                android:textColor="@color/rentify_text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_sm"
-                android:gravity="center"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="Đăng nhập để xem danh sách bạn ở ghép tương thích và gửi lời mời kết nối."
-                android:textColor="@color/rentify_text_secondary"
-                android:textSize="14sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGuestLogin"
-                style="@style/Widget.Rentify.PillButton"
-                android:layout_width="wrap_content"
-                android:layout_height="46dp"
-                android:layout_marginTop="@dimen/spacing_lg"
-                android:minHeight="46dp"
-                android:paddingHorizontal="@dimen/spacing_xl"
-                android:text="Đăng nhập ngay" />
         </LinearLayout>
 
     </FrameLayout>

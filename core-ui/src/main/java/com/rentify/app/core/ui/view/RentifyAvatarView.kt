@@ -72,7 +72,7 @@ class RentifyAvatarView @JvmOverloads constructor(
         clipChildren = false
         clipToPadding = false
 
-        val mediumFont = ResourcesCompat.getFont(context, R.font.plus_jakarta_sans_medium)
+        val mediumFont = ResourcesCompat.getFont(context, R.font.be_vietnam_pro_medium)
 
         // 1. Single container
         singleContainer = FrameLayout(context).apply {

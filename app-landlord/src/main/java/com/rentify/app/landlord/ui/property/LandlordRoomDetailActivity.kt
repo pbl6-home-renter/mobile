@@ -355,7 +355,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         binding.layoutRoomRatesList.removeAllViews()
         val density = resources.displayMetrics.density
         val padV = (4f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
 
         if (rates.isNotEmpty()) {
             binding.tvRoomNoRatesNote.visibility = View.GONE
@@ -493,7 +493,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val padV = (8f * density).roundToInt()
         val iconSize = (16f * density).roundToInt()
         val iconGap = (6f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
         val iconColor = ContextCompat.getColor(this, CoreUiR.color.rentify_icon_slate)
         val textColor = ContextCompat.getColor(this, CoreUiR.color.rentify_text_primary)
         val pillBgColor = ContextCompat.getColor(this, CoreUiR.color.rentify_soft_surface)
@@ -545,7 +545,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val density = resources.displayMetrics.density
         val avatarSizePx = (40f * density).roundToInt()
         val padV = (8f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
 
         for (member in members) {
             val row = LinearLayout(this).apply {

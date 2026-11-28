@@ -69,7 +69,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans_medium"
+                android:fontFamily="@font/be_vietnam_pro_medium"
                 android:text="Chưa có phòng trọ nào được lưu"
                 android:textColor="@color/rentify_text"
                 android:textSize="16sp" />
@@ -78,7 +78,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:gravity="center"
                 android:text="Nhấn biểu tượng trái tim khi xem danh sách phòng để lưu lại và xem lại bất cứ lúc nào."
                 android:textColor="@color/rentify_text_muted"

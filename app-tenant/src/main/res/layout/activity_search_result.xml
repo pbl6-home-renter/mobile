@@ -70,7 +70,7 @@
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:background="@null"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:gravity="center_vertical"
                     android:hint="Tìm theo tên phòng, khu vực…"
                     android:imeOptions="actionSearch"
@@ -132,7 +132,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginEnd="2dp"
                     android:background="@drawable/bg_badge_filter_counter"
-                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:fontFamily="@font/be_vietnam_pro_bold"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:textColor="#FFFFFF"
@@ -185,7 +185,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
                         android:gravity="center_vertical"
                         android:includeFontPadding="false"
                         android:textColor="#2A55C9"
@@ -214,7 +214,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
                         android:gravity="center_vertical"
                         android:includeFontPadding="false"
                         android:textColor="#2A55C9"
@@ -243,7 +243,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
                         android:gravity="center_vertical"
                         android:includeFontPadding="false"
                         android:textColor="#2A55C9"
@@ -278,7 +278,7 @@
             android:layout_height="wrap_content"
             android:layout_alignParentStart="true"
             android:layout_centerVertical="true"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:textColor="#6B7280"
             android:textSize="13sp"
             tools:text="15 phòng phù hợp" />
@@ -310,7 +310,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:fontFamily="@font/plus_jakarta_sans_medium"
+                android:fontFamily="@font/be_vietnam_pro_medium"
                 android:textColor="@color/rentify_chip_text"
                 android:textSize="13sp"
                 tools:text="Giá tăng dần" />
@@ -394,7 +394,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentStart="true"
                             android:layout_centerVertical="true"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:text="Tìm gần đây"
                             android:textColor="@color/rentify_chip_text"
                             android:textSize="16sp"
@@ -410,7 +410,7 @@
                             android:clickable="true"
                             android:contentDescription="Xóa tất cả lịch sử tìm gần đây"
                             android:focusable="true"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:paddingVertical="4dp"
                             android:paddingStart="8dp"
                             android:paddingEnd="0dp"
@@ -434,7 +434,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
                     android:text="Khu vực phổ biến"
                     android:textColor="@color/rentify_chip_text"
                     android:textSize="16sp"
@@ -460,88 +460,62 @@
             tools:visibility="gone" />
 
         <!-- TRẠNG THÁI 3: KHÔNG CÓ KẾT QUẢ -->
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/layoutEmptyState"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="20dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="24dp"
             android:visibility="gone"
             tools:visibility="gone">
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_circle_glass_button"
+                android:backgroundTint="@color/profile_icon_blue_bg">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Không tìm thấy"
+                    android:src="@drawable/ic_search"
+                    app:tint="@color/rentify_primary" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                app:cardBackgroundColor="@android:color/white"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#EEF0F3"
-                app:strokeWidth="1dp">
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/be_vietnam_pro_medium"
+                android:gravity="center"
+                android:text="Không tìm thấy phòng phù hợp"
+                android:textColor="@color/rentify_text"
+                android:textSize="16sp" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="20dp"
-                    android:paddingVertical="28dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:gravity="center"
+                android:text="Thử bỏ bớt bộ lọc hoặc mở rộng khu vực."
+                android:textColor="@color/rentify_text_muted"
+                android:textSize="13sp" />
 
-                    <FrameLayout
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:background="@drawable/bg_circle_glass_button"
-                        android:backgroundTint="#EAF1FF">
-
-                        <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:layout_gravity="center"
-                            android:contentDescription="Không tìm thấy"
-                            android:src="@drawable/ic_search"
-                            app:tint="#2563EB" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
-                        android:gravity="center"
-                        android:text="Không tìm thấy phòng phù hợp"
-                        android:textColor="#111827"
-                        android:textSize="16sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:fontFamily="@font/plus_jakarta_sans"
-                        android:gravity="center"
-                        android:text="Thử bỏ bớt bộ lọc hoặc mở rộng khu vực."
-                        android:textColor="#6B7280"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/btnClearAllFilters"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="20dp"
-                        android:background="@drawable/bg_btn_gradient_action"
-                        android:clickable="true"
-                        android:contentDescription="Xóa bộ lọc"
-                        android:elevation="4dp"
-                        android:focusable="true"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
-                        android:gravity="center"
-                        android:outlineSpotShadowColor="#4D2563EB"
-                        android:paddingHorizontal="24dp"
-                        android:text="Xóa bộ lọc"
-                        android:textColor="#FFFFFF"
-                        android:textSize="14sp" />
-
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </FrameLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnClearAllFilters"
+                style="@style/Widget.Rentify.PillButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:contentDescription="Xóa bộ lọc"
+                android:paddingHorizontal="28dp"
+                android:text="Xóa bộ lọc" />
+        </LinearLayout>
 
         <!-- TRẠNG THÁI 4: LỖI MẠNG -->
         <include

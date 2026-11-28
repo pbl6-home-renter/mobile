@@ -59,7 +59,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:lineSpacingExtra="2dp"
                         android:text="Hợp đồng sau khi tạo sẽ ở trạng thái nháp/chờ ký. Bạn có thể kích hoạt hợp đồng bằng cách đính kèm ảnh chụp bản ký kết."
                         android:textColor="@color/rentify_text_secondary"
@@ -84,7 +84,7 @@
                     android:id="@+id/actvBuilding"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="none"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -107,7 +107,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:enabled="false"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="none"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -129,7 +129,7 @@
                     android:id="@+id/etTenantName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="textCapWords"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -151,7 +151,7 @@
                     android:id="@+id/etTenantPhone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="phone"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -180,7 +180,7 @@
                         android:id="@+id/etRentPrice"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:inputType="number"
                         android:textColor="@color/rentify_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -202,7 +202,7 @@
                         android:id="@+id/etDepositAmount"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:inputType="number"
                         android:textColor="@color/rentify_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -232,7 +232,7 @@
                         android:id="@+id/etStartDate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:inputType="date"
                         android:textColor="@color/rentify_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -254,7 +254,7 @@
                         android:id="@+id/etEndDate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:inputType="date"
                         android:textColor="@color/rentify_text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -277,7 +277,7 @@
                     android:id="@+id/etVehicleCount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="number"
                     android:text="1"
                     android:textColor="@color/rentify_text_primary" />
@@ -289,7 +289,7 @@
                 style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Lập hợp đồng mới"
                 android:textSize="15sp"
                 android:textStyle="bold"

@@ -99,4 +99,12 @@
     <string name="auth_verify_email_login_now">Đăng nhập</string>
     <string name="auth_login_email_not_verified">Email chưa được xác minh</string>
     <string name="auth_login_resend_verification">Gửi lại email xác minh</string>
+
+    <!-- Location Permission Illustration -->
+    <string name="permission_location_price_1">1,8 triệu</string>
+    <string name="permission_location_price_2">2,4 triệu</string>
+    <string name="permission_location_price_3">3 triệu</string>
+    <string name="permission_location_path_settings">Cài đặt</string>
+    <string name="permission_location_path_permissions">Quyền</string>
+    <string name="permission_location_path_location">Vị trí</string>
 </resources>

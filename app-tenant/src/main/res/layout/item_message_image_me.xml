@@ -53,7 +53,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="end"
         android:layout_marginTop="3dp"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:includeFontPadding="false"
         android:textColor="@color/rentify_text_faint"
         android:textSize="11sp"

@@ -17,7 +17,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Cập nhật số xe &amp; ghi chú"
         android:textColor="@color/rentify_text_primary"
         android:textSize="18sp"
@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_2xs"
         android:layout_marginBottom="@dimen/spacing_md"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Phí gửi xe (nếu có) sẽ được tính theo số xe này khi lập hóa đơn hàng tháng."
         android:textColor="@color/rentify_text_secondary"
         android:textSize="13sp" />
@@ -49,7 +49,7 @@
             android:id="@+id/etEditVehicleCount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="number"
             android:text="0"
             android:textColor="@color/rentify_text_primary" />
@@ -71,7 +71,7 @@
             android:id="@+id/etEditContractNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:gravity="top"
             android:inputType="textMultiLine"
             android:minLines="3"
@@ -90,7 +90,7 @@
             android:layout_height="48dp"
             android:layout_marginEnd="@dimen/spacing_sm"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Hủy"
             android:textColor="@color/rentify_text_secondary"
             app:cornerRadius="12dp"
@@ -103,7 +103,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="@dimen/spacing_sm"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Lưu thay đổi"
             android:textStyle="bold"
             app:cornerRadius="12dp" />

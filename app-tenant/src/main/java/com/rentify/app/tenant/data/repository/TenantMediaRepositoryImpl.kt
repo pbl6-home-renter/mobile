@@ -18,10 +18,44 @@ class TenantMediaRepositoryImpl(
         fileName: String,
         contentType: String
     ): NetworkResult<MediaCompleteUploadResponseDto> {
-        val presignRequest = MediaPresignUploadRequestDto(
+        return uploadMedia(
             ownerType = "conversation",
             ownerId = conversationId,
             purpose = "chat_attachment",
+            fileBytes = fileBytes,
+            fileName = fileName,
+            contentType = contentType
+        )
+    }
+
+    override suspend fun uploadIssuePhoto(
+        issueId: String,
+        fileBytes: ByteArray,
+        fileName: String,
+        contentType: String
+    ): NetworkResult<MediaCompleteUploadResponseDto> {
+        return uploadMedia(
+            ownerType = "issue_report",
+            ownerId = issueId,
+            purpose = "issue_photo",
+            fileBytes = fileBytes,
+            fileName = fileName,
+            contentType = contentType
+        )
+    }
+
+    private suspend fun uploadMedia(
+        ownerType: String,
+        ownerId: String,
+        purpose: String,
+        fileBytes: ByteArray,
+        fileName: String,
+        contentType: String
+    ): NetworkResult<MediaCompleteUploadResponseDto> {
+        val presignRequest = MediaPresignUploadRequestDto(
+            ownerType = ownerType,
+            ownerId = ownerId,
+            purpose = purpose,
             fileName = fileName,
             contentType = contentType,
             size = fileBytes.size.toLong()

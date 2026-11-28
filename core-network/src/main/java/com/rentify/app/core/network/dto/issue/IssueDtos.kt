@@ -36,6 +36,7 @@ data class IssueReportCreateResponseDto(
 data class IssueReportDetailResponseDto(
     @field:Json(name = "id") val id: String,
     @field:Json(name = "roomId") val roomId: String,
+    @field:Json(name = "contractId") val contractId: String = "",
     @field:Json(name = "roomName") val roomName: String = "",
     @field:Json(name = "buildingId") val buildingId: String? = null,
     @field:Json(name = "buildingName") val buildingName: String = "",
@@ -53,7 +54,10 @@ data class IssueReportDetailResponseDto(
     @field:Json(name = "resolutionNote") val resolutionNote: String? = null,
     @field:Json(name = "resolutionMediaUrls") val resolutionMediaUrls: List<String> = emptyList(),
     @field:Json(name = "createdAt") val createdAt: String = "",
-    @field:Json(name = "closedAt") val closedAt: String? = null
+    @field:Json(name = "closedAt") val closedAt: String? = null,
+    @field:Json(name = "canUpdate") val canUpdate: Boolean = false,
+    @field:Json(name = "canCancel") val canCancel: Boolean = true,
+    @field:Json(name = "canUploadPhotos") val canUploadPhotos: Boolean = true
 )
 
 @JsonClass(generateAdapter = true)
