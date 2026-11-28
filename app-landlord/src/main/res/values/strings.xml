@@ -63,4 +63,14 @@
     <string name="contract_status_suspended">Tạm dừng</string>
     <string name="contract_status_expired">Hết hạn</string>
     <string name="contract_status_terminated">Đã thanh lý</string>
+
+    <!-- Tổng quan -->
+    <string name="dashboard_subtitle">Theo dõi tài sản, phòng trống và vận hành</string>
+    <string name="dashboard_notifications">Thông báo</string>
+    <string name="dashboard_kpi_active_contracts">Hợp đồng hiệu lực</string>
+    <string name="dashboard_kpi_active_contracts_hint">Đang có khách thuê</string>
+    <string name="dashboard_issues_empty">Không có sự cố nào đang chờ xử lý.</string>
+    <string name="dashboard_invoices_empty">Chưa có hóa đơn nào gần đây.</string>
+    <string name="dashboard_issues_error">Không tải được danh sách sự cố. Kéo xuống để thử lại.</string>
+    <string name="dashboard_invoices_error">Không tải được danh sách hóa đơn. Kéo xuống để thử lại.</string>
 </resources>

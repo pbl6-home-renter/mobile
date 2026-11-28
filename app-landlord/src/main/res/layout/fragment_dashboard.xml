@@ -49,7 +49,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/be_vietnam_pro"
-                                android:text="Rentify Landlord"
+                                android:text="@string/app_name"
                                 android:textColor="#E0E7FF"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -66,14 +66,29 @@
                                 android:textStyle="bold" />
                         </LinearLayout>
 
-                        <ImageButton
-                            android:id="@+id/btnNotifications"
+                        <FrameLayout
                             android:layout_width="42dp"
-                            android:layout_height="42dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="Thông báo"
-                            android:src="@drawable/ic_notification"
-                            app:tint="@android:color/white" />
+                            android:layout_height="42dp">
+
+                            <ImageButton
+                                android:id="@+id/btnNotifications"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/dashboard_notifications"
+                                android:src="@drawable/ic_notification"
+                                app:tint="@android:color/white" />
+
+                            <View
+                                android:id="@+id/viewNotificationBadge"
+                                android:layout_width="10dp"
+                                android:layout_height="10dp"
+                                android:layout_gravity="top|end"
+                                android:layout_marginTop="@dimen/spacing_sm"
+                                android:layout_marginEnd="@dimen/spacing_sm"
+                                android:background="@drawable/bg_notification_dot"
+                                android:visibility="gone" />
+                        </FrameLayout>
                     </LinearLayout>
 
                     <TextView
@@ -81,7 +96,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_xs"
                         android:fontFamily="@font/be_vietnam_pro"
-                        android:text="Theo dõi tài sản, phòng trống và dòng tiền"
+                        android:text="@string/dashboard_subtitle"
                         android:textColor="#C7D2FE"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -276,12 +291,12 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="@font/be_vietnam_pro"
-                                    android:text="Khách đang thuê"
+                                    android:text="@string/dashboard_kpi_active_contracts"
                                     android:textColor="@color/rentify_text_secondary"
                                     android:textSize="12sp" />
 
                                 <TextView
-                                    android:id="@+id/tvTotalTenants"
+                                    android:id="@+id/tvActiveContracts"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="@dimen/spacing_sm"
@@ -296,7 +311,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="@dimen/spacing_2xs"
                                     android:fontFamily="@font/be_vietnam_pro"
-                                    android:text="Hợp đồng đang hiệu lực"
+                                    android:text="@string/dashboard_kpi_active_contracts_hint"
                                     android:textColor="@color/rentify_text_muted"
                                     android:textSize="11sp" />
                             </LinearLayout>
@@ -365,7 +380,7 @@
 
                     <!-- Button Contracts & Tenants -->
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/btnQuickAddRoom"
+                        android:id="@+id/btnQuickContracts"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/spacing_sm"
@@ -455,7 +470,7 @@
 
                     <!-- Button Invoices -->
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/btnQuickIssues"
+                        android:id="@+id/btnQuickInvoices"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/spacing_sm"
@@ -553,7 +568,7 @@
                             android:fontFamily="@font/be_vietnam_pro"
                             android:gravity="center"
                             android:paddingVertical="@dimen/spacing_sm"
-                            android:text="Không có sự cố nào đang chờ xử lý."
+                            android:text="@string/dashboard_issues_empty"
                             android:textColor="@color/rentify_text_muted"
                             android:textSize="13sp" />
 
@@ -625,7 +640,7 @@
                             android:fontFamily="@font/be_vietnam_pro"
                             android:gravity="center"
                             android:paddingVertical="@dimen/spacing_sm"
-                            android:text="Chưa có hóa đơn nào gần đây."
+                            android:text="@string/dashboard_invoices_empty"
                             android:textColor="@color/rentify_text_muted"
                             android:textSize="13sp" />
 

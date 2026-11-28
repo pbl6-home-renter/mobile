@@ -18,6 +18,7 @@ import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.core.ui.extension.showError
+import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.FragmentDashboardBinding
 import com.rentify.app.landlord.ui.billing.LandlordInvoiceDetailActivity
 import com.rentify.app.landlord.ui.billing.LandlordInvoicesActivity
@@ -69,7 +70,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
             startActivity(Intent(requireContext(), CreateBuildingActivity::class.java))
         }
 
-        binding.btnQuickAddRoom.setOnSingleClickListener {
+        binding.btnQuickContracts.setOnSingleClickListener {
             startActivity(Intent(requireContext(), LandlordContractsActivity::class.java))
         }
 
@@ -77,7 +78,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
             startActivity(Intent(requireContext(), LandlordMeterReadingsActivity::class.java))
         }
 
-        binding.btnQuickIssues.setOnSingleClickListener {
+        binding.btnQuickInvoices.setOnSingleClickListener {
             startActivity(Intent(requireContext(), LandlordInvoicesActivity::class.java))
         }
 
@@ -90,9 +91,19 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshUnreadBadge()
+    }
+
     override fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.hasUnreadNotifications.collect { hasUnread ->
+                        binding.viewNotificationBadge.visibility = if (hasUnread) View.VISIBLE else View.GONE
+                    }
+                }
                 viewModel.uiState.collect { state ->
                     when (state) {
                         is DashboardUiState.Loading -> {
@@ -104,7 +115,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                             binding.tvOccupancyRate.text = metrics.occupancyRate.ifBlank { "0%" }
                             binding.tvTotalBuildings.text = metrics.totalBuildings.toString()
                             binding.tvTotalRooms.text = metrics.totalRooms.toString()
-                            binding.tvTotalTenants.text = metrics.activeContracts.toString()
+                            binding.tvActiveContracts.text = metrics.activeContracts.toString()
 
                             if (metrics.pendingApprovalBuildings > 0) {
                                 binding.tvPendingBuildingsSubtitle.text = "${metrics.pendingApprovalBuildings} tòa chờ duyệt"
@@ -125,9 +136,12 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         }
     }
 
-    private fun renderRecentIssues(issues: List<IssueReportListResponseDto>) {
+    private fun renderRecentIssues(issues: List<IssueReportListResponseDto>?) {
         binding.layoutRecentIssuesList.removeAllViews()
-        if (issues.isEmpty()) {
+        if (issues.isNullOrEmpty()) {
+            binding.tvEmptyRecentIssues.setText(
+                if (issues == null) R.string.dashboard_issues_error else R.string.dashboard_issues_empty
+            )
             binding.tvEmptyRecentIssues.visibility = View.VISIBLE
             binding.layoutRecentIssuesList.visibility = View.GONE
             return
@@ -211,9 +225,12 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         }
     }
 
-    private fun renderRecentInvoices(invoices: List<InvoiceListResponseDto>) {
+    private fun renderRecentInvoices(invoices: List<InvoiceListResponseDto>?) {
         binding.layoutRecentInvoicesList.removeAllViews()
-        if (invoices.isEmpty()) {
+        if (invoices.isNullOrEmpty()) {
+            binding.tvEmptyRecentInvoices.setText(
+                if (invoices == null) R.string.dashboard_invoices_error else R.string.dashboard_invoices_empty
+            )
             binding.tvEmptyRecentInvoices.visibility = View.VISIBLE
             binding.layoutRecentInvoicesList.visibility = View.GONE
             return

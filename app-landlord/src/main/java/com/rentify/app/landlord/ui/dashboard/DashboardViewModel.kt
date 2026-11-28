@@ -23,8 +23,17 @@ class DashboardViewModel(
     private val _uiState = MutableStateFlow<DashboardUiState>(DashboardUiState.Loading)
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
+    private val _hasUnreadNotifications = MutableStateFlow(false)
+    val hasUnreadNotifications: StateFlow<Boolean> = _hasUnreadNotifications.asStateFlow()
+
     init {
         loadDashboard()
+    }
+
+    fun refreshUnreadBadge() {
+        viewModelScope.launch {
+            _hasUnreadNotifications.value = dashboardRepository.hasUnreadNotifications()
+        }
     }
 
     fun loadDashboard() {
@@ -32,6 +41,7 @@ class DashboardViewModel(
         viewModelScope.launch {
             when (val result = dashboardRepository.getDashboard()) {
                 is NetworkResult.Success -> {
+                    _hasUnreadNotifications.value = result.data.hasUnreadNotifications
                     _uiState.value = DashboardUiState.Success(result.data)
                 }
                 is NetworkResult.ApiError -> {
