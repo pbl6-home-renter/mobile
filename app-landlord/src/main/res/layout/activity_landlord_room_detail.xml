@@ -836,7 +836,7 @@
                                         android:paddingHorizontal="@dimen/spacing_sm"
                                         android:paddingVertical="@dimen/spacing_2xs"
                                         android:text="Đang hiệu lực"
-                                        android:textColor="#16A34A"
+                                        android:textColor="@color/rentify_success"
                                         android:textSize="11sp"
                                         android:textStyle="bold" />
                                 </LinearLayout>
@@ -988,7 +988,7 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <ProgressBar
+                <com.rentify.app.landlord.ui.component.LandlordLoadingView
                     android:id="@+id/roomDetailProgressBar"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

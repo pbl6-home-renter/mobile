@@ -1,6 +1,5 @@
 package com.rentify.app.landlord.ui.billing
 
-import android.graphics.Color
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
@@ -39,6 +38,7 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadingsBinding>(
     ActivityLandlordMeterReadingsBinding::inflate
@@ -211,7 +211,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
 
         onPhotoPickedCallback = { fileName ->
             tvPhotoStatus.text = "✓ Đã chọn ảnh công tơ: $fileName"
-            tvPhotoStatus.setTextColor(Color.parseColor("#16A34A"))
+            tvPhotoStatus.setTextColor(StatusPalette.successText(this@LandlordMeterReadingsActivity))
         }
 
         btnSelectPhoto.setOnClickListener {

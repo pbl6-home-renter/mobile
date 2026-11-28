@@ -413,10 +413,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_smd"
                     android:visibility="gone"
-                    app:cardBackgroundColor="#FFF1F2"
+                    app:cardBackgroundColor="@color/rentify_card_saved_bg"
                     app:cardCornerRadius="@dimen/radius_lg"
                     app:cardElevation="0dp"
-                    app:strokeColor="#FECDD3"
+                    app:strokeColor="@color/rentify_status_danger_border"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -449,7 +449,7 @@
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
-        <ProgressBar
+        <com.rentify.app.landlord.ui.component.LandlordLoadingView
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

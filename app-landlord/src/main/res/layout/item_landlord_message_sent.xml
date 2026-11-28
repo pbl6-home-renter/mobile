@@ -47,7 +47,7 @@
                 android:ellipsize="end"
                 android:fontFamily="@font/be_vietnam_pro"
                 android:maxLines="2"
-                android:textColor="#E2E8F0"
+                android:textColor="@color/rentify_border"
                 android:textSize="11sp"
                 tools:text="Dạ em gửi ảnh công tơ ạ" />
         </LinearLayout>

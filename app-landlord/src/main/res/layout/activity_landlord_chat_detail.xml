@@ -105,7 +105,7 @@
             android:clipToPadding="false"
             android:paddingVertical="@dimen/spacing_sm" />
 
-        <ProgressBar
+        <com.rentify.app.landlord.ui.component.LandlordLoadingView
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

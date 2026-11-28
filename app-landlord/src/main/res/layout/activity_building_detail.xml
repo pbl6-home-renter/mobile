@@ -108,7 +108,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_smd"
-                            android:background="#FEE2E2"
+                            android:background="@color/rentify_status_danger_bg"
                             android:orientation="vertical"
                             android:padding="@dimen/spacing_smd"
                             android:visibility="gone">
@@ -118,7 +118,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/be_vietnam_pro"
                                 android:text="Ghi chú từ quản trị viên:"
-                                android:textColor="#DC2626"
+                                android:textColor="@color/rentify_error"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
@@ -128,7 +128,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/spacing_xs"
                                 android:fontFamily="@font/be_vietnam_pro"
-                                android:textColor="#B91C1C"
+                                android:textColor="@color/rentify_status_danger_strong"
                                 android:textSize="13sp"
                                 tools:text="Yêu cầu bổ sung sổ đỏ hợp lệ." />
                         </LinearLayout>
@@ -812,7 +812,7 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <ProgressBar
+                <com.rentify.app.landlord.ui.component.LandlordLoadingView
                     android:id="@+id/detailProgressBar"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

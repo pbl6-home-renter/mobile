@@ -3,7 +3,6 @@ package com.rentify.app.landlord.ui.contract
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.view.LayoutInflater
@@ -39,6 +38,7 @@ import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDetailBinding>(
     ActivityLandlordContractDetailBinding::inflate
@@ -273,13 +273,13 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         binding.tvDetailContractCode.text = codeText
 
         val (badgeText, textColor, bgColor) = when (contract.status.lowercase()) {
-            "active" -> Triple("Đang hiệu lực", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-            "signed" -> Triple("Đã ký", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-            "draft" -> Triple("Bản nháp", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "suspended" -> Triple("Tạm dừng", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "expired" -> Triple("Hết hạn", Color.parseColor("#7C3AED"), Color.parseColor("#F3E8FF"))
-            "terminated" -> Triple("Đã chấm dứt", Color.parseColor("#DC2626"), Color.parseColor("#FEE2E2"))
-            else -> Triple(contract.status, Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+            "active" -> Triple("Đang hiệu lực", StatusPalette.successText(this@LandlordContractDetailActivity), StatusPalette.successBg(this@LandlordContractDetailActivity))
+            "signed" -> Triple("Đã ký", StatusPalette.infoText(this@LandlordContractDetailActivity), StatusPalette.infoBg(this@LandlordContractDetailActivity))
+            "draft" -> Triple("Bản nháp", StatusPalette.warningText(this@LandlordContractDetailActivity), StatusPalette.warningBg(this@LandlordContractDetailActivity))
+            "suspended" -> Triple("Tạm dừng", StatusPalette.warningText(this@LandlordContractDetailActivity), StatusPalette.warningBg(this@LandlordContractDetailActivity))
+            "expired" -> Triple("Hết hạn", StatusPalette.purpleText(this@LandlordContractDetailActivity), StatusPalette.purpleBg(this@LandlordContractDetailActivity))
+            "terminated" -> Triple("Đã chấm dứt", StatusPalette.dangerText(this@LandlordContractDetailActivity), StatusPalette.dangerBg(this@LandlordContractDetailActivity))
+            else -> Triple(contract.status, StatusPalette.neutralText(this@LandlordContractDetailActivity), StatusPalette.neutralBg(this@LandlordContractDetailActivity))
         }
 
         binding.tvDetailStatusBadge.text = badgeText
@@ -390,7 +390,7 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
             ) { mediaId ->
                 uploadedSignedContractMediaId = mediaId
                 binding.tvSignedFileStatus.text = "✓ Đã tải lên tệp hợp đồng đã ký ($fileName)"
-                binding.tvSignedFileStatus.setTextColor(Color.parseColor("#16A34A"))
+                binding.tvSignedFileStatus.setTextColor(StatusPalette.successText(this@LandlordContractDetailActivity))
                 binding.btnSelectSignedFile.text = "Đổi file bản ký khác"
             }
         } catch (e: Exception) {

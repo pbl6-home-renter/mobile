@@ -127,7 +127,7 @@
             android:paddingBottom="@dimen/spacing_md"
             tools:listitem="@layout/item_landlord_meter_entry" />
 
-        <ProgressBar
+        <com.rentify.app.landlord.ui.component.LandlordLoadingView
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

@@ -12,10 +12,10 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="#F0FDF4"
+        app:cardBackgroundColor="@color/rentify_card_invoice_bg"
         app:cardCornerRadius="@dimen/radius_lg"
         app:cardElevation="1dp"
-        app:strokeColor="#BBF7D0"
+        app:strokeColor="@color/rentify_status_success_border"
         app:strokeWidth="1dp">
 
         <LinearLayout

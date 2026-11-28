@@ -1,6 +1,5 @@
 package com.rentify.app.landlord.ui.billing
 
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -9,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.meter.MeterReadingListResponseDto
 import com.rentify.app.core.network.dto.room.RoomMyListResponseDto
 import com.rentify.app.landlord.databinding.ItemLandlordMeterEntryBinding
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 data class RoomMeterEntry(
     val roomId: String,
@@ -101,10 +101,10 @@ class BulkMeterAdapter(
             binding.tvRoomName.text = entry.roomName
 
             val (statusText, textColor, bgColor) = when (entry.status.lowercase()) {
-                "occupied", "rented" -> Triple("Đang thuê", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-                "available" -> Triple("Phòng trống", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-                "maintenance" -> Triple("Đang bảo trì", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-                else -> Triple(entry.status, Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+                "occupied", "rented" -> Triple("Đang thuê", StatusPalette.infoText(itemView.context), StatusPalette.infoBg(itemView.context))
+                "available" -> Triple("Phòng trống", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
+                "maintenance" -> Triple("Đang bảo trì", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
+                else -> Triple(entry.status, StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
             }
 
             binding.tvRoomStatus.text = statusText

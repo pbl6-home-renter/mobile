@@ -12,6 +12,9 @@
 
 ## 2. Quyết định
 <!-- Mới nhất ở trên. Mỗi mục 2–4 dòng -->
+### 2026-11-28 – Landlord có loading overlay riêng và token màu trạng thái dùng chung
+- **Lý do:** Landlord chỉ có `ProgressBar` rời, không có overlay như `TenantLoadingView`; chọn bản riêng thay vì nâng lên `:core-ui` để không phải sửa 26 file tenant. Màu badge trạng thái bị hardcode ở 77 chỗ (`Color.parseColor`) nên gom thành token.
+- **Ảnh hưởng:** `:core-ui` thêm 9 token `rentify_status_*`; `:app-landlord` thêm `ui/component/LandlordLoadingView`, `ui/common/StatusPalette`, `assets/loading_ring_ball.json`, đổi `ProgressBar` thành `LandlordLoadingView` ở 18 layout (giữ id) và thay hex trong 7 layout.
 ### 2026-11-28 – Thông báo Landlord: phân trang `cursor` và điều hướng theo `deepLink`/`data.contractIds`
 - **Lý do:** Danh sách chỉ tải 50 mục đầu và bấm thông báo chỉ mở danh sách chung. Nay tải 20 mục/lần theo `nextCursor`, mở đúng chi tiết khi `deepLink` có dạng `/invoices|issues|contracts/{id}` hoặc `data.contractIds` có đúng một hợp đồng; không đọc được thì mở danh sách theo `type`. Chỉ dạng `/invoices/{id}` có tài liệu, hai dạng còn lại là suy ra theo cùng quy ước.
 - **Ảnh hưởng:** `:app-landlord` thêm `NotificationNavigator`, sửa `NotificationViewModel`, `LandlordNotificationAdapter`, `LandlordNotificationsActivity`; chuỗi dịch key thông báo chuyển sang `strings.xml`.
@@ -264,6 +267,7 @@
 
 ## 4. Nhật ký thay đổi lớn
 <!-- Chỉ thay đổi đáng kể, kèm link PR -->
+- 2026-11-28 – Đồng bộ core UI cho `:app-landlord` (loading overlay riêng, token màu trạng thái, bỏ hex trong layout) trên nhánh `feature/landlord-core-ui-alignment`; chưa làm empty/error state core và `RentifyTextField`.
 - 2026-11-28 – Nâng cấp Thông báo Landlord (phân trang, deep link, chuỗi ra `strings.xml`) trên nhánh `feature/landlord-notifications-upgrade`, biên dịch thành công APK debug.
 - 2026-11-28 – Triển khai màn Khách thuê cho `:app-landlord` (danh sách, chi tiết, lịch sử thuê) trên nhánh `feature/landlord-tenants`, biên dịch thành công APK debug.
 - 2026-11-19 – Đồng bộ và nâng cấp phân hệ Chat của `:app-landlord` (tìm kiếm, tạo chat 1:1 & nhóm, trả lời tin nhắn, ảnh đính kèm, quản lý thành viên/đổi tên/rời nhóm và Dropdown chọn Hóa đơn/Hợp đồng khi gửi Bot nhắc nhở) trên nhánh `feature/landlord-chat-sync`.
@@ -473,3 +477,12 @@
     - **Nguyên nhân:** `ContractTenantMembershipResponseDto` chỉ có `roomId`, không có tên phòng/tòa nên app gọi thêm `GET /rooms/{id}` cho mỗi phòng khác nhau; lỗi thì hiện "Phòng chưa rõ tên".
     - **Điều kiện dọn dẹp:** Khi BE trả `roomName`/`buildingName` trong membership, bỏ `LandlordRoomRepository` khỏi `TenantDetailViewModel` và đọc trực tiếp từ response.
 
+34. **[CHỜ DỌN DẸP] `LandlordLoadingView` trùng lặp với `TenantLoadingView`**:
+    - **Vị trí:** `mobile/app-landlord/.../ui/component/LandlordLoadingView.kt`, `mobile/app-tenant/.../ui/component/TenantLoadingView.kt`, hai bản `assets/loading_ring_ball.json`.
+    - **Nguyên nhân:** Chọn tạo bản riêng cho landlord để không sửa 26 file tenant trong cùng đợt.
+    - **Điều kiện dọn dẹp:** Khi có thời gian thống nhất, đưa một `RentifyLoadingView` lên `:core-ui` (kèm file Lottie), thay cả hai bản và xóa bản sao asset.
+
+35. **[CHỜ DỌN DẸP] Landlord chưa dùng `view_empty_state`/`view_error_state` và `RentifyTextField` của core**:
+    - **Vị trí:** các layout danh sách của `:app-landlord` (hợp đồng, hóa đơn, sự cố, điện nước, thông báo, chat, tài sản) tự dựng trạng thái trống; khoảng 294 `TextInputLayout` thô.
+    - **Nguyên nhân:** Phạm vi đổi lớn nên tách khỏi đợt đồng bộ core UI đầu tiên.
+    - **Điều kiện dọn dẹp:** Làm Phase 5b: thay trạng thái trống/lỗi bằng include core (kèm nút thử lại) và `RentifyTextField` cho các form chính.

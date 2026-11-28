@@ -116,7 +116,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_smd"
-            android:background="#FEE2E2"
+            android:background="@color/rentify_status_danger_bg"
             android:orientation="vertical"
             android:padding="@dimen/spacing_sm"
             android:visibility="gone">
@@ -126,7 +126,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/be_vietnam_pro"
                 android:text="Lý do từ chối từ quản trị viên:"
-                android:textColor="#DC2626"
+                android:textColor="@color/rentify_error"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -136,7 +136,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_2xs"
                 android:fontFamily="@font/be_vietnam_pro"
-                android:textColor="#B91C1C"
+                android:textColor="@color/rentify_status_danger_strong"
                 android:textSize="12sp"
                 tools:text="Địa chỉ không tồn tại trên bản đồ quy hoạch." />
         </LinearLayout>

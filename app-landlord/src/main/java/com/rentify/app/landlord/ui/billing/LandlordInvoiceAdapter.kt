@@ -1,6 +1,5 @@
 package com.rentify.app.landlord.ui.billing
 
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -11,6 +10,7 @@ import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
 import com.rentify.app.landlord.databinding.ItemLandlordInvoiceBinding
 import java.text.NumberFormat
 import java.util.Locale
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordInvoiceAdapter(
     private val onItemClick: (InvoiceListResponseDto) -> Unit
@@ -44,13 +44,13 @@ class LandlordInvoiceAdapter(
             binding.tvTotalAmount.text = "$formattedAmount ₫"
 
             val (statusText, textColor, bgColor) = when (item.invoiceStatus.lowercase()) {
-                "pending" -> Triple("Chờ phát hành", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-                "issued" -> Triple("Đã phát hành", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-                "paid" -> Triple("Đã thanh toán", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-                "partially_paid" -> Triple("Một phần", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-                "overdue" -> Triple("Quá hạn", Color.parseColor("#DC2626"), Color.parseColor("#FEE2E2"))
-                "void" -> Triple("Đã hủy", Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
-                else -> Triple(item.invoiceStatus, Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+                "pending" -> Triple("Chờ phát hành", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
+                "issued" -> Triple("Đã phát hành", StatusPalette.infoText(itemView.context), StatusPalette.infoBg(itemView.context))
+                "paid" -> Triple("Đã thanh toán", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
+                "partially_paid" -> Triple("Một phần", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
+                "overdue" -> Triple("Quá hạn", StatusPalette.dangerText(itemView.context), StatusPalette.dangerBg(itemView.context))
+                "void" -> Triple("Đã hủy", StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
+                else -> Triple(item.invoiceStatus, StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
             }
 
             binding.tvInvoiceStatusBadge.text = statusText
