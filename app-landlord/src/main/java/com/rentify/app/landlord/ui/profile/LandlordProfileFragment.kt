@@ -5,16 +5,12 @@ import android.net.Uri
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.rentify.app.core.data.local.datastore.TokenDataStore
-import com.rentify.app.core.data.repository.user.UserRepositoryImpl
-import com.rentify.app.core.network.adapter.NetworkResult
-import com.rentify.app.core.network.api.MediaApiService
-import com.rentify.app.core.network.api.UserApiService
-import com.rentify.app.core.network.client.NetworkClient
 import com.rentify.app.core.network.dto.user.PayoutAccountDto
-import com.rentify.app.core.network.dto.user.UserChangePasswordRequestDto
 import com.rentify.app.core.network.dto.user.UserCurrentResponseDto
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
@@ -22,12 +18,12 @@ import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.extension.showMessage
 import com.rentify.app.core.ui.extension.showSuccess
-import com.rentify.app.landlord.data.repository.LandlordMediaRepositoryImpl
+import com.rentify.app.core.ui.state.UiState
+import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.BottomSheetEditLandlordProfileBinding
 import com.rentify.app.landlord.databinding.DialogChangePasswordBinding
 import com.rentify.app.landlord.databinding.FragmentLandlordProfileBinding
 import com.rentify.app.landlord.ui.notification.LandlordNotificationsActivity
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(FragmentLandlordProfileBinding::inflate) {
@@ -37,8 +33,15 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
     }
 
     private var listener: LandlordProfileListener? = null
-    private val tokenDataStore by lazy { TokenDataStore(requireContext().applicationContext) }
-    private var currentUser: UserCurrentResponseDto? = null
+    private var editProfileDialog: BottomSheetDialog? = null
+    private var changePasswordDialog: AlertDialog? = null
+
+    private val viewModel: LandlordProfileViewModel by viewModels {
+        LandlordProfileViewModelFactory(requireContext())
+    }
+
+    private val currentUser: UserCurrentResponseDto?
+        get() = (viewModel.profileState.value as? UiState.Success)?.data
 
     private val pickAvatarLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -61,19 +64,9 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
     override fun initView() {
         binding.root.applySystemBarsPadding(top = true, bottom = false)
 
-        loadProfile()
-
-        binding.btnEditProfileTop.setOnSingleClickListener {
-            showEditProfileBottomSheet()
-        }
-
-        binding.btnEditProfile.setOnSingleClickListener {
-            showEditProfileBottomSheet()
-        }
-
-        binding.cardPayoutAccount.setOnSingleClickListener {
-            showEditProfileBottomSheet()
-        }
+        binding.btnEditProfileTop.setOnSingleClickListener { showEditProfileBottomSheet() }
+        binding.btnEditProfile.setOnSingleClickListener { showEditProfileBottomSheet() }
+        binding.cardPayoutAccount.setOnSingleClickListener { showEditProfileBottomSheet() }
 
         binding.btnChangeAvatar.setOnSingleClickListener {
             pickAvatarLauncher.launch("image/*")
@@ -83,52 +76,62 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
             startActivity(LandlordNotificationsActivity.newIntent(requireContext()))
         }
 
-        binding.rowChangePassword.setOnSingleClickListener {
-            showChangePasswordDialog()
-        }
+        binding.rowChangePassword.setOnSingleClickListener { showChangePasswordDialog() }
 
         binding.rowLogout.setOnSingleClickListener {
             AlertDialog.Builder(requireContext())
-                .setTitle("Đăng xuất")
-                .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi tài khoản Chủ trọ?")
-                .setPositiveButton("Đăng xuất") { _, _ ->
+                .setTitle(R.string.profile_logout_title)
+                .setMessage(R.string.profile_logout_message)
+                .setPositiveButton(R.string.profile_logout_title) { _, _ ->
                     listener?.onLandlordLogoutRequested()
                 }
-                .setNegativeButton("Hủy", null)
+                .setNegativeButton(R.string.profile_cancel, null)
                 .show()
         }
     }
 
-    private fun loadProfile() {
-        lifecycleScope.launch {
-            val token = tokenDataStore.accessToken.first()
-            if (!token.isNullOrBlank()) {
-                val userApi = NetworkClient.createService<UserApiService>(
-                    tokenProvider = { token }
-                )
-                val userRepo = UserRepositoryImpl(userApi)
-                when (val result = userRepo.getCurrentUser()) {
-                    is NetworkResult.Success -> {
-                        val user = result.data.data
-                        if (user != null) {
-                            currentUser = user
-                            bindUserToUi(user)
+    override fun observeData() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.profileState.collect { state ->
+                        if (state is UiState.Success) {
+                            bindUserToUi(state.data)
                         }
                     }
-                    else -> {}
+                }
+                launch {
+                    viewModel.events.collect { event -> handleEvent(event) }
                 }
             }
         }
     }
 
+    private fun handleEvent(event: LandlordProfileEvent) {
+        val activeDialog = changePasswordDialog ?: editProfileDialog
+        when (event) {
+            is LandlordProfileEvent.ShowMessage -> showMessage(event.message)
+            is LandlordProfileEvent.ShowSuccess -> showSuccess(event.message)
+            is LandlordProfileEvent.ShowError -> activeDialog?.showError(event.message) ?: showError(event.message)
+            is LandlordProfileEvent.ProfileUpdated -> {
+                editProfileDialog?.dismiss()
+                editProfileDialog = null
+            }
+            is LandlordProfileEvent.PasswordChanged -> {
+                changePasswordDialog?.dismiss()
+                changePasswordDialog = null
+            }
+        }
+    }
+
     private fun bindUserToUi(user: UserCurrentResponseDto) {
-        val displayName = user.name.ifBlank { "Chủ nhà Rentify" }
+        val displayName = user.name.ifBlank { getString(R.string.profile_default_name) }
         binding.tvLandlordName.text = displayName
         binding.tvLandlordEmail.text = user.email
         binding.tvLandlordPhone.text = if (user.phone.isNotBlank()) {
-            "SĐT: ${user.phone}"
+            getString(R.string.profile_phone_format, user.phone)
         } else {
-            "Chưa cập nhật số điện thoại"
+            getString(R.string.profile_phone_empty)
         }
 
         binding.avatarView.bindPersonal(
@@ -138,66 +141,33 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
         )
 
         val payout = user.payoutAccount
-        if (payout != null && payout.bankCode.isNotBlank() && payout.accountNumber.isNotBlank()) {
-            binding.tvPayoutSummary.text = "${payout.bankCode} · ${payout.accountNumber} (${payout.accountName})"
+        binding.tvPayoutSummary.text = if (payout != null && payout.bankCode.isNotBlank() && payout.accountNumber.isNotBlank()) {
+            getString(R.string.profile_payout_format, payout.bankCode, payout.accountNumber, payout.accountName)
         } else {
-            binding.tvPayoutSummary.text = "Chưa cấu hình tài khoản ngân hàng mặc định."
+            getString(R.string.profile_payout_empty)
         }
     }
 
     private fun uploadAvatar(uri: Uri) {
-        val user = currentUser
-        lifecycleScope.launch {
-            val token = tokenDataStore.accessToken.first()
-            if (token.isNullOrBlank()) return@launch
-            val userId = user?.id?.takeIf { it.isNotBlank() } ?: tokenDataStore.userId.first().orEmpty()
-            if (userId.isBlank()) {
-                showError("Không xác định được tài khoản người dùng")
-                return@launch
-            }
-
-            val bytes = try {
-                requireContext().contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            } catch (_: Exception) {
-                null
-            }
-            if (bytes == null || bytes.isEmpty()) {
-                showError("Không thể đọc tệp ảnh")
-                return@launch
-            }
-            val mimeType = requireContext().contentResolver.getType(uri) ?: "image/jpeg"
-
-            showMessage("Đang tải ảnh đại diện...")
-            val mediaApi = NetworkClient.createService<MediaApiService>(tokenProvider = { token })
-            val rawMediaApi = NetworkClient.createService<MediaApiService>(tokenProvider = { null })
-            val mediaRepo = LandlordMediaRepositoryImpl(mediaApi, rawMediaApi)
-
-            when (val res = mediaRepo.uploadMedia(
-                ownerType = "user",
-                ownerId = userId,
-                purpose = "avatar",
-                fileBytes = bytes,
-                fileName = "avatar_${System.currentTimeMillis()}.jpg",
-                contentType = mimeType
-            )) {
-                is NetworkResult.Success -> {
-                    showSuccess("Đã cập nhật ảnh đại diện!")
-                    loadProfile()
-                }
-                is NetworkResult.ApiError -> {
-                    showError(res.error?.message ?: "Không thể tải lên ảnh đại diện")
-                }
-                else -> {
-                    showError("Lỗi kết nối khi tải ảnh đại diện")
-                }
-            }
+        val resolver = requireContext().contentResolver
+        val bytes = try {
+            resolver.openInputStream(uri)?.use { it.readBytes() }
+        } catch (_: Exception) {
+            null
         }
+        if (bytes == null || bytes.isEmpty()) {
+            showError(getString(R.string.profile_avatar_read_error))
+            return
+        }
+        viewModel.uploadAvatar(bytes, resolver.getType(uri) ?: "image/jpeg")
     }
 
     private fun showEditProfileBottomSheet() {
         val sheetBinding = BottomSheetEditLandlordProfileBinding.inflate(LayoutInflater.from(requireContext()))
         val dialog = BottomSheetDialog(requireContext())
         dialog.setContentView(sheetBinding.root)
+        dialog.setOnDismissListener { if (editProfileDialog === dialog) editProfileDialog = null }
+        editProfileDialog = dialog
 
         val user = currentUser
         sheetBinding.etEditName.setText(user?.name.orEmpty())
@@ -215,14 +185,14 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
             val accountName = sheetBinding.etAccountName.text?.toString()?.trim()?.uppercase().orEmpty()
 
             if (name.isBlank() || phone.isBlank()) {
-                dialog.showMessage("Vui lòng nhập đầy đủ Họ tên và Số điện thoại")
+                dialog.showMessage(getString(R.string.profile_name_phone_required))
                 return@setOnSingleClickListener
             }
 
             val hasAnyBankField = bankCode.isNotBlank() || accountNumber.isNotBlank() || accountName.isNotBlank()
             val payoutDto = if (hasAnyBankField) {
                 if (bankCode.isBlank() || accountNumber.isBlank() || accountName.isBlank()) {
-                    dialog.showMessage("Vui lòng nhập đủ Mã ngân hàng, Số tài khoản và Tên chủ tài khoản")
+                    dialog.showMessage(getString(R.string.profile_payout_incomplete))
                     return@setOnSingleClickListener
                 }
                 PayoutAccountDto(
@@ -234,30 +204,7 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
                 null
             }
 
-            lifecycleScope.launch {
-                val token = tokenDataStore.accessToken.first()
-                if (!token.isNullOrBlank()) {
-                    val userApi = NetworkClient.createService<UserApiService>(tokenProvider = { token })
-                    val userRepo = UserRepositoryImpl(userApi)
-                    when (val res = userRepo.updateCurrentUser(
-                        name = name,
-                        phone = phone,
-                        payoutAccount = payoutDto
-                    )) {
-                        is NetworkResult.Success -> {
-                            showSuccess("Cập nhật hồ sơ thành công")
-                            dialog.dismiss()
-                            loadProfile()
-                        }
-                        is NetworkResult.ApiError -> {
-                            dialog.showError(res.error?.message ?: "Không thể cập nhật hồ sơ")
-                        }
-                        else -> {
-                            dialog.showError("Lỗi kết nối khi cập nhật hồ sơ")
-                        }
-                    }
-                }
-            }
+            viewModel.updateProfile(name, phone, payoutDto)
         }
 
         dialog.show()
@@ -266,60 +213,22 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
     private fun showChangePasswordDialog() {
         val dialogBinding = DialogChangePasswordBinding.inflate(LayoutInflater.from(requireContext()))
 
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setView(dialogBinding.root)
-            .setPositiveButton("Đổi mật khẩu") { _, _ ->
-                val currentPassword = dialogBinding.etCurrentPassword.text?.toString() ?: ""
-                val newPassword = dialogBinding.etNewPassword.text?.toString() ?: ""
-                val confirmPassword = dialogBinding.etConfirmPassword.text?.toString() ?: ""
+            .setPositiveButton(R.string.profile_change_password_action, null)
+            .setNegativeButton(R.string.profile_cancel, null)
+            .create()
+        dialog.setOnDismissListener { if (changePasswordDialog === dialog) changePasswordDialog = null }
+        changePasswordDialog = dialog
 
-                if (currentPassword.isBlank() || newPassword.isBlank() || confirmPassword.isBlank()) {
-                    showMessage("Vui lòng nhập đầy đủ thông tin")
-                    return@setPositiveButton
-                }
-                if (newPassword != confirmPassword) {
-                    showMessage("Mật khẩu xác nhận không trùng khớp")
-                    return@setPositiveButton
-                }
-                if (newPassword.length < 8) {
-                    showMessage("Mật khẩu mới phải có tối thiểu 8 ký tự")
-                    return@setPositiveButton
-                }
-
-                lifecycleScope.launch {
-                    val token = tokenDataStore.accessToken.first()
-                    if (!token.isNullOrBlank()) {
-                        val userApi = NetworkClient.createService<UserApiService>(
-                            tokenProvider = { token }
-                        )
-                        val userRepo = UserRepositoryImpl(userApi)
-                        when (val res = userRepo.changePassword(
-                            UserChangePasswordRequestDto(
-                                currentPassword = currentPassword,
-                                newPassword = newPassword,
-                                confirmPassword = confirmPassword
-                            )
-                        )) {
-                            is NetworkResult.Success -> {
-                                showSuccess("Đổi mật khẩu thành công")
-                            }
-                            is NetworkResult.ApiError -> {
-                                showError(res.error?.message ?: "Lỗi đổi mật khẩu")
-                            }
-                            else -> {
-                                showError("Lỗi kết nối khi đổi mật khẩu")
-                            }
-                        }
-                    }
-                }
-            }
-            .setNegativeButton("Hủy", null)
-            .show()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        loadProfile()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            viewModel.changePassword(
+                currentPassword = dialogBinding.etCurrentPassword.text?.toString().orEmpty(),
+                newPassword = dialogBinding.etNewPassword.text?.toString().orEmpty(),
+                confirmPassword = dialogBinding.etConfirmPassword.text?.toString().orEmpty()
+            )
+        }
     }
 
     companion object {
