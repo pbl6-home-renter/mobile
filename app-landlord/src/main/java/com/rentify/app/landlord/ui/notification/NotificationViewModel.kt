@@ -40,13 +40,22 @@ class NotificationViewModel(
     val actionState: StateFlow<NotificationActionState> = _actionState.asStateFlow()
 
     private var currentUnreadOnly: Boolean? = null
+    private var nextCursor: String? = null
+    private var hasNextPage = false
+    private var isLoadingMore = false
+    private var requestVersion = 0
 
     fun loadNotifications(unreadOnly: Boolean? = currentUnreadOnly) {
         currentUnreadOnly = unreadOnly
+        val version = ++requestVersion
+        isLoadingMore = false
         _listState.value = NotificationListUiState.Loading
         viewModelScope.launch {
-            when (val res = repository.getNotifications(unreadOnly = unreadOnly, pageSize = 50)) {
+            when (val res = repository.getNotifications(unreadOnly = unreadOnly, pageSize = PAGE_SIZE)) {
                 is NetworkResult.Success -> {
+                    if (version != requestVersion) return@launch
+                    nextCursor = res.data.pagination?.nextCursor
+                    hasNextPage = res.data.pagination?.hasNextPage == true
                     _listState.value = NotificationListUiState.Success(res.data.data)
                 }
                 is NetworkResult.ApiError -> {
@@ -57,6 +66,30 @@ class NotificationViewModel(
                 else -> {
                     _listState.value = NotificationListUiState.Error("Lỗi kết nối khi tải thông báo")
                 }
+            }
+        }
+    }
+
+    fun loadMore() {
+        if (isLoadingMore || !hasNextPage) return
+        val current = (_listState.value as? NotificationListUiState.Success)?.items ?: return
+        val version = requestVersion
+        isLoadingMore = true
+        viewModelScope.launch {
+            val res = repository.getNotifications(
+                unreadOnly = currentUnreadOnly,
+                cursor = nextCursor,
+                pageSize = PAGE_SIZE
+            )
+            if (version != requestVersion) return@launch
+            isLoadingMore = false
+            if (res is NetworkResult.Success) {
+                nextCursor = res.data.pagination?.nextCursor
+                hasNextPage = res.data.pagination?.hasNextPage == true
+                val latest = (_listState.value as? NotificationListUiState.Success)?.items ?: current
+                _listState.value = NotificationListUiState.Success(
+                    (latest + res.data.data).distinctBy { it.id }
+                )
             }
         }
     }
@@ -142,5 +175,9 @@ class NotificationViewModel(
 
     fun resetActionState() {
         _actionState.value = NotificationActionState.Idle
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 20
     }
 }

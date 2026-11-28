@@ -73,4 +73,25 @@
     <string name="dashboard_invoices_empty">Chưa có hóa đơn nào gần đây.</string>
     <string name="dashboard_issues_error">Không tải được danh sách sự cố. Kéo xuống để thử lại.</string>
     <string name="dashboard_invoices_error">Không tải được danh sách hóa đơn. Kéo xuống để thử lại.</string>
+
+    <!-- Thông báo -->
+    <string name="notification_badge_invoice">Hóa đơn</string>
+    <string name="notification_badge_issue">Sự cố</string>
+    <string name="notification_badge_system">Hệ thống</string>
+    <string name="notification_title_default">Thông báo hệ thống</string>
+    <string name="notification_empty_unread">Không có thông báo chưa đọc</string>
+    <string name="notification_empty_all">Chưa có thông báo nào</string>
+    <string name="notification_load_error">Không tải được thông báo</string>
+    <string name="notification_USER_ACCOUNT_LOCKED_TITLE">Tài khoản đã bị tạm khóa</string>
+    <string name="notification_USER_ACCOUNT_LOCKED_BODY">Tài khoản của bạn đã bị khóa bởi quản trị viên.</string>
+    <string name="notification_USER_ACCOUNT_UNLOCKED_TITLE">Tài khoản đã được mở khóa</string>
+    <string name="notification_USER_ACCOUNT_UNLOCKED_BODY">Tài khoản của bạn đã được mở khóa và hoạt động bình thường.</string>
+    <string name="notification_CONTRACT_SUSPENDED_TITLE">Hợp đồng bị tạm ngưng</string>
+    <string name="notification_CONTRACT_SUSPENDED_BODY">Một số hợp đồng đang bị tạm ngưng do trạng thái tài khoản.</string>
+    <string name="notification_CONTRACT_LOCK_DECISION_REQUIRED_TITLE">Cần xử lý hợp đồng tạm ngưng</string>
+    <string name="notification_CONTRACT_LOCK_DECISION_REQUIRED_BODY">Vui lòng kiểm tra và quyết định trạng thái hợp đồng sau khi mở khóa.</string>
+    <string name="notification_CONTRACT_RESTORED_TITLE">Hợp đồng đã được khôi phục</string>
+    <string name="notification_CONTRACT_RESTORED_BODY">Hợp đồng thuê phòng đã được khôi phục hiệu lực.</string>
+    <string name="notification_CONTRACT_TERMINATED_TITLE">Hợp đồng đã chấm dứt</string>
+    <string name="notification_CONTRACT_TERMINATED_BODY">Hợp đồng thuê phòng đã được chấm dứt.</string>
 </resources>

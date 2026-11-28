@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.rentify.app.core.network.dto.notification.NotificationListResponseDto
 import com.rentify.app.core.ui.base.BaseActivity
@@ -16,9 +17,6 @@ import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityLandlordNotificationsBinding
 import com.rentify.app.landlord.databinding.BottomSheetNotificationSettingsBinding
-import com.rentify.app.landlord.ui.billing.LandlordInvoicesActivity
-import com.rentify.app.landlord.ui.contract.LandlordContractsActivity
-import com.rentify.app.landlord.ui.operations.LandlordIssuesActivity
 
 class LandlordNotificationsActivity : BaseActivity<ActivityLandlordNotificationsBinding>(
     ActivityLandlordNotificationsBinding::inflate
@@ -39,6 +37,15 @@ class LandlordNotificationsActivity : BaseActivity<ActivityLandlordNotifications
         }
         binding.rvNotifications.layoutManager = LinearLayoutManager(this)
         binding.rvNotifications.adapter = adapter
+        binding.rvNotifications.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dy <= 0) return
+                val layoutManager = recyclerView.layoutManager as? LinearLayoutManager ?: return
+                if (layoutManager.findLastVisibleItemPosition() >= adapter.itemCount - LOAD_MORE_THRESHOLD) {
+                    viewModel.loadMore()
+                }
+            }
+        })
 
         binding.btnBack.setOnSingleClickListener {
             finish()
@@ -69,21 +76,7 @@ class LandlordNotificationsActivity : BaseActivity<ActivityLandlordNotifications
         if (item.readAt.isNullOrBlank()) {
             viewModel.markRead(item.id)
         }
-        when (item.type.lowercase()) {
-            "invoice" -> {
-                startActivity(Intent(this, LandlordInvoicesActivity::class.java))
-            }
-            "issue" -> {
-                startActivity(Intent(this, LandlordIssuesActivity::class.java))
-            }
-            "system" -> {
-                if (item.title.contains("CONTRACT", ignoreCase = true) ||
-                    item.deepLink?.contains("contract", ignoreCase = true) == true
-                ) {
-                    startActivity(Intent(this, LandlordContractsActivity::class.java))
-                }
-            }
-        }
+        NotificationNavigator.resolveIntent(this, item)?.let { startActivity(it) }
     }
 
     private fun showSettingsBottomSheet() {
@@ -126,18 +119,16 @@ class LandlordNotificationsActivity : BaseActivity<ActivityLandlordNotifications
                     adapter.submitList(state.items)
                     binding.layoutEmpty.visibility = if (state.items.isEmpty()) View.VISIBLE else View.GONE
                     if (state.items.isEmpty()) {
-                        binding.tvEmptyTitle.text = if (unreadOnlyFilter == true) {
-                            "Không có thông báo chưa đọc"
-                        } else {
-                            "Chưa có thông báo nào"
-                        }
+                        binding.tvEmptyTitle.setText(
+                            if (unreadOnlyFilter == true) R.string.notification_empty_unread else R.string.notification_empty_all
+                        )
                     }
                 }
                 is NotificationListUiState.Error -> {
                     binding.progressBar.visibility = View.GONE
                     if (adapter.itemCount == 0) {
                         binding.layoutEmpty.visibility = View.VISIBLE
-                        binding.tvEmptyTitle.text = "Không tải được thông báo"
+                        binding.tvEmptyTitle.setText(R.string.notification_load_error)
                         binding.tvEmptySubtitle.text = state.message
                     }
                     showError(state.message)
@@ -166,6 +157,8 @@ class LandlordNotificationsActivity : BaseActivity<ActivityLandlordNotifications
     }
 
     companion object {
+        private const val LOAD_MORE_THRESHOLD = 5
+
         fun newIntent(context: Context): Intent {
             return Intent(context, LandlordNotificationsActivity::class.java)
         }
