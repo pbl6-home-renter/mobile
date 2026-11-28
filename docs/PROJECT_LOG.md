@@ -12,6 +12,9 @@
 
 ## 2. Quyết định
 <!-- Mới nhất ở trên. Mỗi mục 2–4 dòng -->
+### 2026-11-28 – Thông báo Landlord: phân trang `cursor` và điều hướng theo `deepLink`/`data.contractIds`
+- **Lý do:** Danh sách chỉ tải 50 mục đầu và bấm thông báo chỉ mở danh sách chung. Nay tải 20 mục/lần theo `nextCursor`, mở đúng chi tiết khi `deepLink` có dạng `/invoices|issues|contracts/{id}` hoặc `data.contractIds` có đúng một hợp đồng; không đọc được thì mở danh sách theo `type`. Chỉ dạng `/invoices/{id}` có tài liệu, hai dạng còn lại là suy ra theo cùng quy ước.
+- **Ảnh hưởng:** `:app-landlord` thêm `NotificationNavigator`, sửa `NotificationViewModel`, `LandlordNotificationAdapter`, `LandlordNotificationsActivity`; chuỗi dịch key thông báo chuyển sang `strings.xml`.
 ### 2026-11-28 – Màn Khách thuê cho Landlord: gộp hai `scope` ở phía app, tra tên phòng qua `GET /rooms/{id}`
 - **Lý do:** Web landlord có màn Khách thuê (lọc Tất cả/Đang ở/Đã rời, lịch sử thuê) mà app chưa có. Spec `GET /contracts/tenants` chỉ lọc một `scope` (`current`/`history`) mỗi lần nên tab "Tất cả" gọi cả hai rồi gộp; lịch sử thuê chỉ có `roomId` nên tên phòng/tòa tra thêm qua `GET /rooms/{id}`. Không làm "Báo cáo vi phạm" của web vì spec không có endpoint.
 - **Ảnh hưởng:** `:core-network` thêm `ContractTenantDtos.kt` và 2 endpoint vào `ContractApiService`; `:app-landlord` thêm `ui/tenant` (danh sách, chi tiết, ViewModel, Factory, Adapter), `LandlordTenantRepository(Impl)`, thẻ "Khách thuê" ở `OperationsHubFragment` (thẻ cũ đổi tên "Hợp đồng"). Chưa kiểm thử trên máy với server thật.
@@ -222,6 +225,7 @@
 
 ## 3. Vấn đề & lưu ý
 <!-- [MỞ] / [ĐÃ XỬ LÝ] -->
+- [MỞ] 2026-11-28 – App landlord chưa đăng ký thiết bị push (`POST /me/push-devices`) vì cần Firebase Messaging (sửa Gradle), chờ quyết định; BE cần xác nhận định dạng `deepLink` cho sự cố và hợp đồng (chỉ `/invoices/{id}` có tài liệu).
 - [MỞ] 2026-11-18 – `GET /me/room-hub` không trả chủ trọ, bạn cùng phòng, số sự cố, hóa đơn hiện tại, `contractCode`, `rentalType`, `signedContractUrl`, ảnh phòng. App ẩn các phần này hoặc dùng giá trị mặc định, hóa đơn lấy tạm từ `/me/invoices`. Cần BE cho biết nguồn dữ liệu; xem `docs/BACKEND_REQUESTS.md` mục A4 và backlog mục 27, 28. Các trạng thái có phòng chưa kiểm thử vì tài khoản test chưa có hợp đồng.
 - [ĐÃ XỬ LÝ] 2026-11-18 – Bẫy: màn "Không tải được dữ liệu" ở tab Phòng không đến từ backend mà do app đọc mảng như đối tượng (Moshi/Retrofit báo lỗi cho cả phản hồi). Khi tab Phòng lỗi, xem log `NetworkLog` để đối chiếu dạng dữ liệu thực với DTO trước khi nghi backend.
 - [MỞ] 2026-11-18 – **Yêu cầu BE xem xét:** chức năng yêu thích phòng (`GET/POST /me/favorite-rooms`, `DELETE /me/favorite-rooms/{roomId}`) trả `404 RESOURCE_NOT_FOUND` dù tài khoản tenant hợp lệ và các API `/me/*` khác trả 200. Phản hồi giống hệt một đường dẫn không tồn tại (`GET /me/does-not-exist`), nghi dịch vụ phía sau chưa có handler hoặc bản đang chạy chưa chứa chức năng này. App gửi đúng spec, đã báo lỗi rõ theo mã và coi `409 ALREADY_FAVORITED` là thành công. Cách tái hiện và bằng chứng: `docs/BACKEND_REQUESTS.md` mục A6.
@@ -260,6 +264,7 @@
 
 ## 4. Nhật ký thay đổi lớn
 <!-- Chỉ thay đổi đáng kể, kèm link PR -->
+- 2026-11-28 – Nâng cấp Thông báo Landlord (phân trang, deep link, chuỗi ra `strings.xml`) trên nhánh `feature/landlord-notifications-upgrade`, biên dịch thành công APK debug.
 - 2026-11-28 – Triển khai màn Khách thuê cho `:app-landlord` (danh sách, chi tiết, lịch sử thuê) trên nhánh `feature/landlord-tenants`, biên dịch thành công APK debug.
 - 2026-11-19 – Đồng bộ và nâng cấp phân hệ Chat của `:app-landlord` (tìm kiếm, tạo chat 1:1 & nhóm, trả lời tin nhắn, ảnh đính kèm, quản lý thành viên/đổi tên/rời nhóm và Dropdown chọn Hóa đơn/Hợp đồng khi gửi Bot nhắc nhở) trên nhánh `feature/landlord-chat-sync`.
 - 2026-11-19 – Nâng cấp phân hệ Điện nước (chọn kỳ tháng, chỉ số cũ, nhập chi tiết & ảnh công tơ), Hóa đơn (lọc theo tòa nhà/kỳ, cập nhật phí khác) và Sự cố (chủ trọ báo sự cố mới) trên nhánh `feature/landlord-meters-invoices-issues`.
