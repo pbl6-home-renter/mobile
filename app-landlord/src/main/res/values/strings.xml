@@ -108,4 +108,8 @@
     <string name="profile_name_phone_required">Vui lòng nhập đầy đủ Họ tên và Số điện thoại</string>
     <string name="profile_payout_incomplete">Vui lòng nhập đủ Mã ngân hàng, Số tài khoản và Tên chủ tài khoản</string>
     <string name="profile_change_password_action">Đổi mật khẩu</string>
+
+    <!-- Nhóm chat theo ngữ cảnh -->
+    <string name="chat_building_group">Nhóm chat dãy trọ</string>
+    <string name="chat_contract_group">Nhóm chat hợp đồng</string>
 </resources>

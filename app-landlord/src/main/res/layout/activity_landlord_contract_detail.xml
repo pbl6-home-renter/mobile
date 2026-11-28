@@ -237,6 +237,22 @@
                                 android:visibility="gone"
                                 app:cornerRadius="12dp" />
                         </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnOpenContractChat"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:layout_marginTop="@dimen/spacing_sm"
+                            android:fontFamily="@font/be_vietnam_pro"
+                            android:text="@string/chat_contract_group"
+                            android:textColor="@color/rentify_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="12dp"
+                            app:icon="@drawable/ic_group"
+                            app:iconGravity="textStart"
+                            app:strokeColor="@color/rentify_primary" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

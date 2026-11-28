@@ -8,10 +8,13 @@
 | Core Data | Hoàn thành chuẩn hóa (Hướng B) | AI & Dev | Đảm bảo 100% dùng chung: TokenDataStore, AppDataStore, SessionManager, BaseRepository, AuthRepository, UserRepository, AdministrativeUnitsRepository (In-Memory Cache & Snapshot Fallback) |
 | Core UI | Hoàn thành | AI & Dev | Đã chuẩn hóa thang đo Spacing 4dp, 50 icon Lucide, `RentifyTextField`, `Widget.Rentify.PillButton`, Card style và Empty/Error State dùng chung |
 | App Tenant | Hoàn thành | AI & Dev | Đã chuẩn hóa toàn diện layout, `LoginRequiredSheet`, `TenantLoadingView` (Full-Screen Blur Overlay), Realtime Chat Socket.IO v4, và nâng cấp giao diện Tab Tin nhắn (Search debounce 300ms, Filter Chips, Avatar bảng màu cố định, Skeleton 5 dòng) |
-| App Landlord | Đang nâng cấp (Phần 5/6 hoàn thành + Khách thuê) | AI & Dev | Đã hoàn thành Phần 1–5 (`feature/landlord-property-room-detail`, `feature/landlord-rate-billing-settings`, `feature/landlord-contracts-upgrade`, `feature/landlord-meters-invoices-issues`, `feature/landlord-chat-sync`) và màn Khách thuê (`feature/landlord-tenants`); các phase đồng bộ web còn lại: Dashboard, Thông báo, Hồ sơ, đồng bộ core UI, đối chiếu chi tiết tòa/phòng (xem `landlord_app_sync_plan.md`) |
+| App Landlord | Đồng bộ web hoàn thành 6/6 phase (còn Phase 5b và kiểm thử thao tác ghi) | AI & Dev | Đã có tài sản/phòng, biểu giá, hợp đồng, điện nước, hóa đơn, sự cố, chat, Khách thuê, Dashboard, Thông báo, Hồ sơ, loading overlay và token màu riêng; còn thiếu empty/error state core, `RentifyTextField`, push FCM và kiểm thử trên máy thật (xem `landlord_app_sync_plan.md`) |
 
 ## 2. Quyết định
 <!-- Mới nhất ở trên. Mỗi mục 2–4 dòng -->
+### 2026-11-28 – Nút mở nhóm chat tòa nhà/hợp đồng cho Landlord tra qua `contextType`/`contextId`, không tự tạo nhóm
+- **Lý do:** Web có "Nhóm chat dãy trọ" và "Nhóm chat hợp đồng"; spec ghi nhóm này do event nguồn của BE tạo nên app chỉ tra bằng `GET /conversations?contextType&contextId` và báo "chưa được tạo" nếu chưa có. Đối chiếu còn lại với web (xóa tòa, tiện ích, chỉ số điện nước và thành viên ở chi tiết phòng) đã có sẵn.
+- **Ảnh hưởng:** `:app-landlord` thêm `ContextChatViewModel(Factory)`, `LandlordChatRepository.findContextConversation`, nút `btnOpenBuildingChat` ở chi tiết tòa nhà và `btnOpenContractChat` ở chi tiết hợp đồng.
 ### 2026-11-28 – Landlord có loading overlay riêng và token màu trạng thái dùng chung
 - **Lý do:** Landlord chỉ có `ProgressBar` rời, không có overlay như `TenantLoadingView`; chọn bản riêng thay vì nâng lên `:core-ui` để không phải sửa 26 file tenant. Màu badge trạng thái bị hardcode ở 77 chỗ (`Color.parseColor`) nên gom thành token.
 - **Ảnh hưởng:** `:core-ui` thêm 9 token `rentify_status_*`; `:app-landlord` thêm `ui/component/LandlordLoadingView`, `ui/common/StatusPalette`, `assets/loading_ring_ball.json`, đổi `ProgressBar` thành `LandlordLoadingView` ở 18 layout (giữ id) và thay hex trong 7 layout.
@@ -228,6 +231,7 @@
 
 ## 3. Vấn đề & lưu ý
 <!-- [MỞ] / [ĐÃ XỬ LÝ] -->
+- [MỞ] 2026-11-28 – Nhóm chat context của Nhà Trọ Destiny chưa có: nút web kẹt ở "Đang tải..." và app báo chưa tạo; chờ BE xác nhận event tạo nhóm. Thao tác ghi của landlord vẫn chưa được kiểm thử trên máy thật (xem `OPEN_ISSUES.md` II.12).
 - [MỞ] 2026-11-28 – App landlord chưa đăng ký thiết bị push (`POST /me/push-devices`) vì cần Firebase Messaging (sửa Gradle), chờ quyết định; BE cần xác nhận định dạng `deepLink` cho sự cố và hợp đồng (chỉ `/invoices/{id}` có tài liệu).
 - [MỞ] 2026-11-18 – `GET /me/room-hub` không trả chủ trọ, bạn cùng phòng, số sự cố, hóa đơn hiện tại, `contractCode`, `rentalType`, `signedContractUrl`, ảnh phòng. App ẩn các phần này hoặc dùng giá trị mặc định, hóa đơn lấy tạm từ `/me/invoices`. Cần BE cho biết nguồn dữ liệu; xem `docs/BACKEND_REQUESTS.md` mục A4 và backlog mục 27, 28. Các trạng thái có phòng chưa kiểm thử vì tài khoản test chưa có hợp đồng.
 - [ĐÃ XỬ LÝ] 2026-11-18 – Bẫy: màn "Không tải được dữ liệu" ở tab Phòng không đến từ backend mà do app đọc mảng như đối tượng (Moshi/Retrofit báo lỗi cho cả phản hồi). Khi tab Phòng lỗi, xem log `NetworkLog` để đối chiếu dạng dữ liệu thực với DTO trước khi nghi backend.
@@ -267,6 +271,7 @@
 
 ## 4. Nhật ký thay đổi lớn
 <!-- Chỉ thay đổi đáng kể, kèm link PR -->
+- 2026-11-28 – Đối chiếu app landlord với web và bổ sung nút mở nhóm chat tòa nhà/hợp đồng trên nhánh `feature/landlord-parity-audit`, biên dịch thành công APK debug.
 - 2026-11-28 – Đồng bộ core UI cho `:app-landlord` (loading overlay riêng, token màu trạng thái, bỏ hex trong layout) trên nhánh `feature/landlord-core-ui-alignment`; chưa làm empty/error state core và `RentifyTextField`.
 - 2026-11-28 – Nâng cấp Thông báo Landlord (phân trang, deep link, chuỗi ra `strings.xml`) trên nhánh `feature/landlord-notifications-upgrade`, biên dịch thành công APK debug.
 - 2026-11-28 – Triển khai màn Khách thuê cho `:app-landlord` (danh sách, chi tiết, lịch sử thuê) trên nhánh `feature/landlord-tenants`, biên dịch thành công APK debug.

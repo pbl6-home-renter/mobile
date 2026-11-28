@@ -1,5 +1,9 @@
 package com.rentify.app.landlord.ui.contract
 
+import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
+import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
+import com.rentify.app.landlord.ui.chat.ContextChatViewModel
+import com.rentify.app.landlord.ui.chat.ContextChatEvent
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -83,7 +87,15 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         pendingDraftPdfBytes = null
     }
 
+    private val contextChatViewModel: ContextChatViewModel by viewModels {
+        ContextChatViewModelFactory(this)
+    }
+
     override fun initView() {
+        binding.btnOpenContractChat.setOnClickListener {
+            contextChatViewModel.openChat("contract", contractId)
+        }
+
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
 
         contractId = intent.getStringExtra(EXTRA_CONTRACT_ID) ?: ""
@@ -184,6 +196,18 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
     }
 
     override fun observeData() {
+        contextChatViewModel.events.collectWhenStarted { event ->
+            when (event) {
+                is ContextChatEvent.Open -> startActivity(
+                    Intent(this, LandlordChatDetailActivity::class.java)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_ID, event.conversationId)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_TITLE, event.title)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_KIND, event.kind)
+                )
+                is ContextChatEvent.Error -> showError(event.message)
+            }
+        }
+
         viewModel.contractTemplates.collectWhenStarted { templates ->
             templatesList = templates
             if (templates.isEmpty()) {

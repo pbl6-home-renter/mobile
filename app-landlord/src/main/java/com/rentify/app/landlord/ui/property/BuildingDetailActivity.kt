@@ -1,5 +1,9 @@
 package com.rentify.app.landlord.ui.property
 
+import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
+import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
+import com.rentify.app.landlord.ui.chat.ContextChatViewModel
+import com.rentify.app.landlord.ui.chat.ContextChatEvent
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
@@ -92,7 +96,15 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         }
     }
 
+    private val contextChatViewModel: ContextChatViewModel by viewModels {
+        ContextChatViewModelFactory(this)
+    }
+
     override fun initView() {
+        binding.btnOpenBuildingChat.setOnClickListener {
+            contextChatViewModel.openChat("building", buildingId)
+        }
+
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
 
         buildingId = intent.getStringExtra(EXTRA_BUILDING_ID) ?: ""
@@ -209,6 +221,18 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
     }
 
     override fun observeData() {
+        contextChatViewModel.events.collectWhenStarted { event ->
+            when (event) {
+                is ContextChatEvent.Open -> startActivity(
+                    Intent(this, LandlordChatDetailActivity::class.java)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_ID, event.conversationId)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_TITLE, event.title)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_KIND, event.kind)
+                )
+                is ContextChatEvent.Error -> showError(event.message)
+            }
+        }
+
         viewModel.buildingDetailState.collectWhenStarted { state ->
             binding.swipeRefresh.isRefreshing = false
             when (state) {

@@ -21,6 +21,11 @@ interface LandlordChatRepository {
         q: String? = null
     ): NetworkResult<ApiListResponse<ConversationListResponseDto>>
 
+    suspend fun findContextConversation(
+        contextType: String,
+        contextId: String
+    ): NetworkResult<ApiListResponse<ConversationListResponseDto>>
+
     suspend fun createConversation(
         request: ConversationCreateRequestDto
     ): NetworkResult<ApiSingleResponse<ConversationDetailResponseDto>>
