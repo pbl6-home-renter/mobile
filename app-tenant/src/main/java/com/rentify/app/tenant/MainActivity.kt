@@ -16,13 +16,17 @@ import com.rentify.app.core.ui.auth.VerifyEmailFragment
 import com.rentify.app.core.ui.auth.VerifyOtpFragment
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.showSuccess
+import com.rentify.app.core.ui.push.PushIntentReader
+import com.rentify.app.core.ui.push.PushRegistration
 import com.rentify.app.core.ui.splash.SplashFragment
+import com.rentify.app.tenant.push.TenantNotificationNavigator
 import com.rentify.app.tenant.databinding.ActivityMainBinding
 import com.rentify.app.tenant.ui.main.TenantMainFragment
 import com.rentify.app.tenant.ui.onboarding.OnboardingFragment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : BaseActivity<ActivityMainBinding>(
     ActivityMainBinding::inflate,
@@ -45,6 +49,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         lifecycleScope.launch(Dispatchers.IO) {
             NetworkClient.warmUp()
         }
+        handlePushIntent(intent)
         val targetTabFromIntent = intent.getIntExtra(EXTRA_TARGET_TAB_ID, R.id.nav_explore)
         if (intent.getBooleanExtra(EXTRA_NAVIGATE_LOGIN, false)) {
             pendingTargetTabId = targetTabFromIntent
@@ -70,6 +75,15 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
             showLoginScreen()
         } else if (targetTabFromIntent != R.id.nav_explore) {
             showHomeScreen(initialTabId = targetTabFromIntent)
+        }
+        handlePushIntent(intent)
+    }
+
+    private fun handlePushIntent(source: android.content.Intent?) {
+        val payload = PushIntentReader.read(source) ?: return
+        lifecycleScope.launch {
+            if (tokenDataStore.accessToken.first().isNullOrBlank()) return@launch
+            TenantNotificationNavigator.open(this@MainActivity, payload)
         }
     }
 
@@ -109,6 +123,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
 
     override fun onTenantLogoutRequested() {
         lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching { PushRegistration(applicationContext).unregister() }
+            }
             tokenDataStore.clearTokens()
             CommunitySocketClient.disconnect()
             showSuccess("Đã đăng xuất thành công")
@@ -190,6 +207,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
     }
 
     private fun showHomeScreen(initialTabId: Int = R.id.nav_explore) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            PushRegistration(applicationContext).registerCurrentToken()
+        }
         supportFragmentManager.beginTransaction()
             .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             .replace(R.id.fragmentContainer, TenantMainFragment.newInstance(initialTabId = initialTabId))

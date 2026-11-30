@@ -12,6 +12,9 @@
 
 ## 2. Quyết định
 <!-- Mới nhất ở trên. Mỗi mục 2–4 dòng -->
+### 2026-11-30 – Đưa phần FCM dùng chung lên `:core-ui` và triển khai push cho Tenant
+- **Lý do:** Landlord và tenant cần cùng cơ chế nhận push (đăng ký token, kênh thông báo, xin quyền, đọc gói tin, hiển thị, mở màn khi bấm) chỉ khác bảng dịch `messageKey` và màn đích. Gom phần chung vào `:core-ui` (package `push`) và để mỗi app chỉ giữ resolver, navigator và service con; Firebase Messaging khai báo một chỗ ở `:core-ui` (`api`) nên hai app dùng chung. Tenant chỉ đăng ký token, xin quyền và nhận push khi đã đăng nhập; khách chưa đăng nhập không nhận.
+- **Ảnh hưởng:** `:core-ui` thêm package `push` (`FcmPayload`, `NotificationChannels`, `PushNotificationPresenter`, `PushIntentReader`, `PushRegistration`, `BasePushMessagingService`, `PushSetup`, `NotificationPermissionRequester`), dependency `firebase-bom`/`firebase-messaging` và chuỗi tên kênh; `:app-landlord` gỡ dependency Firebase riêng và dùng lại các lớp chung; `:app-tenant` thêm package `push` (service, resolver, navigator), quyền `POST_NOTIFICATIONS`, service và `meta-data` trong manifest, hủy token khi đăng xuất. Chưa thử tenant trên máy thật vì chưa đăng nhập tài khoản tenant.
 ### 2026-11-30 – Push Landlord: dịch theo `data.messageKey`, mở màn theo id trong `data`, hỗ trợ tạm cả hai dạng payload
 - **Lý do:** Tài liệu backend (`notifications.md`) quy định `title`/`body` là mã hoặc câu tiếng Anh và client dịch theo `data.messageKey`; `deepLink` là đường dẫn của web nên app mở màn bằng id trong `data` (`issueId`, `invoiceId`, `buildingId`, `contractId`, `conversationId`), `deepLink` chỉ là dự phòng. Backend chưa gửi FCM nên chưa biết gói tin có khối `notification` hay chỉ `data`; app tạm xử lý cả hai và đọc cả khóa phẳng lẫn `data` dạng JSON lồng. Đã kiểm tra trên máy thật: đăng ký token thành công (`PUSH_DEVICE_REGISTERED`), thông báo thử từ Firebase Console (dạng `notification`) hiện khi app đóng.
 - **Ảnh hưởng:** `:app-landlord` thêm `FcmPayload`, `PushNotificationPresenter`, `NotificationChannels` (4 kênh), `AppForegroundTracker`, `NotificationTextResolver` (dùng chung với màn Thông báo), viết lại `NotificationNavigator`, xử lý intent push trong `MainActivity`, xin quyền `POST_NOTIFICATIONS` một lần ở `LandlordMainFragment`; `:core-ui` thêm `PermissionPromptPresets.notifications()`; `:core-data` thêm cờ `isNotificationPermissionPrompted` trong `AppDataStore`.
@@ -279,6 +282,7 @@
 
 ## 4. Nhật ký thay đổi lớn
 <!-- Chỉ thay đổi đáng kể, kèm link PR -->
+- 2026-11-30 – Triển khai push FCM cho `:app-tenant` (giai đoạn F3) và gom phần dùng chung lên `:core-ui` trên nhánh `feature/fcm-tenant-notifications`, biên dịch thành công APK landlord và tenant; landlord vẫn đăng ký token đúng trên máy thật.
 - 2026-11-30 – Nhận và hiển thị thông báo đẩy FCM cho `:app-landlord` (giai đoạn F2) trên nhánh `feature/fcm-notification-display`, biên dịch thành công APK landlord và tenant.
 - 2026-11-30 – Thêm Firebase Messaging và đăng ký token FCM cho `:app-landlord` (giai đoạn F1) trên nhánh `feature/fcm-device-registration`, biên dịch thành công APK landlord và tenant.
 - 2026-11-28 – Đối chiếu app landlord với web và bổ sung nút mở nhóm chat tòa nhà/hợp đồng trên nhánh `feature/landlord-parity-audit`, biên dịch thành công APK debug.
@@ -503,6 +507,6 @@
     - **Điều kiện dọn dẹp:** Làm Phase 5b: thay trạng thái trống/lỗi bằng include core (kèm nút thử lại) và `RentifyTextField` cho các form chính.
 
 36. **[CHỜ DỌN DẸP] Nhánh hỗ trợ cả hai dạng payload FCM trong app landlord**:
-    - **Vị trí:** `mobile/app-landlord/.../push/FcmPayload.kt` (đọc `data` JSON lồng, tham số `fallbackTitle`/`fallbackBody`), `RentifyFirebaseMessagingService.onMessageReceived`, `MainActivity.capturePushIntent` (khóa `google.*`), hai `meta-data` `default_notification_channel_id`/`default_notification_icon` trong `AndroidManifest.xml`.
+    - **Vị trí:** `mobile/core-ui/.../push/FcmPayload.kt` (đọc `data` JSON lồng, tham số `fallbackTitle`/`fallbackBody`), `BasePushMessagingService.onMessageReceived`, `PushIntentReader` (khóa `google.*`), hai `meta-data` `default_notification_channel_id`/`default_notification_icon` trong `AndroidManifest.xml` của cả `:app-landlord` và `:app-tenant`.
     - **Nguyên nhân:** Backend chưa gửi FCM thật nên chưa biết gói tin có khối `notification` hay chỉ `data`, khóa phẳng hay lồng.
     - **Điều kiện dọn dẹp:** Khi backend gửi FCM `data` only với khóa phẳng (đã gửi yêu cầu), kiểm tra bằng log trên máy thật rồi xóa các nhánh thừa nêu trên.

@@ -1,4 +1,4 @@
-package com.rentify.app.landlord.push
+package com.rentify.app.core.ui.push
 
 import android.content.Context
 import com.google.firebase.messaging.FirebaseMessaging

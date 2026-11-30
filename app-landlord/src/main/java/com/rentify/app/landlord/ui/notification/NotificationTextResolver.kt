@@ -2,32 +2,31 @@ package com.rentify.app.landlord.ui.notification
 
 import android.content.Context
 import androidx.annotation.StringRes
+import com.rentify.app.core.ui.push.PushText
 import com.rentify.app.landlord.R
 
 object NotificationTextResolver {
 
-    data class Text(val title: String, val body: String)
-
-    fun resolve(context: Context, title: String, body: String, data: Map<String, Any?>): Text {
+    fun resolve(context: Context, title: String, body: String, data: Map<String, Any?>): PushText {
         keyedText(context, data["messageKey"] as? String, data)?.let { return it }
-        return Text(
+        return PushText(
             title = codeText(context, title) ?: title.ifBlank { context.getString(R.string.notification_title_default) },
             body = codeText(context, body) ?: body
         )
     }
 
-    private fun keyedText(context: Context, messageKey: String?, data: Map<String, Any?>): Text? {
+    private fun keyedText(context: Context, messageKey: String?, data: Map<String, Any?>): PushText? {
         val buildingName = (data["buildingName"] as? String)?.takeIf { it.isNotBlank() }
         return when (messageKey) {
             "issue.created" -> text(context, R.string.notification_msg_issue_created_title, R.string.notification_msg_issue_created_body)
             "issue.updated" -> text(context, R.string.notification_msg_issue_updated_title, R.string.notification_msg_issue_updated_body)
             "issue.cancelled" -> text(context, R.string.notification_msg_issue_cancelled_title, R.string.notification_msg_issue_cancelled_body)
-            "building.approved" -> Text(
+            "building.approved" -> PushText(
                 context.getString(R.string.notification_msg_building_approved_title),
                 buildingName?.let { context.getString(R.string.notification_msg_building_approved_body_named, it) }
                     ?: context.getString(R.string.notification_msg_building_approved_body)
             )
-            "building.rejected" -> Text(
+            "building.rejected" -> PushText(
                 context.getString(R.string.notification_msg_building_rejected_title),
                 buildingName?.let { context.getString(R.string.notification_msg_building_rejected_body_named, it) }
                     ?: context.getString(R.string.notification_msg_building_rejected_body)
@@ -48,7 +47,7 @@ object NotificationTextResolver {
     }
 
     private fun text(context: Context, @StringRes title: Int, @StringRes body: Int) =
-        Text(context.getString(title), context.getString(body))
+        PushText(context.getString(title), context.getString(body))
 
     private fun codeText(context: Context, raw: String): String? {
         val resId = when (raw) {

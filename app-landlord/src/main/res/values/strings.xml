@@ -114,10 +114,6 @@
     <string name="chat_contract_group">Nhóm chat hợp đồng</string>
 
     <!-- Push -->
-    <string name="push_channel_system">Thông báo hệ thống</string>
-    <string name="push_channel_issue">Sự cố</string>
-    <string name="push_channel_invoice">Hóa đơn</string>
-    <string name="push_channel_chat">Tin nhắn</string>
     <string name="notification_msg_issue_created_title">Sự cố mới</string>
     <string name="notification_msg_issue_created_body">Có sự cố mới được báo cáo.</string>
     <string name="notification_msg_issue_updated_title">Sự cố được cập nhật</string>

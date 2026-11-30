@@ -1,20 +1,10 @@
 package com.rentify.app.landlord.ui.main
 
 import android.content.Context
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
-import com.rentify.app.core.data.local.datastore.AppDataStore
-import com.rentify.app.core.ui.permission.PermissionPromptPresets
-import com.rentify.app.core.ui.permission.RentifyPermissionBottomSheet
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import androidx.fragment.app.Fragment
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
+import com.rentify.app.core.ui.push.NotificationPermissionRequester
 import com.rentify.app.core.ui.R as CoreR
 import com.rentify.app.core.ui.view.RentifyFloatingBottomBar
 import com.rentify.app.landlord.R
@@ -52,38 +42,12 @@ class LandlordMainFragment : BaseFragment<FragmentLandlordMainBinding>(FragmentL
         listener = null
     }
 
-    private val notificationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { }
+    private val notificationPermissionRequester = NotificationPermissionRequester(this)
 
     override fun initView() {
         binding.root.applySystemBarsPadding(top = false, bottom = true)
         setupBottomNavigation()
-        askNotificationPermissionOnce()
-    }
-
-    private fun askNotificationPermissionOnce() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val granted = ContextCompat.checkSelfPermission(
-            requireContext(),
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
-        if (granted) return
-        val appDataStore = AppDataStore(requireContext().applicationContext)
-        viewLifecycleOwner.lifecycleScope.launch {
-            if (appDataStore.isNotificationPermissionPrompted.first()) return@launch
-            if (!isAdded || childFragmentManager.isStateSaved) return@launch
-            RentifyPermissionBottomSheet.show(
-                fragmentManager = childFragmentManager,
-                config = PermissionPromptPresets.notifications(),
-                onShown = {
-                    viewLifecycleOwner.lifecycleScope.launch { appDataStore.setNotificationPermissionPrompted() }
-                },
-                onPrimaryClick = {
-                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-            )
-        }
+        notificationPermissionRequester.askOnce()
     }
 
     private fun setupBottomNavigation() {

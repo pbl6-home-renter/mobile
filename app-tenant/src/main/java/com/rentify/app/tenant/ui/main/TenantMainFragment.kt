@@ -8,6 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
+import com.rentify.app.core.ui.push.NotificationPermissionRequester
 import com.rentify.app.core.ui.R as CoreR
 import com.rentify.app.core.ui.view.RentifyFloatingBottomBar
 import com.rentify.app.tenant.R
@@ -58,10 +59,17 @@ class TenantMainFragment : BaseFragment<FragmentTenantMainBinding>(FragmentTenan
         listener = null
     }
 
+    private val notificationPermissionRequester = NotificationPermissionRequester(this)
+
     override fun initView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav) { _, insets -> insets }
         binding.root.applySystemBarsPadding(top = false, bottom = true)
         setupBottomNavigation()
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (!tokenDataStore.accessToken.first().isNullOrBlank()) {
+                notificationPermissionRequester.askOnce()
+            }
+        }
     }
 
     private fun setupBottomNavigation() {

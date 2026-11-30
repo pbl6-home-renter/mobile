@@ -1,7 +1,6 @@
 package com.rentify.app.landlord
 
 import android.content.Intent
-import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieCompositionFactory
 import com.rentify.app.core.data.local.datastore.AppDataStore
@@ -22,9 +21,9 @@ import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.splash.SplashFragment
 import com.rentify.app.core.ui.home.HomePlaceholderFragment
 import com.rentify.app.landlord.databinding.ActivityMainBinding
-import com.rentify.app.landlord.push.FcmPayload
-import com.rentify.app.landlord.push.PushNotificationPresenter
-import com.rentify.app.landlord.push.PushRegistration
+import com.rentify.app.core.ui.push.FcmPayload
+import com.rentify.app.core.ui.push.PushIntentReader
+import com.rentify.app.core.ui.push.PushRegistration
 import com.rentify.app.landlord.ui.notification.NotificationNavigator
 import com.rentify.app.landlord.ui.main.LandlordMainFragment
 import com.rentify.app.landlord.ui.onboarding.OnboardingFragment
@@ -67,16 +66,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
     }
 
     private fun capturePushIntent(source: Intent?) {
-        val extras = source?.extras ?: return
-        val isPush = extras.getBoolean(PushNotificationPresenter.EXTRA_FROM_PUSH, false) ||
-            extras.containsKey(SYSTEM_PUSH_MESSAGE_ID)
-        if (!isPush) return
-        val raw = extras.keySet()
-            .filterNot { it.startsWith(SYSTEM_PUSH_PREFIX) || it == PushNotificationPresenter.EXTRA_FROM_PUSH }
-            .mapNotNull { key -> extras.getString(key)?.let { key to it } }
-            .toMap()
-        pendingPushPayload = FcmPayload.from(raw)
-        source.replaceExtras(Bundle())
+        PushIntentReader.read(source)?.let { pendingPushPayload = it }
     }
 
     private fun openPendingPushIfHome() {
@@ -259,10 +249,5 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
             .replace(R.id.fragmentContainer, ResetPasswordFragment.newInstance(token))
             .addToBackStack(null)
             .commit()
-    }
-
-    private companion object {
-        const val SYSTEM_PUSH_PREFIX = "google."
-        const val SYSTEM_PUSH_MESSAGE_ID = "google.message_id"
     }
 }

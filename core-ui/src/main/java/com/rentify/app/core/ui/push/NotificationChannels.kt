@@ -1,10 +1,10 @@
-package com.rentify.app.landlord.push
+package com.rentify.app.core.ui.push
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
-import com.rentify.app.landlord.R
+import com.rentify.app.core.ui.R
 
 object NotificationChannels {
 

@@ -1,4 +1,4 @@
-package com.rentify.app.landlord.push
+package com.rentify.app.core.ui.push
 
 import org.json.JSONArray
 import org.json.JSONObject

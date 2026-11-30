@@ -49,6 +49,8 @@ dependencies {
     api(libs.androidx.viewpager2)
     api(libs.coil)
     api(libs.androidx.swiperefreshlayout)
+    api(platform(libs.firebase.bom))
+    api(libs.firebase.messaging)
 
     implementation(libs.kotlinx.coroutines.android)
 

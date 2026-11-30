@@ -1,29 +1,16 @@
 package com.rentify.app.landlord.push
 
-import com.google.firebase.messaging.FirebaseMessagingService
-import com.google.firebase.messaging.RemoteMessage
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import android.app.Activity
+import com.rentify.app.core.ui.push.BasePushMessagingService
+import com.rentify.app.core.ui.push.FcmPayload
+import com.rentify.app.core.ui.push.PushText
+import com.rentify.app.landlord.MainActivity
+import com.rentify.app.landlord.ui.notification.NotificationTextResolver
 
-class RentifyFirebaseMessagingService : FirebaseMessagingService() {
+class RentifyFirebaseMessagingService : BasePushMessagingService() {
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    override val launchActivity: Class<out Activity> = MainActivity::class.java
 
-    override fun onNewToken(token: String) {
-        serviceScope.launch {
-            PushRegistration(applicationContext).registerToken(token)
-        }
-    }
-
-    override fun onMessageReceived(message: RemoteMessage) {
-        val payload = FcmPayload.from(
-            raw = message.data,
-            fallbackTitle = message.notification?.title,
-            fallbackBody = message.notification?.body
-        ) ?: return
-        if (payload.isChat && AppForegroundTracker.isForeground) return
-        PushNotificationPresenter.show(applicationContext, payload, message.data)
-    }
+    override fun resolveText(payload: FcmPayload): PushText =
+        NotificationTextResolver.resolve(this, payload.title, payload.body, payload.data)
 }

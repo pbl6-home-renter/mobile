@@ -81,4 +81,42 @@
     <string name="my_room_call">Gọi điện</string>
     <string name="my_room_chat">Nhắn tin</string>
     <string name="my_room_all_rooms">Danh sách phòng</string>
+
+    <!-- Push -->
+    <string name="push_title_default">Thông báo mới</string>
+    <string name="push_issue_created_title">Sự cố đã ghi nhận</string>
+    <string name="push_issue_created_body">Sự cố của bạn đã được gửi tới chủ trọ.</string>
+    <string name="push_issue_updated_title">Sự cố được cập nhật</string>
+    <string name="push_issue_updated_body">Chủ trọ vừa cập nhật sự cố của bạn.</string>
+    <string name="push_issue_cancelled_title">Sự cố đã hủy</string>
+    <string name="push_issue_cancelled_body">Một sự cố đã bị hủy.</string>
+    <string name="push_invoice_issued_title">Hóa đơn mới</string>
+    <string name="push_invoice_issued_body">Bạn có một hóa đơn mới.</string>
+    <string name="push_invoice_issued_body_period">Bạn có hóa đơn mới kỳ %1$s.</string>
+    <string name="push_invoice_voided_title">Hóa đơn đã hủy</string>
+    <string name="push_invoice_voided_body">Một hóa đơn của bạn đã bị hủy.</string>
+    <string name="push_invoice_voided_body_period">Hóa đơn kỳ %1$s đã bị hủy.</string>
+    <string name="push_match_created_title">Lời mời ở ghép mới</string>
+    <string name="push_match_created_body">Bạn có một lời mời ở ghép mới.</string>
+    <string name="push_match_created_body_named">%1$s gửi cho bạn lời mời ở ghép.</string>
+    <string name="push_match_accepted_title">Lời mời được chấp nhận</string>
+    <string name="push_match_accepted_body">Lời mời ở ghép của bạn đã được chấp nhận.</string>
+    <string name="push_match_rejected_title">Lời mời bị từ chối</string>
+    <string name="push_match_rejected_body">Lời mời ở ghép của bạn đã bị từ chối.</string>
+    <string name="push_match_withdrawn_title">Lời mời đã thu hồi</string>
+    <string name="push_match_withdrawn_body">Một lời mời ở ghép gửi cho bạn đã được thu hồi.</string>
+    <string name="push_contract_activated_title">Hợp đồng đã kích hoạt</string>
+    <string name="push_contract_activated_body">Hợp đồng thuê phòng của bạn đã có hiệu lực.</string>
+    <string name="push_contract_checked_out_title">Hợp đồng đã trả phòng</string>
+    <string name="push_contract_checked_out_body">Hợp đồng đã hoàn tất trả phòng.</string>
+    <string name="push_contract_member_added_title">Thêm thành viên hợp đồng</string>
+    <string name="push_contract_member_added_body">Một thành viên mới đã được thêm vào hợp đồng.</string>
+    <string name="push_contract_member_linked_title">Thành viên đã liên kết tài khoản</string>
+    <string name="push_contract_member_linked_body">Một thành viên hợp đồng đã liên kết tài khoản Rentify.</string>
+    <string name="push_contract_member_left_title">Thành viên rời hợp đồng</string>
+    <string name="push_contract_member_left_body">Một thành viên đã rời khỏi hợp đồng.</string>
+    <string name="push_user_locked_title">Tài khoản đã bị tạm khóa</string>
+    <string name="push_user_locked_body">Tài khoản của bạn đã bị khóa bởi quản trị viên.</string>
+    <string name="push_user_unlocked_title">Tài khoản đã được mở khóa</string>
+    <string name="push_user_unlocked_body">Tài khoản của bạn đã được mở khóa và hoạt động bình thường.</string>
 </resources>
