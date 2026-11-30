@@ -12,6 +12,9 @@
 
 ## 2. Quyết định
 <!-- Mới nhất ở trên. Mỗi mục 2–4 dòng -->
+### 2026-11-30 – Đăng ký token FCM cho Landlord (Firebase Messaging) và commit `google-services.json` của hai app
+- **Lý do:** Chủ trọ cần nhận thông báo khi app đóng/nền; backend đã có `POST /me/push-devices` và gửi FCM theo preference. Nhóm quyết định commit `google-services.json` (project `rentify-55dba`) thay vì giữ ngoài git, nên người clone repo không cần bước setup riêng cho file này. App đăng ký token mỗi khi vào màn chính, đăng ký lại khi `onNewToken`, hủy token trước khi đăng xuất.
+- **Ảnh hưởng:** Thêm `firebase-bom` 35.2.0 và `firebase-messaging` vào `libs.versions.toml`, plugin `com.google.gms.google-services` ở `build.gradle.kts` gốc và hai app; `:core-network` thêm DTO/endpoint push, `:core-data` thêm `PushDeviceRepository`, `PushDeviceRegistrar` và `pushDeviceId` trong `AppDataStore`; `:app-landlord` thêm package `push` (`PushRegistration`, `RentifyFirebaseMessagingService`). Tenant mới có plugin và file cấu hình, chưa đăng ký token.
 ### 2026-11-28 – Nút mở nhóm chat tòa nhà/hợp đồng cho Landlord tra qua `contextType`/`contextId`, không tự tạo nhóm
 - **Lý do:** Web có "Nhóm chat dãy trọ" và "Nhóm chat hợp đồng"; spec ghi nhóm này do event nguồn của BE tạo nên app chỉ tra bằng `GET /conversations?contextType&contextId` và báo "chưa được tạo" nếu chưa có. Đối chiếu còn lại với web (xóa tòa, tiện ích, chỉ số điện nước và thành viên ở chi tiết phòng) đã có sẵn.
 - **Ảnh hưởng:** `:app-landlord` thêm `ContextChatViewModel(Factory)`, `LandlordChatRepository.findContextConversation`, nút `btnOpenBuildingChat` ở chi tiết tòa nhà và `btnOpenContractChat` ở chi tiết hợp đồng.
@@ -231,6 +234,7 @@
 
 ## 3. Vấn đề & lưu ý
 <!-- [MỞ] / [ĐÃ XỬ LÝ] -->
+- [MỞ] 2026-11-30 – FCM mới ở bước đăng ký token, chưa nhận/hiển thị thông báo (F2); backend chưa xác nhận gói tin FCM có khối `notification` hay chỉ `data` và đã có khóa Firebase Admin của project `rentify-55dba` chưa. Hai khóa `invoice.issued`, `contract.*` hiện thiếu `data.messageKey` (backend ghi P12-03).
 - [MỞ] 2026-11-28 – Nhóm chat context của Nhà Trọ Destiny chưa có: nút web kẹt ở "Đang tải..." và app báo chưa tạo; chờ BE xác nhận event tạo nhóm. Thao tác ghi của landlord vẫn chưa được kiểm thử trên máy thật (xem `OPEN_ISSUES.md` II.12).
 - [MỞ] 2026-11-28 – App landlord chưa đăng ký thiết bị push (`POST /me/push-devices`) vì cần Firebase Messaging (sửa Gradle), chờ quyết định; BE cần xác nhận định dạng `deepLink` cho sự cố và hợp đồng (chỉ `/invoices/{id}` có tài liệu).
 - [MỞ] 2026-11-18 – `GET /me/room-hub` không trả chủ trọ, bạn cùng phòng, số sự cố, hóa đơn hiện tại, `contractCode`, `rentalType`, `signedContractUrl`, ảnh phòng. App ẩn các phần này hoặc dùng giá trị mặc định, hóa đơn lấy tạm từ `/me/invoices`. Cần BE cho biết nguồn dữ liệu; xem `docs/BACKEND_REQUESTS.md` mục A4 và backlog mục 27, 28. Các trạng thái có phòng chưa kiểm thử vì tài khoản test chưa có hợp đồng.
@@ -271,6 +275,7 @@
 
 ## 4. Nhật ký thay đổi lớn
 <!-- Chỉ thay đổi đáng kể, kèm link PR -->
+- 2026-11-30 – Thêm Firebase Messaging và đăng ký token FCM cho `:app-landlord` (giai đoạn F1) trên nhánh `feature/fcm-device-registration`, biên dịch thành công APK landlord và tenant.
 - 2026-11-28 – Đối chiếu app landlord với web và bổ sung nút mở nhóm chat tòa nhà/hợp đồng trên nhánh `feature/landlord-parity-audit`, biên dịch thành công APK debug.
 - 2026-11-28 – Đồng bộ core UI cho `:app-landlord` (loading overlay riêng, token màu trạng thái, bỏ hex trong layout) trên nhánh `feature/landlord-core-ui-alignment`; chưa làm empty/error state core và `RentifyTextField`.
 - 2026-11-28 – Nâng cấp Thông báo Landlord (phân trang, deep link, chuỗi ra `strings.xml`) trên nhánh `feature/landlord-notifications-upgrade`, biên dịch thành công APK debug.

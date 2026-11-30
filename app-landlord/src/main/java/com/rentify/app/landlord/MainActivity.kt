@@ -20,11 +20,13 @@ import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.splash.SplashFragment
 import com.rentify.app.core.ui.home.HomePlaceholderFragment
 import com.rentify.app.landlord.databinding.ActivityMainBinding
+import com.rentify.app.landlord.push.PushRegistration
 import com.rentify.app.landlord.ui.main.LandlordMainFragment
 import com.rentify.app.landlord.ui.onboarding.OnboardingFragment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : BaseActivity<ActivityMainBinding>(
     ActivityMainBinding::inflate,
@@ -169,6 +171,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
     private fun performLogout() {
         lifecycleScope.launch {
             val token = tokenDataStore.accessToken.first()
+            withContext(Dispatchers.IO) {
+                runCatching { PushRegistration(applicationContext).unregister() }
+            }
             val authApi = NetworkClient.createService<AuthApiService>(
                 tokenProvider = { token }
             )
@@ -180,6 +185,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
     }
 
     private fun showHomeScreen() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            PushRegistration(applicationContext).registerCurrentToken()
+        }
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, LandlordMainFragment.newInstance())
             .commit()
