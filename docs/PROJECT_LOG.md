@@ -12,6 +12,9 @@
 
 ## 2. Quyết định
 <!-- Mới nhất ở trên. Mỗi mục 2–4 dòng -->
+### 2026-11-30 – Push Landlord: dịch theo `data.messageKey`, mở màn theo id trong `data`, hỗ trợ tạm cả hai dạng payload
+- **Lý do:** Tài liệu backend (`notifications.md`) quy định `title`/`body` là mã hoặc câu tiếng Anh và client dịch theo `data.messageKey`; `deepLink` là đường dẫn của web nên app mở màn bằng id trong `data` (`issueId`, `invoiceId`, `buildingId`, `contractId`, `conversationId`), `deepLink` chỉ là dự phòng. Backend chưa gửi FCM nên chưa biết gói tin có khối `notification` hay chỉ `data`; app tạm xử lý cả hai và đọc cả khóa phẳng lẫn `data` dạng JSON lồng. Đã kiểm tra trên máy thật: đăng ký token thành công (`PUSH_DEVICE_REGISTERED`), thông báo thử từ Firebase Console (dạng `notification`) hiện khi app đóng.
+- **Ảnh hưởng:** `:app-landlord` thêm `FcmPayload`, `PushNotificationPresenter`, `NotificationChannels` (4 kênh), `AppForegroundTracker`, `NotificationTextResolver` (dùng chung với màn Thông báo), viết lại `NotificationNavigator`, xử lý intent push trong `MainActivity`, xin quyền `POST_NOTIFICATIONS` một lần ở `LandlordMainFragment`; `:core-ui` thêm `PermissionPromptPresets.notifications()`; `:core-data` thêm cờ `isNotificationPermissionPrompted` trong `AppDataStore`.
 ### 2026-11-30 – Đăng ký token FCM cho Landlord (Firebase Messaging) và commit `google-services.json` của hai app
 - **Lý do:** Chủ trọ cần nhận thông báo khi app đóng/nền; backend đã có `POST /me/push-devices` và gửi FCM theo preference. Nhóm quyết định commit `google-services.json` (project `rentify-55dba`) thay vì giữ ngoài git, nên người clone repo không cần bước setup riêng cho file này. App đăng ký token mỗi khi vào màn chính, đăng ký lại khi `onNewToken`, hủy token trước khi đăng xuất.
 - **Ảnh hưởng:** Thêm `firebase-bom` 35.2.0 và `firebase-messaging` vào `libs.versions.toml`, plugin `com.google.gms.google-services` ở `build.gradle.kts` gốc và hai app; `:core-network` thêm DTO/endpoint push, `:core-data` thêm `PushDeviceRepository`, `PushDeviceRegistrar` và `pushDeviceId` trong `AppDataStore`; `:app-landlord` thêm package `push` (`PushRegistration`, `RentifyFirebaseMessagingService`). Tenant mới có plugin và file cấu hình, chưa đăng ký token.
@@ -234,6 +237,7 @@
 
 ## 3. Vấn đề & lưu ý
 <!-- [MỞ] / [ĐÃ XỬ LÝ] -->
+- [MỞ] 2026-11-30 – Backend tạo thông báo trong hộp thư (`issue.created` lúc 12:20) nhưng chưa đẩy FCM tới máy; gửi thử từ Firebase Console thì máy nhận. Chờ backend: cấu hình khóa service account của project `rentify-55dba`, gửi FCM dạng `data` only với khóa phẳng (`notificationId`, `type`, `title`, `body`, `messageKey`, `deepLink` và các id), chat gửi `conversationId`/`messageId`/`title`/`body`; bổ sung `messageKey` cho `invoice.issued` và `contract.*` (P12-03). Người thao tác không nhận push của chính mình, test cần tài khoản khác.
 - [MỞ] 2026-11-30 – FCM mới ở bước đăng ký token, chưa nhận/hiển thị thông báo (F2); backend chưa xác nhận gói tin FCM có khối `notification` hay chỉ `data` và đã có khóa Firebase Admin của project `rentify-55dba` chưa. Hai khóa `invoice.issued`, `contract.*` hiện thiếu `data.messageKey` (backend ghi P12-03).
 - [MỞ] 2026-11-28 – Nhóm chat context của Nhà Trọ Destiny chưa có: nút web kẹt ở "Đang tải..." và app báo chưa tạo; chờ BE xác nhận event tạo nhóm. Thao tác ghi của landlord vẫn chưa được kiểm thử trên máy thật (xem `OPEN_ISSUES.md` II.12).
 - [MỞ] 2026-11-28 – App landlord chưa đăng ký thiết bị push (`POST /me/push-devices`) vì cần Firebase Messaging (sửa Gradle), chờ quyết định; BE cần xác nhận định dạng `deepLink` cho sự cố và hợp đồng (chỉ `/invoices/{id}` có tài liệu).
@@ -275,6 +279,7 @@
 
 ## 4. Nhật ký thay đổi lớn
 <!-- Chỉ thay đổi đáng kể, kèm link PR -->
+- 2026-11-30 – Nhận và hiển thị thông báo đẩy FCM cho `:app-landlord` (giai đoạn F2) trên nhánh `feature/fcm-notification-display`, biên dịch thành công APK landlord và tenant.
 - 2026-11-30 – Thêm Firebase Messaging và đăng ký token FCM cho `:app-landlord` (giai đoạn F1) trên nhánh `feature/fcm-device-registration`, biên dịch thành công APK landlord và tenant.
 - 2026-11-28 – Đối chiếu app landlord với web và bổ sung nút mở nhóm chat tòa nhà/hợp đồng trên nhánh `feature/landlord-parity-audit`, biên dịch thành công APK debug.
 - 2026-11-28 – Đồng bộ core UI cho `:app-landlord` (loading overlay riêng, token màu trạng thái, bỏ hex trong layout) trên nhánh `feature/landlord-core-ui-alignment`; chưa làm empty/error state core và `RentifyTextField`.
@@ -496,3 +501,8 @@
     - **Vị trí:** các layout danh sách của `:app-landlord` (hợp đồng, hóa đơn, sự cố, điện nước, thông báo, chat, tài sản) tự dựng trạng thái trống; khoảng 294 `TextInputLayout` thô.
     - **Nguyên nhân:** Phạm vi đổi lớn nên tách khỏi đợt đồng bộ core UI đầu tiên.
     - **Điều kiện dọn dẹp:** Làm Phase 5b: thay trạng thái trống/lỗi bằng include core (kèm nút thử lại) và `RentifyTextField` cho các form chính.
+
+36. **[CHỜ DỌN DẸP] Nhánh hỗ trợ cả hai dạng payload FCM trong app landlord**:
+    - **Vị trí:** `mobile/app-landlord/.../push/FcmPayload.kt` (đọc `data` JSON lồng, tham số `fallbackTitle`/`fallbackBody`), `RentifyFirebaseMessagingService.onMessageReceived`, `MainActivity.capturePushIntent` (khóa `google.*`), hai `meta-data` `default_notification_channel_id`/`default_notification_icon` trong `AndroidManifest.xml`.
+    - **Nguyên nhân:** Backend chưa gửi FCM thật nên chưa biết gói tin có khối `notification` hay chỉ `data`, khóa phẳng hay lồng.
+    - **Điều kiện dọn dẹp:** Khi backend gửi FCM `data` only với khóa phẳng (đã gửi yêu cầu), kiểm tra bằng log trên máy thật rồi xóa các nhánh thừa nêu trên.

@@ -38,9 +38,9 @@ class LandlordNotificationAdapter(
             val ctx = binding.root.context
             val isUnread = item.readAt.isNullOrBlank()
 
-            binding.tvNotificationTitle.text = translateKey(ctx, item.title)
-                ?: item.title.ifBlank { ctx.getString(R.string.notification_title_default) }
-            binding.tvNotificationBody.text = translateKey(ctx, item.body) ?: item.body
+            val text = NotificationTextResolver.resolve(ctx, item.title, item.body, item.data.orEmpty())
+            binding.tvNotificationTitle.text = text.title
+            binding.tvNotificationBody.text = text.body
             binding.tvNotificationTime.text = formatDateTime(item.createdAt)
             binding.viewUnreadDot.visibility = if (isUnread) View.VISIBLE else View.GONE
 
@@ -69,25 +69,6 @@ class LandlordNotificationAdapter(
             binding.cardNotification.setOnClickListener {
                 onItemClick(item)
             }
-        }
-
-        private fun translateKey(ctx: Context, raw: String): String? {
-            val resId = when (raw) {
-                "USER_ACCOUNT_LOCKED_TITLE" -> R.string.notification_USER_ACCOUNT_LOCKED_TITLE
-                "USER_ACCOUNT_LOCKED_BODY" -> R.string.notification_USER_ACCOUNT_LOCKED_BODY
-                "USER_ACCOUNT_UNLOCKED_TITLE" -> R.string.notification_USER_ACCOUNT_UNLOCKED_TITLE
-                "USER_ACCOUNT_UNLOCKED_BODY" -> R.string.notification_USER_ACCOUNT_UNLOCKED_BODY
-                "CONTRACT_SUSPENDED_TITLE" -> R.string.notification_CONTRACT_SUSPENDED_TITLE
-                "CONTRACT_SUSPENDED_BODY" -> R.string.notification_CONTRACT_SUSPENDED_BODY
-                "CONTRACT_LOCK_DECISION_REQUIRED_TITLE" -> R.string.notification_CONTRACT_LOCK_DECISION_REQUIRED_TITLE
-                "CONTRACT_LOCK_DECISION_REQUIRED_BODY" -> R.string.notification_CONTRACT_LOCK_DECISION_REQUIRED_BODY
-                "CONTRACT_RESTORED_TITLE" -> R.string.notification_CONTRACT_RESTORED_TITLE
-                "CONTRACT_RESTORED_BODY" -> R.string.notification_CONTRACT_RESTORED_BODY
-                "CONTRACT_TERMINATED_TITLE" -> R.string.notification_CONTRACT_TERMINATED_TITLE
-                "CONTRACT_TERMINATED_BODY" -> R.string.notification_CONTRACT_TERMINATED_BODY
-                else -> return null
-            }
-            return ctx.getString(resId)
         }
 
         private fun formatDateTime(iso: String): String {

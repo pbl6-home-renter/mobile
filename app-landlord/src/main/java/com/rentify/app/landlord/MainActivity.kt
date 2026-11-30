@@ -1,5 +1,7 @@
 package com.rentify.app.landlord
 
+import android.content.Intent
+import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieCompositionFactory
 import com.rentify.app.core.data.local.datastore.AppDataStore
@@ -20,7 +22,10 @@ import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.splash.SplashFragment
 import com.rentify.app.core.ui.home.HomePlaceholderFragment
 import com.rentify.app.landlord.databinding.ActivityMainBinding
+import com.rentify.app.landlord.push.FcmPayload
+import com.rentify.app.landlord.push.PushNotificationPresenter
 import com.rentify.app.landlord.push.PushRegistration
+import com.rentify.app.landlord.ui.notification.NotificationNavigator
 import com.rentify.app.landlord.ui.main.LandlordMainFragment
 import com.rentify.app.landlord.ui.onboarding.OnboardingFragment
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +48,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
 
     private val tokenDataStore by lazy { TokenDataStore(applicationContext) }
     private val appDataStore by lazy { AppDataStore(applicationContext) }
+    private var pendingPushPayload: FcmPayload? = null
 
     override fun initView() {
         lifecycleScope.launch(Dispatchers.IO) {
@@ -51,6 +57,34 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         if (supportFragmentManager.findFragmentById(R.id.fragmentContainer) == null) {
             showSplashScreen()
         }
+        capturePushIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        capturePushIntent(intent)
+        openPendingPushIfHome()
+    }
+
+    private fun capturePushIntent(source: Intent?) {
+        val extras = source?.extras ?: return
+        val isPush = extras.getBoolean(PushNotificationPresenter.EXTRA_FROM_PUSH, false) ||
+            extras.containsKey(SYSTEM_PUSH_MESSAGE_ID)
+        if (!isPush) return
+        val raw = extras.keySet()
+            .filterNot { it.startsWith(SYSTEM_PUSH_PREFIX) || it == PushNotificationPresenter.EXTRA_FROM_PUSH }
+            .mapNotNull { key -> extras.getString(key)?.let { key to it } }
+            .toMap()
+        pendingPushPayload = FcmPayload.from(raw)
+        source.replaceExtras(Bundle())
+    }
+
+    private fun openPendingPushIfHome() {
+        val payload = pendingPushPayload ?: return
+        if (supportFragmentManager.findFragmentById(R.id.fragmentContainer) !is LandlordMainFragment) return
+        pendingPushPayload = null
+        NotificationNavigator.resolveIntent(this, payload.type, payload.deepLink, payload.data)
+            ?.let { startActivity(it) }
     }
 
     private fun checkAppStartDestination() {
@@ -158,6 +192,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
     }
 
     private fun showLoginScreen() {
+        pendingPushPayload = null
         supportFragmentManager.beginTransaction()
             .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             .replace(R.id.fragmentContainer, LoginFragment.newInstance())
@@ -190,6 +225,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         }
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, LandlordMainFragment.newInstance())
+            .runOnCommit { openPendingPushIfHome() }
             .commit()
     }
 
@@ -223,5 +259,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
             .replace(R.id.fragmentContainer, ResetPasswordFragment.newInstance(token))
             .addToBackStack(null)
             .commit()
+    }
+
+    private companion object {
+        const val SYSTEM_PUSH_PREFIX = "google."
+        const val SYSTEM_PUSH_MESSAGE_ID = "google.message_id"
     }
 }

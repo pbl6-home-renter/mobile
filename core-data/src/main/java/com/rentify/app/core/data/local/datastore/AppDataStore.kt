@@ -24,6 +24,16 @@ class AppDataStore(private val context: Context) {
         }
     }
 
+    val isNotificationPermissionPrompted: Flow<Boolean> = context.appPreferencesDataStore.data.map { preferences ->
+        preferences[KEY_NOTIFICATION_PERMISSION_PROMPTED] ?: false
+    }
+
+    suspend fun setNotificationPermissionPrompted() {
+        context.appPreferencesDataStore.edit { preferences ->
+            preferences[KEY_NOTIFICATION_PERMISSION_PROMPTED] = true
+        }
+    }
+
     val pushDeviceId: Flow<String?> = context.appPreferencesDataStore.data.map { preferences ->
         preferences[KEY_PUSH_DEVICE_ID]
     }
@@ -41,6 +51,7 @@ class AppDataStore(private val context: Context) {
     }
 
     companion object {
+        private val KEY_NOTIFICATION_PERMISSION_PROMPTED = booleanPreferencesKey("notification_permission_prompted")
         private val KEY_PUSH_DEVICE_ID = stringPreferencesKey("push_device_id")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }

@@ -76,7 +76,7 @@ class LandlordNotificationsActivity : BaseActivity<ActivityLandlordNotifications
         if (item.readAt.isNullOrBlank()) {
             viewModel.markRead(item.id)
         }
-        NotificationNavigator.resolveIntent(this, item)?.let { startActivity(it) }
+        NotificationNavigator.resolveIntent(this, item.type, item.deepLink, item.data.orEmpty())?.let { startActivity(it) }
     }
 
     private fun showSettingsBottomSheet() {

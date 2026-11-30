@@ -49,6 +49,16 @@ data class PermissionPromptConfig(
 }
 
 object PermissionPromptPresets {
+    fun notifications(): PermissionPromptConfig = PermissionPromptConfig(
+        initial = PermissionStateContent(
+            title = "Bật thông báo",
+            description = "Nhận thông báo khi có sự cố, hóa đơn hoặc tin nhắn mới, kể cả khi bạn không mở ứng dụng.",
+            primaryButtonText = "Cho phép",
+            secondaryButtonText = "Để sau",
+            illustrationRes = R.drawable.ic_notification
+        )
+    )
+
     fun location(): PermissionPromptConfig = PermissionPromptConfig(
         initial = PermissionStateContent(
             title = "Tìm phòng quanh bạn",

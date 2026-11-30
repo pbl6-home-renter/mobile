@@ -112,4 +112,32 @@
     <!-- Nhóm chat theo ngữ cảnh -->
     <string name="chat_building_group">Nhóm chat dãy trọ</string>
     <string name="chat_contract_group">Nhóm chat hợp đồng</string>
+
+    <!-- Push -->
+    <string name="push_channel_system">Thông báo hệ thống</string>
+    <string name="push_channel_issue">Sự cố</string>
+    <string name="push_channel_invoice">Hóa đơn</string>
+    <string name="push_channel_chat">Tin nhắn</string>
+    <string name="notification_msg_issue_created_title">Sự cố mới</string>
+    <string name="notification_msg_issue_created_body">Có sự cố mới được báo cáo.</string>
+    <string name="notification_msg_issue_updated_title">Sự cố được cập nhật</string>
+    <string name="notification_msg_issue_updated_body">Một sự cố vừa được cập nhật.</string>
+    <string name="notification_msg_issue_cancelled_title">Sự cố đã hủy</string>
+    <string name="notification_msg_issue_cancelled_body">Một sự cố đã bị hủy.</string>
+    <string name="notification_msg_building_approved_title">Tòa nhà đã được duyệt</string>
+    <string name="notification_msg_building_approved_body">Tòa nhà của bạn đã được duyệt và có thể bắt đầu cho thuê.</string>
+    <string name="notification_msg_building_approved_body_named">Tòa nhà %1$s đã được duyệt và có thể bắt đầu cho thuê.</string>
+    <string name="notification_msg_building_rejected_title">Tòa nhà bị từ chối</string>
+    <string name="notification_msg_building_rejected_body">Tòa nhà của bạn chưa được duyệt.</string>
+    <string name="notification_msg_building_rejected_body_named">Tòa nhà %1$s chưa được duyệt.</string>
+    <string name="notification_msg_contract_activated_title">Hợp đồng đã kích hoạt</string>
+    <string name="notification_msg_contract_activated_body">Hợp đồng thuê phòng đã có hiệu lực.</string>
+    <string name="notification_msg_contract_checked_out_title">Hợp đồng đã trả phòng</string>
+    <string name="notification_msg_contract_checked_out_body">Hợp đồng đã hoàn tất trả phòng.</string>
+    <string name="notification_msg_contract_member_added_title">Thêm thành viên hợp đồng</string>
+    <string name="notification_msg_contract_member_added_body">Một thành viên mới đã được thêm vào hợp đồng.</string>
+    <string name="notification_msg_contract_member_linked_title">Thành viên đã liên kết tài khoản</string>
+    <string name="notification_msg_contract_member_linked_body">Một thành viên hợp đồng đã liên kết tài khoản Rentify.</string>
+    <string name="notification_msg_contract_member_left_title">Thành viên rời hợp đồng</string>
+    <string name="notification_msg_contract_member_left_body">Một thành viên đã rời khỏi hợp đồng.</string>
 </resources>
