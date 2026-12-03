@@ -59,10 +59,9 @@
                     <ImageView
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:background="@drawable/bg_icon_tile_blue"
                         android:padding="@dimen/spacing_smd"
                         android:src="@drawable/ic_nav_my_room"
-                        app:tint="@color/rentify_header_blue" />
+                        app:tint="@color/rentify_primary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -122,11 +121,10 @@
                     <ImageView
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:background="@drawable/bg_icon_tile_purple"
                         android:importantForAccessibility="no"
                         android:padding="@dimen/spacing_smd"
                         android:src="@drawable/ic_group"
-                        app:tint="@color/rentify_status_purple_text" />
+                        app:tint="@color/rentify_primary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -187,10 +185,9 @@
                     <ImageView
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:background="@drawable/bg_icon_tile_orange"
                         android:padding="@dimen/spacing_smd"
                         android:src="@drawable/ic_amenity_water_heater"
-                        app:tint="@color/rentify_warning_text" />
+                        app:tint="@color/rentify_primary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -250,10 +247,9 @@
                     <ImageView
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:background="@drawable/bg_icon_tile_green"
                         android:padding="@dimen/spacing_smd"
                         android:src="@drawable/ic_invoice_doc"
-                        app:tint="@color/rentify_success" />
+                        app:tint="@color/rentify_primary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -313,10 +309,9 @@
                     <ImageView
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:background="@drawable/bg_icon_tile_red"
                         android:padding="@dimen/spacing_smd"
                         android:src="@drawable/ic_wrench_tool"
-                        app:tint="@color/rentify_error" />
+                        app:tint="@color/rentify_primary" />
 
                     <LinearLayout
                         android:layout_width="0dp"

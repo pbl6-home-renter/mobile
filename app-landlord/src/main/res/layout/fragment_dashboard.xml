@@ -361,12 +361,10 @@
                             android:padding="@dimen/spacing_md">
 
                             <ImageView
-                                android:layout_width="44dp"
-                                android:layout_height="44dp"
-                                android:background="@drawable/bg_icon_tile_blue"
-                                android:padding="@dimen/spacing_smd"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
                                 android:src="@drawable/ic_nav_properties"
-                                app:tint="@color/rentify_header_blue" />
+                                app:tint="@color/rentify_primary" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -404,12 +402,10 @@
                             android:padding="@dimen/spacing_md">
 
                             <ImageView
-                                android:layout_width="44dp"
-                                android:layout_height="44dp"
-                                android:background="@drawable/bg_icon_tile_purple"
-                                android:padding="@dimen/spacing_smd"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
                                 android:src="@drawable/ic_file_text"
-                                app:tint="@color/rentify_status_purple_text" />
+                                app:tint="@color/rentify_primary" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -455,12 +451,10 @@
                             android:padding="@dimen/spacing_md">
 
                             <ImageView
-                                android:layout_width="44dp"
-                                android:layout_height="44dp"
-                                android:background="@drawable/bg_icon_tile_orange"
-                                android:padding="@dimen/spacing_smd"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
                                 android:src="@drawable/ic_amenity_water_heater"
-                                app:tint="@color/rentify_warning_text" />
+                                app:tint="@color/rentify_primary" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -498,12 +492,10 @@
                             android:padding="@dimen/spacing_md">
 
                             <ImageView
-                                android:layout_width="44dp"
-                                android:layout_height="44dp"
-                                android:background="@drawable/bg_icon_tile_green"
-                                android:padding="@dimen/spacing_smd"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
                                 android:src="@drawable/ic_receipt_text"
-                                app:tint="@color/rentify_success" />
+                                app:tint="@color/rentify_primary" />
 
                             <TextView
                                 android:layout_width="wrap_content"
