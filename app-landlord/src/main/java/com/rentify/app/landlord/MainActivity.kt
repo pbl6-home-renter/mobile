@@ -185,7 +185,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         pendingPushPayload = null
         supportFragmentManager.beginTransaction()
             .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
-            .replace(R.id.fragmentContainer, LoginFragment.newInstance())
+            .replace(R.id.fragmentContainer, LoginFragment.newInstance("landlord"))
             .commit()
     }
 

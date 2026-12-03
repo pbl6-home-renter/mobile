@@ -6,6 +6,7 @@ import android.util.Patterns
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.progressindicator.CircularProgressIndicatorSpec
@@ -38,7 +39,7 @@ class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::i
             val authApiService = NetworkClient.createService<AuthApiService>()
             val tokenDataStore = TokenDataStore(requireContext().applicationContext)
             val authRepository = AuthRepositoryImpl(authApiService, tokenDataStore)
-            val factory = LoginViewModelFactory(authRepository)
+            val factory = LoginViewModelFactory(authRepository, requireArguments().getString(ARG_EXPECTED_ROLE).orEmpty())
             ViewModelProvider(this, factory)[LoginViewModel::class.java]
         }
     }
@@ -223,8 +224,12 @@ class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::i
     }
 
     companion object {
-        fun newInstance(): LoginFragment {
-            return LoginFragment()
+        private const val ARG_EXPECTED_ROLE = "expected_role"
+
+        fun newInstance(expectedRole: String): LoginFragment {
+            return LoginFragment().apply {
+                arguments = bundleOf(ARG_EXPECTED_ROLE to expectedRole)
+            }
         }
     }
 }

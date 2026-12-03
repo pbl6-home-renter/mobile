@@ -202,7 +202,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
 
     private fun showLoginScreen() {
         supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, LoginFragment.newInstance())
+            .replace(R.id.fragmentContainer, LoginFragment.newInstance("tenant"))
             .commit()
     }
 

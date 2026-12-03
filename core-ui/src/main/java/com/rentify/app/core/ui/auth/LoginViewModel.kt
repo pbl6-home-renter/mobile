@@ -11,7 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class LoginViewModel(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val expectedRole: String
 ) : BaseViewModel() {
 
     private val _loginState = MutableStateFlow<UiState<AuthLoginResponseDto>>(UiState.Idle)
@@ -42,7 +43,10 @@ class LoginViewModel(
             when (val result = authRepository.login(request)) {
                 is NetworkResult.Success -> {
                     val loginData = result.data.data
-                    if (loginData != null) {
+                    if (loginData != null && !loginData.profile.role.equals(expectedRole, ignoreCase = true)) {
+                        authRepository.logout()
+                        _loginState.value = UiState.Error(INVALID_CREDENTIALS_MESSAGE)
+                    } else if (loginData != null) {
                         _loginState.value = UiState.Success(loginData)
                     } else {
                         _loginState.value = UiState.Error("Đã có lỗi xảy ra khi xử lý dữ liệu")
@@ -52,7 +56,7 @@ class LoginViewModel(
                     val errorCode = result.error?.code ?: result.code.toString()
                     _needsEmailVerification.value = result.code == 403 || errorCode == "EMAIL_NOT_VERIFIED"
                     val errorMessage = when (errorCode) {
-                        "AUTH_LOGIN_INVALID_CREDENTIALS", "INVALID_CREDENTIALS" -> "Email hoặc mật khẩu không chính xác"
+                        "AUTH_LOGIN_INVALID_CREDENTIALS", "INVALID_CREDENTIALS" -> INVALID_CREDENTIALS_MESSAGE
                         "ACCOUNT_LOCKED" -> "Tài khoản của bạn đã bị khóa"
                         "EMAIL_NOT_VERIFIED" -> "Email chưa được xác minh. Vui lòng kiểm tra hộp thư email để kích hoạt tài khoản."
                         else -> if (result.code == 403) {
@@ -76,5 +80,9 @@ class LoginViewModel(
 
     fun resetState() {
         _loginState.value = UiState.Idle
+    }
+
+    private companion object {
+        const val INVALID_CREDENTIALS_MESSAGE = "Email hoặc mật khẩu không chính xác"
     }
 }
