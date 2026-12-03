@@ -18,6 +18,7 @@ import com.rentify.app.core.network.dto.auth.AuthLoginResponseDto
 import com.rentify.app.core.ui.R
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.databinding.FragmentLoginBinding
+import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.state.UiState
 
 class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::inflate) {
@@ -164,7 +165,12 @@ class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::i
                 }
                 is UiState.Error -> {
                     showLoadingState(false)
-                    showInlineError(state.message)
+                    if (viewModel.isNetworkError.value) {
+                        showError(state.message)
+                        viewModel.resetState()
+                    } else {
+                        showInlineError(state.message)
+                    }
                 }
             }
         }

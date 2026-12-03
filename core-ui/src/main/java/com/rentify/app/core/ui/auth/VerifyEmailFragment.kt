@@ -72,8 +72,13 @@ class VerifyEmailFragment : BaseFragment<FragmentVerifyEmailBinding>(FragmentVer
                     viewModel.resetResendState()
                 }
                 is UiState.Error -> {
-                    binding.tvError.text = state.message
-                    binding.tvError.visibility = View.VISIBLE
+                    if (viewModel.isNetworkError.value) {
+                        showError(state.message)
+                        viewModel.resetResendState()
+                    } else {
+                        binding.tvError.text = state.message
+                        binding.tvError.visibility = View.VISIBLE
+                    }
                 }
                 is UiState.Loading -> binding.tvError.visibility = View.GONE
                 is UiState.Idle -> Unit

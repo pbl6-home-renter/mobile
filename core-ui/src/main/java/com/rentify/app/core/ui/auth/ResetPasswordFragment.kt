@@ -12,6 +12,7 @@ import com.rentify.app.core.network.client.NetworkClient
 import com.rentify.app.core.ui.R
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.databinding.FragmentResetPasswordBinding
+import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.state.UiState
 
 class ResetPasswordFragment : BaseFragment<FragmentResetPasswordBinding>(FragmentResetPasswordBinding::inflate) {
@@ -138,7 +139,12 @@ class ResetPasswordFragment : BaseFragment<FragmentResetPasswordBinding>(Fragmen
                 }
                 is UiState.Error -> {
                     showLoadingState(false)
-                    showInlineError(state.message)
+                    if (viewModel.isNetworkError.value) {
+                        showError(state.message)
+                        viewModel.resetResetPasswordState()
+                    } else {
+                        showInlineError(state.message)
+                    }
                 }
             }
         }

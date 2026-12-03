@@ -20,6 +20,9 @@ class VerifyEmailViewModel(
     private val _resendState = MutableStateFlow<UiState<Unit>>(UiState.Idle)
     val resendState: StateFlow<UiState<Unit>> = _resendState.asStateFlow()
 
+    private val _isNetworkError = MutableStateFlow(false)
+    val isNetworkError: StateFlow<Boolean> = _isNetworkError.asStateFlow()
+
     private val _cooldownSeconds = MutableStateFlow(0)
     val cooldownSeconds: StateFlow<Int> = _cooldownSeconds.asStateFlow()
 
@@ -30,6 +33,7 @@ class VerifyEmailViewModel(
     fun resend() {
         if (_cooldownSeconds.value > 0 || _resendState.value is UiState.Loading) return
 
+        _isNetworkError.value = false
         _resendState.value = UiState.Loading
         launchSafe(
             onError = { throwable ->
@@ -51,6 +55,7 @@ class VerifyEmailViewModel(
                     _resendState.value = UiState.Error(message)
                 }
                 is NetworkResult.NetworkError -> {
+                    _isNetworkError.value = true
                     _resendState.value = UiState.Error("Không có kết nối mạng, vui lòng kiểm tra lại")
                 }
                 is NetworkResult.UnknownError -> {

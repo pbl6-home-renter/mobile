@@ -20,11 +20,15 @@ class LoginViewModel(
     private val _needsEmailVerification = MutableStateFlow(false)
     val needsEmailVerification: StateFlow<Boolean> = _needsEmailVerification.asStateFlow()
 
+    private val _isNetworkError = MutableStateFlow(false)
+    val isNetworkError: StateFlow<Boolean> = _isNetworkError.asStateFlow()
+
     fun login(identifier: String, password: String, rememberMe: Boolean = true) {
         if (identifier.isBlank() || password.isBlank()) return
 
         _loginState.value = UiState.Loading
         _needsEmailVerification.value = false
+        _isNetworkError.value = false
         launchSafe(
             onError = { throwable ->
                 _loginState.value = UiState.Error(throwable.message ?: "Đã có lỗi xảy ra")
@@ -60,6 +64,7 @@ class LoginViewModel(
                     _loginState.value = UiState.Error(errorMessage)
                 }
                 is NetworkResult.NetworkError -> {
+                    _isNetworkError.value = true
                     _loginState.value = UiState.Error("Không có kết nối mạng, vui lòng kiểm tra lại")
                 }
                 is NetworkResult.UnknownError -> {

@@ -21,9 +21,13 @@ class ForgotPasswordViewModel(
     private val _resetPasswordState = MutableStateFlow<UiState<Unit>>(UiState.Idle)
     val resetPasswordState: StateFlow<UiState<Unit>> = _resetPasswordState.asStateFlow()
 
+    private val _isNetworkError = MutableStateFlow(false)
+    val isNetworkError: StateFlow<Boolean> = _isNetworkError.asStateFlow()
+
     fun requestPasswordReset(email: String) {
         if (email.isBlank()) return
 
+        _isNetworkError.value = false
         _requestResetState.value = UiState.Loading
         launchSafe(
             onError = { throwable ->
@@ -53,6 +57,7 @@ class ForgotPasswordViewModel(
                     _requestResetState.value = UiState.Error(errorMessage)
                 }
                 is NetworkResult.NetworkError -> {
+                    _isNetworkError.value = true
                     _requestResetState.value = UiState.Error("Không có kết nối mạng, vui lòng kiểm tra lại")
                 }
                 is NetworkResult.UnknownError -> {
@@ -65,6 +70,7 @@ class ForgotPasswordViewModel(
     fun resetPassword(token: String, newPassword: String) {
         if (token.isBlank() || newPassword.isBlank()) return
 
+        _isNetworkError.value = false
         _resetPasswordState.value = UiState.Loading
         launchSafe(
             onError = { throwable ->
@@ -87,6 +93,7 @@ class ForgotPasswordViewModel(
                     _resetPasswordState.value = UiState.Error(errorMessage)
                 }
                 is NetworkResult.NetworkError -> {
+                    _isNetworkError.value = true
                     _resetPasswordState.value = UiState.Error("Không có kết nối mạng, vui lòng kiểm tra lại")
                 }
                 is NetworkResult.UnknownError -> {
