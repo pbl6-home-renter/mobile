@@ -156,7 +156,7 @@
                     android:layout_width="36dp"
                     android:layout_height="36dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/ic_issue_electrical"
+                    android:src="@drawable/ic_issue_electrical_regular"
                     app:tint="@color/rentify_card_match_icon" />
             </com.google.android.material.card.MaterialCardView>
 

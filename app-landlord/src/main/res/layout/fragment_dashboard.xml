@@ -363,7 +363,7 @@
                             <ImageView
                                 android:layout_width="32dp"
                                 android:layout_height="32dp"
-                                android:src="@drawable/ic_nav_properties"
+                                android:src="@drawable/ic_nav_properties_regular"
                                 app:tint="@color/rentify_primary" />
 
                             <TextView
@@ -404,7 +404,7 @@
                             <ImageView
                                 android:layout_width="32dp"
                                 android:layout_height="32dp"
-                                android:src="@drawable/ic_file_text"
+                                android:src="@drawable/ic_file_text_regular"
                                 app:tint="@color/rentify_primary" />
 
                             <TextView
@@ -453,7 +453,7 @@
                             <ImageView
                                 android:layout_width="32dp"
                                 android:layout_height="32dp"
-                                android:src="@drawable/ic_amenity_water_heater"
+                                android:src="@drawable/ic_amenity_water_heater_regular"
                                 app:tint="@color/rentify_primary" />
 
                             <TextView
@@ -494,7 +494,7 @@
                             <ImageView
                                 android:layout_width="32dp"
                                 android:layout_height="32dp"
-                                android:src="@drawable/ic_receipt_text"
+                                android:src="@drawable/ic_receipt_text_regular"
                                 app:tint="@color/rentify_primary" />
 
                             <TextView

@@ -260,7 +260,7 @@
                         android:layout_width="36dp"
                         android:layout_height="36dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_invoice_doc"
+                        android:src="@drawable/ic_invoice_doc_regular"
                         app:tint="@color/rentify_primary_gradient_start" />
                 </com.google.android.material.card.MaterialCardView>
 

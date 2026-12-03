@@ -165,7 +165,7 @@
                         android:layout_width="36dp"
                         android:layout_height="36dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_wrench_tool"
+                        android:src="@drawable/ic_wrench_tool_regular"
                         app:tint="@color/rentify_card_match_icon" />
                 </com.google.android.material.card.MaterialCardView>
 
