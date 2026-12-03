@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.profile
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Context
 import android.net.Uri
 import android.view.LayoutInflater
@@ -208,6 +209,7 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun showChangePasswordDialog() {
@@ -222,6 +224,7 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
         changePasswordDialog = dialog
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             viewModel.changePassword(
                 currentPassword = dialogBinding.etCurrentPassword.text?.toString().orEmpty(),

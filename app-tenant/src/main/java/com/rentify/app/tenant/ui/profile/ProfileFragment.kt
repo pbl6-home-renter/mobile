@@ -1,5 +1,6 @@
 package com.rentify.app.tenant.ui.profile
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Context
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
@@ -196,6 +197,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
         editProfileDialog = dialog
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun showChangePasswordBottomSheet() {
@@ -217,6 +219,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
         changePasswordDialog = dialog
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     companion object {

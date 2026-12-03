@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.property
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -739,6 +740,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun showDeleteRoomDialog() {

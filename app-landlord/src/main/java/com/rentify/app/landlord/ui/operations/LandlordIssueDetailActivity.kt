@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.operations
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
@@ -196,7 +197,7 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
                 )
             }
             .setNegativeButton("Đóng", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     private fun showUpdateProgressDialog(detail: IssueReportDetailResponseDto) {
@@ -221,7 +222,7 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
                 )
             }
             .setNegativeButton("Đóng", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     private fun showResolveIssueDialog(detail: IssueReportDetailResponseDto) {
@@ -248,7 +249,7 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
                 )
             }
             .setNegativeButton("Đóng", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     private fun showCancelIssueDialog(issueId: String) {

@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.operations
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
@@ -176,6 +177,7 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     override fun observeData() {

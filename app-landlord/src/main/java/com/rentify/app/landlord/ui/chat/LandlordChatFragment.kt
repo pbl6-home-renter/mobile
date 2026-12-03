@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.chat
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Intent
 import android.util.TypedValue
 import android.view.Gravity
@@ -251,6 +252,7 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
 
         chatViewModel.searchDirectoryUsers(null)
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     override fun observeData() {

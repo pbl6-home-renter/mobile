@@ -4,21 +4,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
-import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
 import com.rentify.app.core.ui.component.LoadingDialog
 import com.rentify.app.core.ui.extension.applyImeBottomInset
+import com.rentify.app.core.ui.extension.clearFocusOnTouchOutside
 import com.rentify.app.core.ui.extension.enableRentifyEdgeToEdge
-import com.rentify.app.core.ui.extension.hideKeyboard
-import com.rentify.app.core.ui.extension.findEditTextAt
-import com.rentify.app.core.ui.extension.isPointInsideExcludedViews
-import com.rentify.app.core.ui.extension.isPointInsideView
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -72,21 +66,7 @@ abstract class BaseActivity<VB : ViewBinding>(
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (ev.action == MotionEvent.ACTION_DOWN) {
-            val focused = currentFocus
-            if (focused is EditText) {
-                val rawX = ev.rawX.toInt()
-                val rawY = ev.rawY.toInt()
-                val touchedOutside = !focused.isPointInsideView(rawX, rawY) &&
-                    !focused.isPointInsideExcludedViews(rawX, rawY) &&
-                    window.decorView.findEditTextAt(rawX, rawY) == null
-                if (touchedOutside) {
-                    focused.clearFocus()
-                    WindowCompat.getInsetsController(window, focused).hide(WindowInsetsCompat.Type.ime())
-                    hideKeyboard()
-                }
-            }
-        }
+        if (ev.action == MotionEvent.ACTION_DOWN) window.clearFocusOnTouchOutside(ev)
         return super.dispatchTouchEvent(ev)
     }
 

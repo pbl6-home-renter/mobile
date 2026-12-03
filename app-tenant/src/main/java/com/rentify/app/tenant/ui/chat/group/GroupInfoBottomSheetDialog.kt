@@ -1,5 +1,6 @@
 package com.rentify.app.tenant.ui.chat.group
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
@@ -210,7 +211,7 @@ class GroupInfoBottomSheetDialog : BottomSheetDialogFragment() {
                 }
             }
             .setNegativeButton("Hủy", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     private fun showAddMemberDialog() {
@@ -239,6 +240,7 @@ class GroupInfoBottomSheetDialog : BottomSheetDialogFragment() {
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun showMemberActionDialog(member: ConversationMemberDto) {

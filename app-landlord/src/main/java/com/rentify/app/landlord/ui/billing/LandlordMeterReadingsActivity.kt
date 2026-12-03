@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.billing
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
@@ -260,6 +261,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun submitBulkMeters() {

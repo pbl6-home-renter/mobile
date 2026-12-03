@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.chat
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.net.Uri
 import android.util.TypedValue
 import android.view.Gravity
@@ -304,6 +305,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun showBotReminderDialog() {
@@ -385,7 +387,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
                 viewModel.sendBotReminder(conversationId!!, selectedTemplate, resourceId)
             }
             .setNegativeButton("Đóng", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     override fun observeData() {

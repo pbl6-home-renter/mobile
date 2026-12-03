@@ -24,6 +24,7 @@ import com.rentify.app.core.network.dto.user.UserDirectoryResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseListAdapter
 import com.rentify.app.core.ui.base.simpleDiff
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.tenant.R
@@ -76,6 +77,7 @@ class CreateGroupChatDialogFragment : BottomSheetDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?) =
         (super.onCreateDialog(savedInstanceState) as BottomSheetDialog).apply {
             setOnShowListener {
+                enableClearFocusOnTouchOutside()
                 val bottomSheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
                 bottomSheet?.let { sheet ->
                     val radiusPx = 24f * resources.displayMetrics.density

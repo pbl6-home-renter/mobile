@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.property
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
 import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
 import com.rentify.app.landlord.ui.chat.ContextChatViewModel
@@ -605,6 +606,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun showEditBuildingBottomSheet() {
@@ -654,6 +656,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun showDeleteConfirmDialog() {

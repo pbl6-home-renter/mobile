@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.billing
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
@@ -182,7 +183,7 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
                 billingViewModel.generateInvoices(buildingId = buildingId, period = period)
             }
             .setNegativeButton("Đóng", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     override fun observeData() {

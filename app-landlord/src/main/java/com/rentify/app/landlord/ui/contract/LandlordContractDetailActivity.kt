@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.contract
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
 import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
 import com.rentify.app.landlord.ui.chat.ContextChatViewModel
@@ -385,6 +386,7 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun handleSelectedSignedFile(uri: Uri) {
@@ -471,6 +473,7 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun showConfirmLeaveDialog(tenantId: String, memberName: String) {
@@ -586,6 +589,7 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     companion object {

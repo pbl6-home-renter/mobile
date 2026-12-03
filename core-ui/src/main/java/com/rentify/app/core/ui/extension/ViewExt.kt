@@ -1,12 +1,17 @@
 package com.rentify.app.core.ui.extension
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.Context
 import android.graphics.Rect
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.widget.EditText
 import android.view.inputmethod.InputMethodManager
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.rentify.app.core.ui.R
 import java.lang.ref.WeakReference
@@ -81,4 +86,36 @@ internal fun View.findEditTextAt(rawX: Int, rawY: Int): EditText? {
         getChildAt(i).findEditTextAt(rawX, rawY)?.let { return it }
     }
     return null
+}
+
+internal fun Window.clearFocusOnTouchOutside(ev: MotionEvent) {
+    val focused = currentFocus as? EditText ?: return
+    val rawX = ev.rawX.toInt()
+    val rawY = ev.rawY.toInt()
+    val touchedOutside = !focused.isPointInsideView(rawX, rawY) &&
+        !focused.isPointInsideExcludedViews(rawX, rawY) &&
+        decorView.findEditTextAt(rawX, rawY) == null
+    if (touchedOutside) {
+        focused.clearFocus()
+        WindowCompat.getInsetsController(this, focused).hide(WindowInsetsCompat.Type.ime())
+    }
+}
+
+fun Dialog.enableClearFocusOnTouchOutside() {
+    val dialogWindow = window ?: return
+    val original = dialogWindow.callback
+    if (original is ClearFocusWindowCallback) return
+    dialogWindow.callback = ClearFocusWindowCallback(original, dialogWindow)
+}
+
+private class ClearFocusWindowCallback(
+    original: Window.Callback,
+    private val window: Window
+) : Window.Callback by original {
+    private val delegate = original
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_DOWN) window.clearFocusOnTouchOutside(event)
+        return delegate.dispatchTouchEvent(event)
+    }
 }

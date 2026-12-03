@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.billing
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -298,7 +299,7 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
                 billingViewModel.updatePendingInvoiceExtras(detail.id, fees, note)
             }
             .setNegativeButton("Hủy", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     private fun showRecordCashBottomSheet(detail: InvoiceDetailResponseDto) {
@@ -345,6 +346,7 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
         }
 
         bottomSheet.show()
+        bottomSheet.enableClearFocusOnTouchOutside()
     }
 
     private fun showCancelInvoiceDialog(invoiceId: String) {
@@ -366,7 +368,7 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
                 billingViewModel.cancelInvoice(invoiceId, reason)
             }
             .setNegativeButton("Đóng", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     override fun observeData() {

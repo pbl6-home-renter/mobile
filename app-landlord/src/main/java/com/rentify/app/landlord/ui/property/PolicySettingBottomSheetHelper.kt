@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.property
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
@@ -304,6 +305,7 @@ object PolicySettingBottomSheetHelper {
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     fun showBillingSettingsSheet(
@@ -371,5 +373,6 @@ object PolicySettingBottomSheetHelper {
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 }
