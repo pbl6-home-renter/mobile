@@ -3,6 +3,7 @@ package com.rentify.app.core.ui.base
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MotionEvent
+import android.view.View
 import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
@@ -12,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
 import com.rentify.app.core.ui.component.LoadingDialog
+import com.rentify.app.core.ui.extension.applyImeBottomInset
 import com.rentify.app.core.ui.extension.enableRentifyEdgeToEdge
 import com.rentify.app.core.ui.extension.hideKeyboard
 import com.rentify.app.core.ui.extension.isClearFocusOnTouchOutsideEnabled
@@ -34,6 +36,7 @@ abstract class BaseActivity<VB : ViewBinding>(
         super.onCreate(savedInstanceState)
         _binding = inflate(layoutInflater)
         setContentView(binding.root)
+        findViewById<View>(android.R.id.content).applyImeBottomInset()
         initView()
         observeData()
     }
