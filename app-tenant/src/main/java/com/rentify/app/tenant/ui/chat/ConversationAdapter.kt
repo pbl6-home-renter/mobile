@@ -6,10 +6,10 @@ import android.text.style.ForegroundColorSpan
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.DiffUtil
 import com.rentify.app.core.network.dto.chat.ConversationListResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseListAdapter
-import com.rentify.app.core.ui.base.simpleDiff
 import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.tenant.databinding.ItemConversationBinding
 import java.text.SimpleDateFormat
@@ -22,7 +22,7 @@ class ConversationAdapter(
     private val onItemClickListener: (ConversationListResponseDto) -> Unit
 ) : BaseListAdapter<ConversationListResponseDto, ItemConversationBinding>(
     inflate = ItemConversationBinding::inflate,
-    diffCallback = simpleDiff { oldItem, newItem -> oldItem.id == newItem.id }
+    diffCallback = CONVERSATION_DIFF_CALLBACK
 ) {
 
     var currentUserId: String? = null
@@ -68,15 +68,7 @@ class ConversationAdapter(
             )
         }
 
-        val isUnread = item.unreadCount > 0
-        val colorText = ContextCompat.getColor(context, CoreUiR.color.rentify_text)
         val colorTextSecondary = ContextCompat.getColor(context, CoreUiR.color.rentify_text_secondary)
-        val colorTextMuted = ContextCompat.getColor(context, CoreUiR.color.rentify_text_muted)
-        val colorPrimary = ContextCompat.getColor(context, CoreUiR.color.rentify_primary)
-
-        val fontRegular = ResourcesCompat.getFont(context, CoreUiR.font.plus_jakarta_sans)
-        val fontMedium = ResourcesCompat.getFont(context, CoreUiR.font.plus_jakarta_sans_medium)
-        val fontSemibold = ResourcesCompat.getFont(context, CoreUiR.font.plus_jakarta_sans_semibold)
 
         val lastMsg = item.lastMessage
         if (lastMsg != null) {
@@ -120,6 +112,33 @@ class ConversationAdapter(
             binding.txtLastMessage.text = "Chưa có tin nhắn nào"
             binding.txtTime.text = ""
         }
+
+        bindUnreadState(binding, item)
+    }
+
+    override fun bindPayloads(
+        binding: ItemConversationBinding,
+        item: ConversationListResponseDto,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.contains(PAYLOAD_UNREAD)) {
+            bindUnreadState(binding, item)
+        } else {
+            bind(binding, item, position)
+        }
+    }
+
+    private fun bindUnreadState(binding: ItemConversationBinding, item: ConversationListResponseDto) {
+        val context = binding.root.context
+        val isUnread = item.unreadCount > 0
+        val colorText = ContextCompat.getColor(context, CoreUiR.color.rentify_text)
+        val colorTextMuted = ContextCompat.getColor(context, CoreUiR.color.rentify_text_muted)
+        val colorPrimary = ContextCompat.getColor(context, CoreUiR.color.rentify_primary)
+
+        val fontRegular = ResourcesCompat.getFont(context, CoreUiR.font.be_vietnam_pro)
+        val fontMedium = ResourcesCompat.getFont(context, CoreUiR.font.be_vietnam_pro_medium)
+        val fontSemibold = ResourcesCompat.getFont(context, CoreUiR.font.be_vietnam_pro_semibold)
 
         if (isUnread) {
             binding.txtTitle.typeface = fontSemibold
@@ -212,6 +231,35 @@ class ConversationAdapter(
             }.parse(normalized)
         } catch (_: Exception) {
             null
+        }
+    }
+
+    companion object {
+        private const val PAYLOAD_UNREAD = "unread"
+
+        private val CONVERSATION_DIFF_CALLBACK = object : DiffUtil.ItemCallback<ConversationListResponseDto>() {
+            override fun areItemsTheSame(
+                oldItem: ConversationListResponseDto,
+                newItem: ConversationListResponseDto
+            ): Boolean = oldItem.id == newItem.id
+
+            override fun areContentsTheSame(
+                oldItem: ConversationListResponseDto,
+                newItem: ConversationListResponseDto
+            ): Boolean = oldItem == newItem
+
+            override fun getChangePayload(
+                oldItem: ConversationListResponseDto,
+                newItem: ConversationListResponseDto
+            ): Any? {
+                return if (oldItem.unreadCount != newItem.unreadCount &&
+                    oldItem.copy(unreadCount = newItem.unreadCount) == newItem
+                ) {
+                    PAYLOAD_UNREAD
+                } else {
+                    null
+                }
+            }
         }
     }
 }

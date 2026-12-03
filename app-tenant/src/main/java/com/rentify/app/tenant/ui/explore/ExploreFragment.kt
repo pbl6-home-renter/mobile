@@ -1,9 +1,14 @@
 package com.rentify.app.tenant.ui.explore
 
+import android.Manifest
 import android.animation.ValueAnimator
 import android.content.Context
 import android.view.View
+import android.view.animation.AlphaAnimation
+import android.view.animation.Animation
 import android.widget.LinearLayout
+import androidx.core.view.isVisible
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -23,9 +28,13 @@ import com.rentify.app.core.ui.extension.showIf
 import com.rentify.app.core.ui.extension.showMessage
 import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.extension.toVnd
+import com.rentify.app.core.ui.permission.PermissionPromptPresets
+import com.rentify.app.core.ui.permission.PermissionPromptState
+import com.rentify.app.core.ui.permission.RentifyPermissionBottomSheet
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.tenant.R
 import com.rentify.app.tenant.databinding.FragmentExploreBinding
+import com.rentify.app.tenant.databinding.ViewMyRoomCardBinding
 import com.rentify.app.tenant.ui.building.BuildingCardAdapter
 import com.rentify.app.tenant.ui.building.BuildingDetailActivity
 import com.rentify.app.tenant.ui.building.BuildingListActivity
@@ -56,7 +65,26 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
     private lateinit var roomAdapter: RoomForYouAdapter
     private lateinit var popularAreaAdapter: PopularAreaAdapter
     private lateinit var buildingAdapter: BuildingCardAdapter
-    private lateinit var myRoomCardsAdapter: MyRoomCardsAdapter
+    private var myRoomCardsAdapter: MyRoomCardsAdapter? = null
+    private var myRoomBinding: ViewMyRoomCardBinding? = null
+
+    private val skeletonPulseAnimation by lazy {
+        AlphaAnimation(0.45f, 1.0f).apply {
+            duration = 750L
+            repeatMode = Animation.REVERSE
+            repeatCount = Animation.INFINITE
+        }
+    }
+
+    private val locationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val granted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
+            permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        if (granted) {
+            viewModel.loadPopularAreas()
+        }
+    }
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -78,6 +106,7 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
     override fun onResume() {
         super.onResume()
         updateStatusBarIcons()
+        viewModel.refreshPopularAreasIfAccessChanged()
     }
 
     private fun updateStatusBarIcons() {
@@ -126,13 +155,14 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
             if (roomsList.isEmpty()) {
                 binding.containerMyRoom.visibility = View.GONE
             } else if (roomsList.size == 1) {
+                val myRoom = ensureMyRoomBinding()
                 binding.containerMyRoom.visibility = View.VISIBLE
-                binding.layoutMyRoom.containerSingleRoom.visibility = View.VISIBLE
-                binding.layoutMyRoom.containerMultiRooms.visibility = View.GONE
-                binding.layoutMyRoom.containerIndicator.visibility = View.GONE
+                myRoom.containerSingleRoom.visibility = View.VISIBLE
+                myRoom.containerMultiRooms.visibility = View.GONE
+                myRoom.containerIndicator.visibility = View.GONE
 
                 MyRoomCardBinder.bind(
-                    binding = binding.layoutMyRoom.layoutSingleCard,
+                    binding = myRoom.layoutSingleCard,
                     hub = roomsList[0],
                     onCardClick = { listener?.onNavigateToMyRoomRequested() },
                     onPayInvoice = { _, invoice ->
@@ -158,14 +188,15 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
                     }
                 )
             } else {
+                val myRoom = ensureMyRoomBinding()
                 binding.containerMyRoom.visibility = View.VISIBLE
-                binding.layoutMyRoom.containerSingleRoom.visibility = View.GONE
-                binding.layoutMyRoom.containerMultiRooms.visibility = View.VISIBLE
-                binding.layoutMyRoom.containerIndicator.visibility = View.VISIBLE
+                myRoom.containerSingleRoom.visibility = View.GONE
+                myRoom.containerMultiRooms.visibility = View.VISIBLE
+                myRoom.containerIndicator.visibility = View.VISIBLE
 
-                myRoomCardsAdapter.submitList(roomsList) {
+                myRoomCardsAdapter?.submitList(roomsList) {
                     val targetPage = viewModel.savedRoomPageIndex.coerceIn(0, roomsList.size - 1)
-                    binding.layoutMyRoom.pagerMyRooms.setCurrentItem(targetPage, false)
+                    myRoom.pagerMyRooms.setCurrentItem(targetPage, false)
                     updateRoomDots(targetPage, roomsList.size)
                 }
             }
@@ -181,19 +212,21 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
             when (state) {
                 is UiState.Loading -> {
                     if (roomAdapter.currentList.isEmpty()) {
-                        binding.pbLoading.visibility = View.VISIBLE
+                        startRoomsSkeleton()
                         binding.layoutEmptyState.root.visibility = View.GONE
                         binding.layoutErrorState.root.visibility = View.GONE
                     }
                 }
                 is UiState.Success<List<RoomPublicListResponseDto>> -> {
-                    binding.pbLoading.visibility = View.GONE
-                    roomAdapter.submitList(state.data)
+                    stopRoomsSkeleton()
+                    roomAdapter.submitList(state.data) {
+                        updateLoadingMoreVisibility()
+                    }
                     binding.layoutEmptyState.root.showIf(state.data.isEmpty())
                     binding.layoutErrorState.root.visibility = View.GONE
                 }
                 is UiState.Error -> {
-                    binding.pbLoading.visibility = View.GONE
+                    stopRoomsSkeleton()
                     if (roomAdapter.currentList.isEmpty()) {
                         binding.layoutErrorState.root.visibility = View.VISIBLE
                         binding.layoutEmptyState.root.visibility = View.GONE
@@ -214,8 +247,20 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
             binding.layoutBuildings.showIf(buildings.isNotEmpty())
         }
 
-        viewModel.isLoadingMore.collectWhenStarted { isLoadingMore ->
-            binding.pbLoadingMore.showIf(isLoadingMore)
+        viewModel.isLoadingMore.collectWhenStarted {
+            updateLoadingMoreVisibility()
+        }
+
+        viewModel.hasMorePages.collectWhenStarted {
+            updateLoadingMoreVisibility()
+        }
+
+        viewModel.popularAreas.collectWhenStarted { areas ->
+            popularAreaAdapter.submitList(areas)
+        }
+
+        viewModel.shouldPromptLocationPermission.collectWhenStarted {
+            showLocationPermissionSheet(PermissionPromptState.INITIAL)
         }
     }
 
@@ -256,52 +301,10 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
             adapter = buildingAdapter
         }
 
-        myRoomCardsAdapter = MyRoomCardsAdapter(
-            onCardClick = { _ ->
-                listener?.onNavigateToMyRoomRequested()
-            },
-            onPayInvoice = { _, invoice ->
-                InvoiceDetailActivity.start(requireContext(), invoice.id)
-            },
-            onContactLandlord = { _ ->
-                if (viewModel.isLoggedIn.value) {
-                    listener?.onNavigateToChatRequested()
-                } else {
-                    showLoginRequiredSheet(LoginFeature.MESSAGES) {
-                        listener?.onNavigateToLoginForTabRequested(R.id.nav_chat)
-                    }
-                }
-            },
-            onReportIssue = { hub ->
-                if (viewModel.isLoggedIn.value) {
-                    CreateIssueActivity.start(requireContext(), hub.room.id, hub.room.name)
-                } else {
-                    showLoginRequiredSheet(LoginFeature.MY_ROOM) {
-                        listener?.onNavigateToLoginForTabRequested(R.id.nav_my_room)
-                    }
-                }
-            }
-        )
-
-        binding.layoutMyRoom.pagerMyRooms.apply {
-            adapter = myRoomCardsAdapter
-            offscreenPageLimit = 1
-            clipToPadding = false
-            clipChildren = false
-            setPageTransformer(MarginPageTransformer(dpToPx(12f)))
-            registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-                override fun onPageSelected(position: Int) {
-                    viewModel.savedRoomPageIndex = position
-                    updateRoomDots(position, myRoomCardsAdapter.itemCount)
-                }
-            })
-        }
-
         popularAreaAdapter = PopularAreaAdapter { area ->
             val filter = RoomFilter(
-                keyword = area.name,
-                province = if (area.province.contains("Đà Nẵng")) "Thành phố Đà Nẵng" else area.province,
-                ward = if (area.type == "Phường") area.name else null
+                province = area.provinceName,
+                ward = area.wardName
             )
             SearchResultActivity.start(requireContext(), filter)
         }
@@ -309,13 +312,13 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
             layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             adapter = popularAreaAdapter
         }
-        popularAreaAdapter.submitList(getSamplePopularAreas())
     }
 
     private fun setupListeners() {
         binding.swipeRefreshLayout.setOnRefreshListener {
             viewModel.loadRooms(isRefresh = true)
             viewModel.checkAuthAndLoadData()
+            viewModel.loadPopularAreas()
         }
 
         binding.layoutErrorState.btnRetry.setOnClickListener {
@@ -324,8 +327,8 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
         }
 
         binding.nestedScrollView.setOnScrollChangeListener(
-            NestedScrollView.OnScrollChangeListener { v, _, scrollY, _, _ ->
-                if (scrollY >= (v.getChildAt(0).measuredHeight - v.measuredHeight - 400)) {
+            NestedScrollView.OnScrollChangeListener { v, _, scrollY, _, oldScrollY ->
+                if (scrollY > oldScrollY && scrollY >= (v.getChildAt(0).measuredHeight - v.measuredHeight - 400)) {
                     viewModel.loadNextPage()
                 }
             }
@@ -356,7 +359,10 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
         }
 
         binding.layoutSearchBar.setOnClickListener {
-            com.rentify.app.tenant.ui.search.SearchResultActivity.start(requireContext())
+            com.rentify.app.tenant.ui.search.SearchResultActivity.start(
+                context = requireContext(),
+                autoFocusSearch = true
+            )
         }
 
         binding.btnUtilNearMe.setOnClickListener {
@@ -399,31 +405,109 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
         }
 
         binding.btnViewAllAreas.setOnClickListener {
-            SearchResultActivity.start(
-                requireContext(),
-                RoomFilter(province = "Thành phố Đà Nẵng")
-            )
+            val filter = viewModel.detectedProvince.value?.let { RoomFilter(province = it) }
+                ?: RoomFilter.default()
+            SearchResultActivity.start(requireContext(), filter)
         }
     }
 
+    private fun showLocationPermissionSheet(state: PermissionPromptState) {
+        if (!isAdded || childFragmentManager.isStateSaved) return
+        RentifyPermissionBottomSheet.show(
+            fragmentManager = childFragmentManager,
+            config = PermissionPromptPresets.location(),
+            state = state,
+            onShown = {
+                if (state == PermissionPromptState.INITIAL) {
+                    viewModel.markLocationPermissionPrompted()
+                }
+            },
+            onPrimaryClick = { clickedState ->
+                when (clickedState) {
+                    PermissionPromptState.INITIAL,
+                    PermissionPromptState.DENIED_ONCE -> {
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                                Manifest.permission.ACCESS_FINE_LOCATION
+                            )
+                        )
+                    }
+                    PermissionPromptState.PERMANENTLY_DENIED -> {
+                        RentifyPermissionBottomSheet.openAppSettings(requireContext())
+                    }
+                }
+            }
+        )
+    }
+
+    private fun ensureMyRoomBinding(): ViewMyRoomCardBinding {
+        myRoomBinding?.let { return it }
+        val inflated = binding.stubMyRoom.inflate()
+        val cardBinding = ViewMyRoomCardBinding.bind(inflated)
+        val adapter = MyRoomCardsAdapter(
+            onCardClick = { _ ->
+                listener?.onNavigateToMyRoomRequested()
+            },
+            onPayInvoice = { _, invoice ->
+                InvoiceDetailActivity.start(requireContext(), invoice.id)
+            },
+            onContactLandlord = { _ ->
+                if (viewModel.isLoggedIn.value) {
+                    listener?.onNavigateToChatRequested()
+                } else {
+                    showLoginRequiredSheet(LoginFeature.MESSAGES) {
+                        listener?.onNavigateToLoginForTabRequested(R.id.nav_chat)
+                    }
+                }
+            },
+            onReportIssue = { hub ->
+                if (viewModel.isLoggedIn.value) {
+                    CreateIssueActivity.start(requireContext(), hub.room.id, hub.room.name)
+                } else {
+                    showLoginRequiredSheet(LoginFeature.MY_ROOM) {
+                        listener?.onNavigateToLoginForTabRequested(R.id.nav_my_room)
+                    }
+                }
+            }
+        )
+        myRoomCardsAdapter = adapter
+        cardBinding.pagerMyRooms.apply {
+            this.adapter = adapter
+            offscreenPageLimit = 1
+            clipToPadding = false
+            clipChildren = false
+            setPageTransformer(MarginPageTransformer(dpToPx(12f)))
+            registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    viewModel.savedRoomPageIndex = position
+                    updateRoomDots(position, adapter.itemCount)
+                }
+            })
+        }
+        myRoomBinding = cardBinding
+        return cardBinding
+    }
+
     private fun updateRoomDots(selectedIndex: Int, totalCount: Int) {
+        val myRoom = myRoomBinding ?: return
         if (totalCount <= 1) {
-            binding.layoutMyRoom.containerIndicator.visibility = View.GONE
+            myRoom.containerIndicator.visibility = View.GONE
             return
         }
 
-        binding.layoutMyRoom.containerIndicator.visibility = View.VISIBLE
-        binding.layoutMyRoom.pagerMyRooms.contentDescription = "Phòng ${selectedIndex + 1} trên $totalCount"
+        myRoom.containerIndicator.visibility = View.VISIBLE
+        myRoom.pagerMyRooms.contentDescription = "Phòng ${selectedIndex + 1} trên $totalCount"
 
         if (totalCount > 5) {
-            binding.layoutMyRoom.layoutDotsIndicator.visibility = View.GONE
-            binding.layoutMyRoom.tvRoomPageCounter.visibility = View.VISIBLE
-            binding.layoutMyRoom.tvRoomPageCounter.text = "${selectedIndex + 1}/$totalCount"
+            myRoom.layoutDotsIndicator.visibility = View.GONE
+            myRoom.tvRoomPageCounter.visibility = View.VISIBLE
+            myRoom.tvRoomPageCounter.text = "${selectedIndex + 1}/$totalCount"
         } else {
-            binding.layoutMyRoom.layoutDotsIndicator.visibility = View.VISIBLE
-            binding.layoutMyRoom.tvRoomPageCounter.visibility = View.GONE
+            myRoom.layoutDotsIndicator.visibility = View.VISIBLE
+            myRoom.tvRoomPageCounter.visibility = View.GONE
 
-            val dotsContainer = binding.layoutMyRoom.layoutDotsIndicator
+            val dotsContainer = myRoom.layoutDotsIndicator
             if (dotsContainer.childCount != totalCount) {
                 dotsContainer.removeAllViews()
                 for (i in 0 until totalCount) {
@@ -471,6 +555,16 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
         return (dp * resources.displayMetrics.density + 0.5f).toInt()
     }
 
+    private fun updateLoadingMoreVisibility() {
+        val isLoadingMore = viewModel.isLoadingMore.value
+        val hasMorePages = viewModel.hasMorePages.value
+        binding.pbLoadingMore.visibility = when {
+            isLoadingMore -> View.VISIBLE
+            hasMorePages && roomAdapter.currentList.isNotEmpty() -> View.INVISIBLE
+            else -> View.GONE
+        }
+    }
+
     private fun openDevTweaksDialog() {
         DevTweaksDialogFragment.newInstance(
             currentTweak = viewModel.devTweakHasRoom.value,
@@ -487,15 +581,25 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
         return words.lastOrNull()?.takeIf { it.isNotBlank() } ?: "bạn"
     }
 
-    private fun getSamplePopularAreas(): List<PopularAreaItem> {
-        return listOf(
-            PopularAreaItem("1", "Hòa Khánh", "Phường", "Đà Nẵng"),
-            PopularAreaItem("2", "Hải Châu", "Quận", "Đà Nẵng"),
-            PopularAreaItem("3", "Ngũ Hành Sơn", "Quận", "Đà Nẵng"),
-            PopularAreaItem("4", "Thanh Khê", "Quận", "Đà Nẵng"),
-            PopularAreaItem("5", "Liên Chiểu", "Quận", "Đà Nẵng"),
-            PopularAreaItem("6", "Sơn Trà", "Quận", "Đà Nẵng")
-        )
+    private fun startRoomsSkeleton() {
+        if (!binding.layoutRoomsSkeleton.isVisible) {
+            binding.layoutRoomsSkeleton.isVisible = true
+            binding.layoutRoomsSkeleton.startAnimation(skeletonPulseAnimation)
+        }
+    }
+
+    private fun stopRoomsSkeleton() {
+        if (binding.layoutRoomsSkeleton.isVisible) {
+            binding.layoutRoomsSkeleton.clearAnimation()
+            binding.layoutRoomsSkeleton.isVisible = false
+        }
+    }
+
+    override fun onDestroyView() {
+        binding.layoutRoomsSkeleton.clearAnimation()
+        myRoomBinding = null
+        myRoomCardsAdapter = null
+        super.onDestroyView()
     }
 
     companion object {

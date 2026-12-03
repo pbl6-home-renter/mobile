@@ -1,6 +1,5 @@
 package com.rentify.app.landlord.ui.billing
 
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -29,6 +28,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetailBinding>(
     ActivityLandlordInvoiceDetailBinding::inflate
@@ -70,13 +70,13 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
 
         // Status badge
         val (statusText, textColor, bgColor) = when (detail.invoiceStatus.lowercase()) {
-            "pending" -> Triple("Chờ phát hành", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "issued" -> Triple("Đã phát hành", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-            "paid" -> Triple("Đã thanh toán", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-            "partially_paid" -> Triple("Một phần", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "overdue" -> Triple("Quá hạn", Color.parseColor("#DC2626"), Color.parseColor("#FEE2E2"))
-            "void" -> Triple("Đã hủy", Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
-            else -> Triple(detail.invoiceStatus, Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+            "pending" -> Triple("Chờ phát hành", StatusPalette.warningText(this@LandlordInvoiceDetailActivity), StatusPalette.warningBg(this@LandlordInvoiceDetailActivity))
+            "issued" -> Triple("Đã phát hành", StatusPalette.infoText(this@LandlordInvoiceDetailActivity), StatusPalette.infoBg(this@LandlordInvoiceDetailActivity))
+            "paid" -> Triple("Đã thanh toán", StatusPalette.successText(this@LandlordInvoiceDetailActivity), StatusPalette.successBg(this@LandlordInvoiceDetailActivity))
+            "partially_paid" -> Triple("Một phần", StatusPalette.warningText(this@LandlordInvoiceDetailActivity), StatusPalette.warningBg(this@LandlordInvoiceDetailActivity))
+            "overdue" -> Triple("Quá hạn", StatusPalette.dangerText(this@LandlordInvoiceDetailActivity), StatusPalette.dangerBg(this@LandlordInvoiceDetailActivity))
+            "void" -> Triple("Đã hủy", StatusPalette.neutralText(this@LandlordInvoiceDetailActivity), StatusPalette.neutralBg(this@LandlordInvoiceDetailActivity))
+            else -> Triple(detail.invoiceStatus, StatusPalette.neutralText(this@LandlordInvoiceDetailActivity), StatusPalette.neutralBg(this@LandlordInvoiceDetailActivity))
         }
 
         binding.tvStatusBadge.text = statusText

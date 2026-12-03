@@ -42,6 +42,19 @@ class LandlordChatRepositoryImpl(
         }
     }
 
+    override suspend fun findContextConversation(
+        contextType: String,
+        contextId: String
+    ): NetworkResult<ApiListResponse<ConversationListResponseDto>> {
+        return safeApiCall {
+            chatApiService.getConversations(
+                pageSize = 1,
+                contextType = contextType,
+                contextId = contextId
+            )
+        }
+    }
+
     override suspend fun createConversation(
         request: ConversationCreateRequestDto
     ): NetworkResult<ApiSingleResponse<ConversationDetailResponseDto>> {

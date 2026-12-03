@@ -314,7 +314,7 @@ class MessageAdapter(
             binding.txtReplySender.maxWidth = innerMaxWidth
             binding.txtReplyContent.maxWidth = innerMaxWidth
 
-            val fontRegular = ResourcesCompat.getFont(context, CoreUiR.font.plus_jakarta_sans)
+            val fontRegular = ResourcesCompat.getFont(context, CoreUiR.font.be_vietnam_pro)
 
             if (isRecalledMessage(item)) {
                 binding.bubbleMe.setBackgroundResource(R.drawable.bg_message_recalled)
@@ -400,7 +400,7 @@ class MessageAdapter(
                 binding.txtSenderName.isVisible = false
             }
 
-            val fontRegular = ResourcesCompat.getFont(context, CoreUiR.font.plus_jakarta_sans)
+            val fontRegular = ResourcesCompat.getFont(context, CoreUiR.font.be_vietnam_pro)
 
             if (isRecalledMessage(item)) {
                 binding.bubbleOther.setBackgroundResource(R.drawable.bg_message_recalled)

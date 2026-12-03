@@ -6,7 +6,8 @@ class LandlordDashboardRepositoryImpl(
     private val buildingRepository: LandlordBuildingRepository,
     private val contractRepository: LandlordContractRepository,
     private val issueRepository: LandlordIssueRepository,
-    private val invoiceRepository: LandlordInvoiceRepository
+    private val invoiceRepository: LandlordInvoiceRepository,
+    private val notificationRepository: LandlordNotificationRepository
 ) : LandlordDashboardRepository {
 
     override suspend fun getDashboard(): NetworkResult<LandlordDashboardMetrics> {
@@ -30,13 +31,14 @@ class LandlordDashboardRepositoryImpl(
             is NetworkResult.Success -> issuesResult.data.data
                 .filter { it.status.equals("open", ignoreCase = true) || it.status.equals("in_progress", ignoreCase = true) }
                 .take(3)
-            else -> emptyList()
+            else -> null
         }
 
         val recentInvoices = when (val invoicesResult = invoiceRepository.getInvoices(pageSize = 3)) {
             is NetworkResult.Success -> invoicesResult.data.data.take(3)
-            else -> emptyList()
+            else -> null
         }
+
 
         val totalRooms = buildings.sumOf { it.totalRooms }
         val occupiedRooms = buildings.sumOf { it.occupiedRooms }
@@ -50,9 +52,17 @@ class LandlordDashboardRepositoryImpl(
                 occupancyRate = "$occupancyPercent%",
                 activeContracts = activeContracts,
                 recentIssues = recentIssues,
-                recentInvoices = recentInvoices
+                recentInvoices = recentInvoices,
+                hasUnreadNotifications = hasUnreadNotifications()
             )
         )
+    }
+
+    override suspend fun hasUnreadNotifications(): Boolean {
+        return when (val result = notificationRepository.getNotifications(unreadOnly = true, pageSize = 1)) {
+            is NetworkResult.Success -> result.data.data.isNotEmpty()
+            else -> false
+        }
     }
 
     private companion object {

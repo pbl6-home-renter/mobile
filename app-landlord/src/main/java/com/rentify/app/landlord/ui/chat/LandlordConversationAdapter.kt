@@ -26,6 +26,18 @@ class LandlordConversationAdapter(
         holder.bind(getItem(position))
     }
 
+    override fun onBindViewHolder(
+        holder: ViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.contains(PAYLOAD_UNREAD)) {
+            holder.bindUnread(getItem(position))
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
+    }
+
     inner class ViewHolder(
         private val binding: ItemLandlordConversationBinding
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -59,6 +71,10 @@ class LandlordConversationAdapter(
                 ""
             }
 
+            bindUnread(item)
+        }
+
+        fun bindUnread(item: ConversationListResponseDto) {
             if (item.unreadCount > 0) {
                 binding.tvUnreadBadge.visibility = View.VISIBLE
                 binding.tvUnreadBadge.text = if (item.unreadCount > 99) "99+" else item.unreadCount.toString()
@@ -73,6 +89,8 @@ class LandlordConversationAdapter(
     }
 
     companion object DiffCallback : DiffUtil.ItemCallback<ConversationListResponseDto>() {
+        private const val PAYLOAD_UNREAD = "unread"
+
         override fun areItemsTheSame(
             oldItem: ConversationListResponseDto,
             newItem: ConversationListResponseDto
@@ -82,5 +100,18 @@ class LandlordConversationAdapter(
             oldItem: ConversationListResponseDto,
             newItem: ConversationListResponseDto
         ): Boolean = oldItem == newItem
+
+        override fun getChangePayload(
+            oldItem: ConversationListResponseDto,
+            newItem: ConversationListResponseDto
+        ): Any? {
+            return if (oldItem.unreadCount != newItem.unreadCount &&
+                oldItem.copy(unreadCount = newItem.unreadCount) == newItem
+            ) {
+                PAYLOAD_UNREAD
+            } else {
+                null
+            }
+        }
     }
 }

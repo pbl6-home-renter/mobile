@@ -17,7 +17,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Trung tâm Vận hành"
             android:textColor="@color/rentify_text_primary"
             android:textSize="20sp"
@@ -74,8 +74,8 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans"
-                            android:text="Hợp đồng &amp; Khách thuê"
+                            android:fontFamily="@font/be_vietnam_pro"
+                            android:text="Hợp đồng"
                             android:textColor="@color/rentify_text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -84,7 +84,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_2xs"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Quản lý thời hạn, kích hoạt, trả phòng &amp; cọc"
                             android:textColor="@color/rentify_text_secondary"
                             android:textSize="12sp" />
@@ -93,6 +93,71 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/rentify_text_muted" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Card: Tenants -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardHubTenants"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_smd"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@color/rentify_surface"
+                app:cardCornerRadius="@dimen/radius_lg"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/rentify_divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/spacing_md">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_icon_squircle"
+                        android:importantForAccessibility="no"
+                        android:padding="@dimen/spacing_smd"
+                        android:src="@drawable/ic_group"
+                        app:tint="@color/rentify_primary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_md"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/be_vietnam_pro"
+                            android:text="@string/hub_tenants_title"
+                            android:textColor="@color/rentify_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_2xs"
+                            android:fontFamily="@font/be_vietnam_pro"
+                            android:text="@string/hub_tenants_subtitle"
+                            android:textColor="@color/rentify_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_chevron_right"
                         app:tint="@color/rentify_text_muted" />
                 </LinearLayout>
@@ -137,7 +202,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Chỉ số Điện &amp; Nước"
                             android:textColor="@color/rentify_text_primary"
                             android:textSize="15sp"
@@ -147,7 +212,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_2xs"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Ghi nhanh công tơ hàng loạt theo tòa nhà"
                             android:textColor="@color/rentify_text_secondary"
                             android:textSize="12sp" />
@@ -200,7 +265,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Hóa đơn &amp; Thu tiền"
                             android:textColor="@color/rentify_text_primary"
                             android:textSize="15sp"
@@ -210,7 +275,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_2xs"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Tính toán, phát hành hóa đơn &amp; nhận tiền mặt"
                             android:textColor="@color/rentify_text_secondary"
                             android:textSize="12sp" />
@@ -263,7 +328,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Sự cố &amp; Sửa chữa"
                             android:textColor="@color/rentify_text_primary"
                             android:textSize="15sp"
@@ -273,7 +338,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_2xs"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="Tiếp nhận phản ánh, giao việc thợ &amp; nghiệm thu"
                             android:textColor="@color/rentify_text_secondary"
                             android:textSize="12sp" />

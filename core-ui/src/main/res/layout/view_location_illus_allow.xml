@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="128dp"
+    android:importantForAccessibility="noHideDescendants"
+    app:cardBackgroundColor="@color/rentify_location_map_bg"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/bg_location_map" />
+
+        <!-- Vòng bán kính ở chính giữa -->
+        <View
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_location_radius_ring"
+            android:importantForAccessibility="no" />
+
+        <!-- Chấm vị trí ở chính giữa -->
+        <FrameLayout
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_location_dot_halo"
+            android:importantForAccessibility="no">
+
+            <View
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_location_dot_center"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <!-- Nhãn giá 1: cách trái 30dp, cách trên 20dp -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="30dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_location_pill"
+            android:elevation="2dp"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:importantForAccessibility="no"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="@string/permission_location_price_1"
+            android:textColor="@color/rentify_teal_primary"
+            android:textSize="10sp" />
+
+        <!-- Nhãn giá 2: cách phải 26dp, cách trên 44dp -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="44dp"
+            android:layout_marginEnd="26dp"
+            android:background="@drawable/bg_location_pill"
+            android:elevation="2dp"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:importantForAccessibility="no"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="@string/permission_location_price_2"
+            android:textColor="@color/rentify_teal_primary"
+            android:textSize="10sp" />
+
+        <!-- Nhãn giá 3: cách trái khoảng 60% chiều rộng, cách dưới 14dp -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="14dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:importantForAccessibility="no"
+            android:orientation="horizontal"
+            android:weightSum="10">
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="6" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_location_pill"
+                android:elevation="2dp"
+                android:fontFamily="@font/be_vietnam_pro_semibold"
+                android:importantForAccessibility="no"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:text="@string/permission_location_price_3"
+                android:textColor="@color/rentify_teal_primary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+    </FrameLayout>
+</com.google.android.material.card.MaterialCardView>

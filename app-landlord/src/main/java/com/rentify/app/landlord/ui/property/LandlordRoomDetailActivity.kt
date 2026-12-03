@@ -3,7 +3,6 @@ package com.rentify.app.landlord.ui.property
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.util.TypedValue
@@ -48,6 +47,7 @@ import com.rentify.app.landlord.ui.contract.LandlordContractDetailActivity
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBinding>(
     ActivityLandlordRoomDetailBinding::inflate
@@ -248,11 +248,11 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         }
 
         val (badgeText, textColor, bgColor) = when (room.status.lowercase(Locale.ROOT)) {
-            "occupied" -> Triple("Đang thuê", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-            "maintenance" -> Triple("Đang bảo trì", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "cleaning" -> Triple("Đang dọn dẹp", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "pending_cleanup" -> Triple("Chờ dọn dẹp", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            else -> Triple("Phòng trống", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
+            "occupied" -> Triple("Đang thuê", StatusPalette.infoText(this@LandlordRoomDetailActivity), StatusPalette.infoBg(this@LandlordRoomDetailActivity))
+            "maintenance" -> Triple("Đang bảo trì", StatusPalette.warningText(this@LandlordRoomDetailActivity), StatusPalette.warningBg(this@LandlordRoomDetailActivity))
+            "cleaning" -> Triple("Đang dọn dẹp", StatusPalette.warningText(this@LandlordRoomDetailActivity), StatusPalette.warningBg(this@LandlordRoomDetailActivity))
+            "pending_cleanup" -> Triple("Chờ dọn dẹp", StatusPalette.warningText(this@LandlordRoomDetailActivity), StatusPalette.warningBg(this@LandlordRoomDetailActivity))
+            else -> Triple("Phòng trống", StatusPalette.successText(this@LandlordRoomDetailActivity), StatusPalette.successBg(this@LandlordRoomDetailActivity))
         }
 
         binding.tvRoomDetailStatusBadge.text = badgeText
@@ -300,9 +300,9 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
             binding.tvContractCode.text = contract.contractCode?.takeIf { it.isNotBlank() } ?: "HĐ-${contract.id.take(6).uppercase()}"
 
             val (cStatusText, cTextColor, cBgColor) = when (contract.status?.lowercase(Locale.ROOT)) {
-                "active" -> Triple("Đang hiệu lực", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-                "draft" -> Triple("Bản nháp", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-                else -> Triple(contract.status ?: "Đang hiệu lực", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
+                "active" -> Triple("Đang hiệu lực", StatusPalette.successText(this@LandlordRoomDetailActivity), StatusPalette.successBg(this@LandlordRoomDetailActivity))
+                "draft" -> Triple("Bản nháp", StatusPalette.warningText(this@LandlordRoomDetailActivity), StatusPalette.warningBg(this@LandlordRoomDetailActivity))
+                else -> Triple(contract.status ?: "Đang hiệu lực", StatusPalette.infoText(this@LandlordRoomDetailActivity), StatusPalette.infoBg(this@LandlordRoomDetailActivity))
             }
             binding.tvContractStatusBadge.text = cStatusText
             binding.tvContractStatusBadge.setTextColor(cTextColor)
@@ -355,7 +355,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         binding.layoutRoomRatesList.removeAllViews()
         val density = resources.displayMetrics.density
         val padV = (4f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
 
         if (rates.isNotEmpty()) {
             binding.tvRoomNoRatesNote.visibility = View.GONE
@@ -493,7 +493,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val padV = (8f * density).roundToInt()
         val iconSize = (16f * density).roundToInt()
         val iconGap = (6f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
         val iconColor = ContextCompat.getColor(this, CoreUiR.color.rentify_icon_slate)
         val textColor = ContextCompat.getColor(this, CoreUiR.color.rentify_text_primary)
         val pillBgColor = ContextCompat.getColor(this, CoreUiR.color.rentify_soft_surface)
@@ -545,7 +545,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val density = resources.displayMetrics.density
         val avatarSizePx = (40f * density).roundToInt()
         val padV = (8f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
 
         for (member in members) {
             val row = LinearLayout(this).apply {

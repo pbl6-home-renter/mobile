@@ -5,8 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.core.network.api.IssueApiService
+import com.rentify.app.core.network.api.MediaApiService
 import com.rentify.app.core.network.client.NetworkClient
 import com.rentify.app.tenant.data.repository.TenantIssueRepositoryImpl
+import com.rentify.app.tenant.data.repository.TenantMediaRepositoryImpl
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
@@ -24,11 +26,14 @@ class CreateIssueViewModelFactory(
             }
 
             val issueApiService = NetworkClient.createService<IssueApiService>(tokenProvider = tokenProvider)
+            val mediaApiService = NetworkClient.createService<MediaApiService>(tokenProvider = tokenProvider)
             val issueRepository = TenantIssueRepositoryImpl(issueApiService)
+            val mediaRepository = TenantMediaRepositoryImpl(mediaApiService)
 
             return CreateIssueViewModel(
                 roomId = roomId,
-                issueRepository = issueRepository
+                issueRepository = issueRepository,
+                mediaRepository = mediaRepository
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

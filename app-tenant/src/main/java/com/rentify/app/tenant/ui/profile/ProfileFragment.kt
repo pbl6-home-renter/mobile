@@ -78,7 +78,6 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
             binding.progressBar.isVisible = state.isLoading && !state.isRefreshing
 
             if (state.isLoggedIn) {
-                binding.layoutGuestMode.isVisible = false
                 binding.layoutLoggedInMode.isVisible = true
 
                 val profile = state.profile
@@ -93,7 +92,6 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
                 binding.tvAvatarLetter.text = (displayName.trim().firstOrNull() ?: 'U').uppercaseChar().toString()
             } else {
-                binding.layoutGuestMode.isVisible = false
                 binding.layoutLoggedInMode.isVisible = false
             }
         }
@@ -124,18 +122,6 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
     private fun setupClickListeners() {
         binding.swipeRefreshLayout.setOnRefreshListener {
             viewModel.loadUserProfile(isRefresh = true)
-        }
-
-        binding.btnGuestLogin.setOnClickListener {
-            listener?.onNavigateToLoginRequested()
-        }
-
-        binding.btnGuestDevTweaks.setOnClickListener {
-            showDevTweaksDialog()
-        }
-
-        binding.btnGuestTerms.setOnClickListener {
-            showMessage("Điều khoản và chính sách đang được cập nhật")
         }
 
         binding.btnTermsRow.setOnClickListener {

@@ -39,7 +39,6 @@ import com.rentify.app.tenant.ui.dialog.showLoginRequiredSheet
 import com.rentify.app.tenant.ui.invoice.detail.InvoiceDetailActivity
 import com.rentify.app.tenant.ui.invoice.list.MyInvoicesActivity
 import com.rentify.app.tenant.ui.issue.list.MyIssuesActivity
-import com.rentify.app.tenant.ui.room.detail.RoomDetailActivity
 import kotlinx.coroutines.launch
 
 class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding::inflate) {
@@ -133,7 +132,7 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
         // Multi contracts list
         contractsAdapter = MyRoomsAdapter(
             onRoomClick = { contract ->
-                RoomDetailActivity.start(requireContext(), contract.roomId)
+                viewModel.selectContractRoom(contract)
             }
         )
         binding.rvContractsList.apply {
@@ -167,7 +166,7 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
 
     private fun updateTabTypeface(tab: TabLayout.Tab?, selected: Boolean) {
         val nameView = tab?.customView?.let { TabMyRoomsBinding.bind(it).tvTabName } ?: return
-        val fontRes = if (selected) CoreR.font.plus_jakarta_sans_medium else CoreR.font.plus_jakarta_sans
+        val fontRes = if (selected) CoreR.font.be_vietnam_pro_medium else CoreR.font.be_vietnam_pro
         nameView.typeface = ResourcesCompat.getFont(requireContext(), fontRes) ?: Typeface.DEFAULT
     }
 
@@ -177,12 +176,6 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
     }
 
     private fun setupListeners() {
-        binding.btnGuestLogin.setOnSingleClickListener {
-            showLoginRequiredSheet(LoginFeature.MY_ROOM) {
-                listener?.onNavigateToLoginRequested()
-            }
-        }
-
         binding.btnExploreRooms.setOnSingleClickListener {
             listener?.onNavigateToExploreRequested()
         }
@@ -249,7 +242,6 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
                         when (state) {
                             is MyRoomUiState.Loading -> {
                                 binding.pbLoading.isVisible = true
-                                binding.layoutGuest.isVisible = false
                                 binding.layoutNoRoom.isVisible = false
                                 binding.layoutError.root.isVisible = false
                                 binding.layoutActiveRoom.isVisible = false
@@ -257,7 +249,6 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
                             }
                             is MyRoomUiState.Guest -> {
                                 binding.pbLoading.isVisible = false
-                                binding.layoutGuest.isVisible = true
                                 binding.layoutNoRoom.isVisible = false
                                 binding.layoutError.root.isVisible = false
                                 binding.layoutActiveRoom.isVisible = false
@@ -265,7 +256,6 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
                             }
                             is MyRoomUiState.NoRoom -> {
                                 binding.pbLoading.isVisible = false
-                                binding.layoutGuest.isVisible = false
                                 binding.layoutNoRoom.isVisible = true
                                 binding.layoutError.root.isVisible = false
                                 binding.layoutActiveRoom.isVisible = false
@@ -273,7 +263,6 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
                             }
                             is MyRoomUiState.Error -> {
                                 binding.pbLoading.isVisible = false
-                                binding.layoutGuest.isVisible = false
                                 binding.layoutNoRoom.isVisible = false
                                 binding.layoutError.root.isVisible = true
                                 binding.layoutActiveRoom.isVisible = false
@@ -281,7 +270,6 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
                             }
                             is MyRoomUiState.SingleRoom -> {
                                 binding.pbLoading.isVisible = false
-                                binding.layoutGuest.isVisible = false
                                 binding.layoutNoRoom.isVisible = false
                                 binding.layoutError.root.isVisible = false
                                 binding.layoutMultiRooms.isVisible = false
@@ -291,7 +279,6 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
                             }
                             is MyRoomUiState.MultiRooms -> {
                                 binding.pbLoading.isVisible = false
-                                binding.layoutGuest.isVisible = false
                                 binding.layoutNoRoom.isVisible = false
                                 binding.layoutError.root.isVisible = false
                                 binding.layoutActiveRoom.isVisible = false

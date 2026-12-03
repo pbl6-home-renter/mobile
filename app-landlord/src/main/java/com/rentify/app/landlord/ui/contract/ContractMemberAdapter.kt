@@ -1,6 +1,5 @@
 package com.rentify.app.landlord.ui.contract
 
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -13,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.contract.ContractMemberListResponseDto
 import com.rentify.app.core.ui.extension.toDisplayDate
 import com.rentify.app.landlord.R
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class ContractMemberAdapter(
     private val onMemberLeaveClick: (ContractMemberListResponseDto) -> Unit
@@ -45,9 +45,9 @@ class ContractMemberAdapter(
 
             val isActive = item.status.equals("active", ignoreCase = true)
             val (badgeText, textColor, bgColor) = if (isActive) {
-                Triple("Đang ở", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
+                Triple("Đang ở", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
             } else {
-                Triple("Đã rời", Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+                Triple("Đã rời", StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
             }
 
             tvStatusBadge.text = badgeText

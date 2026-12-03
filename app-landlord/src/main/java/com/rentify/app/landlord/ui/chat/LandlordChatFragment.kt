@@ -135,7 +135,7 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
         val density = resources.displayMetrics.density
         val avatarSizePx = (40f * density).roundToInt()
         val padPx = (8f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(ctx, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(ctx, CoreUiR.font.be_vietnam_pro)
 
         fun renderUserRows() {
             layoutUsers.removeAllViews()

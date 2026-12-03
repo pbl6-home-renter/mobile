@@ -8,10 +8,34 @@
 | Core Data | Hoàn thành chuẩn hóa (Hướng B) | AI & Dev | Đảm bảo 100% dùng chung: TokenDataStore, AppDataStore, SessionManager, BaseRepository, AuthRepository, UserRepository, AdministrativeUnitsRepository (In-Memory Cache & Snapshot Fallback) |
 | Core UI | Hoàn thành | AI & Dev | Đã chuẩn hóa thang đo Spacing 4dp, 50 icon Lucide, `RentifyTextField`, `Widget.Rentify.PillButton`, Card style và Empty/Error State dùng chung |
 | App Tenant | Hoàn thành | AI & Dev | Đã chuẩn hóa toàn diện layout, `LoginRequiredSheet`, `TenantLoadingView` (Full-Screen Blur Overlay), Realtime Chat Socket.IO v4, và nâng cấp giao diện Tab Tin nhắn (Search debounce 300ms, Filter Chips, Avatar bảng màu cố định, Skeleton 5 dòng) |
-| App Landlord | Đang nâng cấp (Phần 5/6 hoàn thành) | AI & Dev | Đã hoàn thành Phần 1 (`feature/landlord-property-room-detail`), Phần 2 (`feature/landlord-rate-billing-settings`), Phần 3 (`feature/landlord-contracts-upgrade`), Phần 4 (`feature/landlord-meters-invoices-issues`) và Phần 5 (`feature/landlord-chat-sync`); chuẩn bị Phần 6 (`feature/landlord-dashboard-notifications-profile`) |
+| App Landlord | Đồng bộ web hoàn thành 6/6 phase (còn Phase 5b và kiểm thử thao tác ghi) | AI & Dev | Đã có tài sản/phòng, biểu giá, hợp đồng, điện nước, hóa đơn, sự cố, chat, Khách thuê, Dashboard, Thông báo, Hồ sơ, loading overlay và token màu riêng; còn thiếu empty/error state core, `RentifyTextField`, push FCM và kiểm thử trên máy thật (xem `landlord_app_sync_plan.md`) |
 
 ## 2. Quyết định
 <!-- Mới nhất ở trên. Mỗi mục 2–4 dòng -->
+### 2026-11-30 – Đưa phần FCM dùng chung lên `:core-ui` và triển khai push cho Tenant
+- **Lý do:** Landlord và tenant cần cùng cơ chế nhận push (đăng ký token, kênh thông báo, xin quyền, đọc gói tin, hiển thị, mở màn khi bấm) chỉ khác bảng dịch `messageKey` và màn đích. Gom phần chung vào `:core-ui` (package `push`) và để mỗi app chỉ giữ resolver, navigator và service con; Firebase Messaging khai báo một chỗ ở `:core-ui` (`api`) nên hai app dùng chung. Tenant chỉ đăng ký token, xin quyền và nhận push khi đã đăng nhập; khách chưa đăng nhập không nhận.
+- **Ảnh hưởng:** `:core-ui` thêm package `push` (`FcmPayload`, `NotificationChannels`, `PushNotificationPresenter`, `PushIntentReader`, `PushRegistration`, `BasePushMessagingService`, `PushSetup`, `NotificationPermissionRequester`), dependency `firebase-bom`/`firebase-messaging` và chuỗi tên kênh; `:app-landlord` gỡ dependency Firebase riêng và dùng lại các lớp chung; `:app-tenant` thêm package `push` (service, resolver, navigator), quyền `POST_NOTIFICATIONS`, service và `meta-data` trong manifest, hủy token khi đăng xuất. Chưa thử tenant trên máy thật vì chưa đăng nhập tài khoản tenant.
+### 2026-11-30 – Push Landlord: dịch theo `data.messageKey`, mở màn theo id trong `data`, hỗ trợ tạm cả hai dạng payload
+- **Lý do:** Tài liệu backend (`notifications.md`) quy định `title`/`body` là mã hoặc câu tiếng Anh và client dịch theo `data.messageKey`; `deepLink` là đường dẫn của web nên app mở màn bằng id trong `data` (`issueId`, `invoiceId`, `buildingId`, `contractId`, `conversationId`), `deepLink` chỉ là dự phòng. Backend chưa gửi FCM nên chưa biết gói tin có khối `notification` hay chỉ `data`; app tạm xử lý cả hai và đọc cả khóa phẳng lẫn `data` dạng JSON lồng. Đã kiểm tra trên máy thật: đăng ký token thành công (`PUSH_DEVICE_REGISTERED`), thông báo thử từ Firebase Console (dạng `notification`) hiện khi app đóng.
+- **Ảnh hưởng:** `:app-landlord` thêm `FcmPayload`, `PushNotificationPresenter`, `NotificationChannels` (4 kênh), `AppForegroundTracker`, `NotificationTextResolver` (dùng chung với màn Thông báo), viết lại `NotificationNavigator`, xử lý intent push trong `MainActivity`, xin quyền `POST_NOTIFICATIONS` một lần ở `LandlordMainFragment`; `:core-ui` thêm `PermissionPromptPresets.notifications()`; `:core-data` thêm cờ `isNotificationPermissionPrompted` trong `AppDataStore`.
+### 2026-11-30 – Đăng ký token FCM cho Landlord (Firebase Messaging) và commit `google-services.json` của hai app
+- **Lý do:** Chủ trọ cần nhận thông báo khi app đóng/nền; backend đã có `POST /me/push-devices` và gửi FCM theo preference. Nhóm quyết định commit `google-services.json` (project `rentify-55dba`) thay vì giữ ngoài git, nên người clone repo không cần bước setup riêng cho file này. App đăng ký token mỗi khi vào màn chính, đăng ký lại khi `onNewToken`, hủy token trước khi đăng xuất.
+- **Ảnh hưởng:** Thêm `firebase-bom` 35.2.0 và `firebase-messaging` vào `libs.versions.toml`, plugin `com.google.gms.google-services` ở `build.gradle.kts` gốc và hai app; `:core-network` thêm DTO/endpoint push, `:core-data` thêm `PushDeviceRepository`, `PushDeviceRegistrar` và `pushDeviceId` trong `AppDataStore`; `:app-landlord` thêm package `push` (`PushRegistration`, `RentifyFirebaseMessagingService`). Tenant mới có plugin và file cấu hình, chưa đăng ký token.
+### 2026-11-28 – Nút mở nhóm chat tòa nhà/hợp đồng cho Landlord tra qua `contextType`/`contextId`, không tự tạo nhóm
+- **Lý do:** Web có "Nhóm chat dãy trọ" và "Nhóm chat hợp đồng"; spec ghi nhóm này do event nguồn của BE tạo nên app chỉ tra bằng `GET /conversations?contextType&contextId` và báo "chưa được tạo" nếu chưa có. Đối chiếu còn lại với web (xóa tòa, tiện ích, chỉ số điện nước và thành viên ở chi tiết phòng) đã có sẵn.
+- **Ảnh hưởng:** `:app-landlord` thêm `ContextChatViewModel(Factory)`, `LandlordChatRepository.findContextConversation`, nút `btnOpenBuildingChat` ở chi tiết tòa nhà và `btnOpenContractChat` ở chi tiết hợp đồng.
+### 2026-11-28 – Landlord có loading overlay riêng và token màu trạng thái dùng chung
+- **Lý do:** Landlord chỉ có `ProgressBar` rời, không có overlay như `TenantLoadingView`; chọn bản riêng thay vì nâng lên `:core-ui` để không phải sửa 26 file tenant. Màu badge trạng thái bị hardcode ở 77 chỗ (`Color.parseColor`) nên gom thành token.
+- **Ảnh hưởng:** `:core-ui` thêm 9 token `rentify_status_*`; `:app-landlord` thêm `ui/component/LandlordLoadingView`, `ui/common/StatusPalette`, `assets/loading_ring_ball.json`, đổi `ProgressBar` thành `LandlordLoadingView` ở 18 layout (giữ id) và thay hex trong 7 layout.
+### 2026-11-28 – Thông báo Landlord: phân trang `cursor` và điều hướng theo `deepLink`/`data.contractIds`
+- **Lý do:** Danh sách chỉ tải 50 mục đầu và bấm thông báo chỉ mở danh sách chung. Nay tải 20 mục/lần theo `nextCursor`, mở đúng chi tiết khi `deepLink` có dạng `/invoices|issues|contracts/{id}` hoặc `data.contractIds` có đúng một hợp đồng; không đọc được thì mở danh sách theo `type`. Chỉ dạng `/invoices/{id}` có tài liệu, hai dạng còn lại là suy ra theo cùng quy ước.
+- **Ảnh hưởng:** `:app-landlord` thêm `NotificationNavigator`, sửa `NotificationViewModel`, `LandlordNotificationAdapter`, `LandlordNotificationsActivity`; chuỗi dịch key thông báo chuyển sang `strings.xml`.
+### 2026-11-28 – Màn Khách thuê cho Landlord: gộp hai `scope` ở phía app, tra tên phòng qua `GET /rooms/{id}`
+- **Lý do:** Web landlord có màn Khách thuê (lọc Tất cả/Đang ở/Đã rời, lịch sử thuê) mà app chưa có. Spec `GET /contracts/tenants` chỉ lọc một `scope` (`current`/`history`) mỗi lần nên tab "Tất cả" gọi cả hai rồi gộp; lịch sử thuê chỉ có `roomId` nên tên phòng/tòa tra thêm qua `GET /rooms/{id}`. Không làm "Báo cáo vi phạm" của web vì spec không có endpoint.
+- **Ảnh hưởng:** `:core-network` thêm `ContractTenantDtos.kt` và 2 endpoint vào `ContractApiService`; `:app-landlord` thêm `ui/tenant` (danh sách, chi tiết, ViewModel, Factory, Adapter), `LandlordTenantRepository(Impl)`, thẻ "Khách thuê" ở `OperationsHubFragment` (thẻ cũ đổi tên "Hợp đồng"). Chưa kiểm thử trên máy với server thật.
+### 2026-11-25 – Khu vực phổ biến toàn quốc theo vị trí & BottomSheet xin quyền dùng chung (`RentifyPermissionBottomSheet`)
+- **Lý do:** Thay thế danh sách khu vực phổ biến hardcode Đà Nẵng bằng dữ liệu toàn quốc từ `AdministrativeUnitsRepository`: ưu tiên lấy danh sách phường/xã theo tỉnh hiện tại nếu có vị trí (dùng `LocationManager` + `Geocoder`, không thêm thư viện Gradle) và fallback về các thành phố lớn khi chưa có vị trí. Đồng thời chuẩn hóa BottomSheet xin quyền 3 trạng thái trong `:core-ui` để tái sử dụng cho các quyền khác về sau.
+- **Ảnh hưởng:** `:core-ui` bổ sung `RentifyPermissionBottomSheet`, `bottom_sheet_permission.xml` và 3 vector minh họa vị trí; `:app-tenant` thêm quyền vị trí trong `AndroidManifest.xml`, bổ sung `TenantAppPreferences` (lưu cờ đã hỏi quyền lần đầu), `TenantLocationResolver`, cập nhật `PopularAreaAdapter`, `ExploreViewModel(Factory)` và `ExploreFragment`.
 ### 2026-11-19 – Đồng bộ và Nâng cấp Phân hệ Chat Landlord (Tìm kiếm, Tạo Chat 1:1 & Nhóm, Trả lời, Ảnh Đính kèm, Quản lý Nhóm & Dropdown Bot Nhắc nhở)
 - **Lý do:** Đồng bộ giao diện và trải nghiệm Chat của Chủ trọ với `:app-tenant` (`RentifyAvatarView`) và Landlord Web: khắc phục lỗi truyền `currentUserId` rỗng bằng cách đọc từ `TokenDataStore`, hỗ trợ tìm kiếm hội thoại và tạo chat 1:1 / nhóm mới từ `/users/directory`, gửi ảnh đính kèm qua Media API, trích dẫn trả lời tin nhắn, quản lý thành viên/đổi tên/rời nhóm và chọn trực tiếp Hóa đơn/Hợp đồng từ Dropdown khi gửi Bot nhắc nhở.
 - **Ảnh hưởng:** `:core-network` cập nhật `UserDirectoryResponseDto.kt`; `:core-ui` thêm `ic_plus.xml`; `:app-landlord` cập nhật `LandlordChatRepository(Impl)`, `LandlordChatFragment`, `LandlordChatViewModel(Factory)`, `LandlordConversationAdapter`, `LandlordChatDetailActivity`, `LandlordChatDetailViewModel(Factory)`, `LandlordMessageAdapter` và thêm `bottom_sheet_new_chat.xml`, `bottom_sheet_landlord_group_info.xml`.
@@ -216,6 +240,10 @@
 
 ## 3. Vấn đề & lưu ý
 <!-- [MỞ] / [ĐÃ XỬ LÝ] -->
+- [MỞ] 2026-11-30 – Backend tạo thông báo trong hộp thư (`issue.created` lúc 12:20) nhưng chưa đẩy FCM tới máy; gửi thử từ Firebase Console thì máy nhận. Chờ backend: cấu hình khóa service account của project `rentify-55dba`, gửi FCM dạng `data` only với khóa phẳng (`notificationId`, `type`, `title`, `body`, `messageKey`, `deepLink` và các id), chat gửi `conversationId`/`messageId`/`title`/`body`; bổ sung `messageKey` cho `invoice.issued` và `contract.*` (P12-03). Người thao tác không nhận push của chính mình, test cần tài khoản khác.
+- [MỞ] 2026-11-30 – FCM mới ở bước đăng ký token, chưa nhận/hiển thị thông báo (F2); backend chưa xác nhận gói tin FCM có khối `notification` hay chỉ `data` và đã có khóa Firebase Admin của project `rentify-55dba` chưa. Hai khóa `invoice.issued`, `contract.*` hiện thiếu `data.messageKey` (backend ghi P12-03).
+- [MỞ] 2026-11-28 – Nhóm chat context của Nhà Trọ Destiny chưa có: nút web kẹt ở "Đang tải..." và app báo chưa tạo; chờ BE xác nhận event tạo nhóm. Thao tác ghi của landlord vẫn chưa được kiểm thử trên máy thật (xem `OPEN_ISSUES.md` II.12).
+- [MỞ] 2026-11-28 – App landlord chưa đăng ký thiết bị push (`POST /me/push-devices`) vì cần Firebase Messaging (sửa Gradle), chờ quyết định; BE cần xác nhận định dạng `deepLink` cho sự cố và hợp đồng (chỉ `/invoices/{id}` có tài liệu).
 - [MỞ] 2026-11-18 – `GET /me/room-hub` không trả chủ trọ, bạn cùng phòng, số sự cố, hóa đơn hiện tại, `contractCode`, `rentalType`, `signedContractUrl`, ảnh phòng. App ẩn các phần này hoặc dùng giá trị mặc định, hóa đơn lấy tạm từ `/me/invoices`. Cần BE cho biết nguồn dữ liệu; xem `docs/BACKEND_REQUESTS.md` mục A4 và backlog mục 27, 28. Các trạng thái có phòng chưa kiểm thử vì tài khoản test chưa có hợp đồng.
 - [ĐÃ XỬ LÝ] 2026-11-18 – Bẫy: màn "Không tải được dữ liệu" ở tab Phòng không đến từ backend mà do app đọc mảng như đối tượng (Moshi/Retrofit báo lỗi cho cả phản hồi). Khi tab Phòng lỗi, xem log `NetworkLog` để đối chiếu dạng dữ liệu thực với DTO trước khi nghi backend.
 - [MỞ] 2026-11-18 – **Yêu cầu BE xem xét:** chức năng yêu thích phòng (`GET/POST /me/favorite-rooms`, `DELETE /me/favorite-rooms/{roomId}`) trả `404 RESOURCE_NOT_FOUND` dù tài khoản tenant hợp lệ và các API `/me/*` khác trả 200. Phản hồi giống hệt một đường dẫn không tồn tại (`GET /me/does-not-exist`), nghi dịch vụ phía sau chưa có handler hoặc bản đang chạy chưa chứa chức năng này. App gửi đúng spec, đã báo lỗi rõ theo mã và coi `409 ALREADY_FAVORITED` là thành công. Cách tái hiện và bằng chứng: `docs/BACKEND_REQUESTS.md` mục A6.
@@ -254,6 +282,13 @@
 
 ## 4. Nhật ký thay đổi lớn
 <!-- Chỉ thay đổi đáng kể, kèm link PR -->
+- 2026-11-30 – Triển khai push FCM cho `:app-tenant` (giai đoạn F3) và gom phần dùng chung lên `:core-ui` trên nhánh `feature/fcm-tenant-notifications`, biên dịch thành công APK landlord và tenant; landlord vẫn đăng ký token đúng trên máy thật.
+- 2026-11-30 – Nhận và hiển thị thông báo đẩy FCM cho `:app-landlord` (giai đoạn F2) trên nhánh `feature/fcm-notification-display`, biên dịch thành công APK landlord và tenant.
+- 2026-11-30 – Thêm Firebase Messaging và đăng ký token FCM cho `:app-landlord` (giai đoạn F1) trên nhánh `feature/fcm-device-registration`, biên dịch thành công APK landlord và tenant.
+- 2026-11-28 – Đối chiếu app landlord với web và bổ sung nút mở nhóm chat tòa nhà/hợp đồng trên nhánh `feature/landlord-parity-audit`, biên dịch thành công APK debug.
+- 2026-11-28 – Đồng bộ core UI cho `:app-landlord` (loading overlay riêng, token màu trạng thái, bỏ hex trong layout) trên nhánh `feature/landlord-core-ui-alignment`; chưa làm empty/error state core và `RentifyTextField`.
+- 2026-11-28 – Nâng cấp Thông báo Landlord (phân trang, deep link, chuỗi ra `strings.xml`) trên nhánh `feature/landlord-notifications-upgrade`, biên dịch thành công APK debug.
+- 2026-11-28 – Triển khai màn Khách thuê cho `:app-landlord` (danh sách, chi tiết, lịch sử thuê) trên nhánh `feature/landlord-tenants`, biên dịch thành công APK debug.
 - 2026-11-19 – Đồng bộ và nâng cấp phân hệ Chat của `:app-landlord` (tìm kiếm, tạo chat 1:1 & nhóm, trả lời tin nhắn, ảnh đính kèm, quản lý thành viên/đổi tên/rời nhóm và Dropdown chọn Hóa đơn/Hợp đồng khi gửi Bot nhắc nhở) trên nhánh `feature/landlord-chat-sync`.
 - 2026-11-19 – Nâng cấp phân hệ Điện nước (chọn kỳ tháng, chỉ số cũ, nhập chi tiết & ảnh công tơ), Hóa đơn (lọc theo tòa nhà/kỳ, cập nhật phí khác) và Sự cố (chủ trọ báo sự cố mới) trên nhánh `feature/landlord-meters-invoices-issues`.
 - 2026-11-19 – Nâng cấp phân hệ Hợp đồng Landlord (quy trình 3 bước áp mẫu, sinh PDF nháp, upload bản ký thật, sửa số xe/ghi chú, lọc theo tòa nhà và quyết toán cọc chuyển khoản) trên nhánh `feature/landlord-contracts-upgrade`.
@@ -445,3 +480,33 @@
     - **Vị trí:** `mobile/app-tenant/.../data/repository/RoommateProfileResolver.kt`, `MatchRequestItem.kt`, `ui/matching/MatchingViewModel.loadRequests` và `MatchRequestAdapter`.
     - **Nguyên nhân:** `GET /match-requests` chỉ trả `requesterId`, `targetId` (không có `requester`, `target`). App tải các trang `GET /roommate-profiles` (100/trang, tối đa 10 trang, tải lại tối thiểu cách nhau 15 giây) để ghép `tenantId` thành tên và ảnh. Người ẩn hoặc xóa hồ sơ sẽ hiện "Người dùng"; lời mời không còn `message` và `matchScore`.
     - **Điều kiện dọn dẹp:** Khi BE trả `requester`/`target` rút gọn (hoặc cho tra user công khai theo ID), bỏ `RoommateProfileResolver` và lấy thông tin trực tiếp từ response (`BACKEND_REQUESTS` mục C1).
+
+31. **[ĐÃ DỌN DẸP] Bổ sung icon dấu hỏi (`ic_question_mark.xml`) và bánh răng (`ic_settings.xml`) cho minh họa xin quyền vị trí**:
+    - **Vị trí:** `mobile/core-ui/src/main/res/drawable/ic_question_mark.xml`, `mobile/core-ui/src/main/res/drawable/ic_settings.xml` (dùng trong `view_location_illus_denied.xml` và `view_location_illus_blocked.xml`).
+    - **Nguyên nhân:** Bộ icon cũ chưa có sẵn 2 icon này nên đã tạo tạm vector Lucide.
+    - **Kết quả dọn dẹp:** Đã thay thế đồng bộ toàn bộ 76 icon trong `:core-ui` sang bộ **Phosphor Icons (Regular)** (`question`, `gear-six`,...).
+
+32. **[CHỜ DỌN DẸP] Fallback `GET /users/directory` khi `GET /users/contacts` trả 404 trong Tạo nhóm chat**:
+    - **Vị trí:** `mobile/core-network/.../api/UserApiService.kt` (`getUsersContacts`), `mobile/app-tenant/.../data/repository/TenantChatRepositoryImpl.kt` (`getChatContacts`).
+    - **Nguyên nhân:** Endpoint mới `GET /users/contacts` (lấy người liên quan khi `q` trống và tìm theo tên/email khi có `q`) đang được BE cập nhật, nên app tạm fallback sang `/users/directory` nếu gặp HTTP 404 khi có từ khóa `q`.
+    - **Điều kiện dọn dẹp:** Khi BE triển khai và cập nhật `GET /users/contacts` vào `api-doc`, xóa nhánh fallback `result.code == 404` trong `TenantChatRepositoryImpl.getChatContacts`.
+
+33. **[CHỜ DỌN DẸP] Tra tên phòng/tòa từng lần cư trú qua `GET /rooms/{id}` trong chi tiết khách thuê**:
+    - **Vị trí:** `mobile/app-landlord/.../ui/tenant/TenantDetailViewModel.kt` (`buildUiModel`), `TenantMembershipAdapter.kt`.
+    - **Nguyên nhân:** `ContractTenantMembershipResponseDto` chỉ có `roomId`, không có tên phòng/tòa nên app gọi thêm `GET /rooms/{id}` cho mỗi phòng khác nhau; lỗi thì hiện "Phòng chưa rõ tên".
+    - **Điều kiện dọn dẹp:** Khi BE trả `roomName`/`buildingName` trong membership, bỏ `LandlordRoomRepository` khỏi `TenantDetailViewModel` và đọc trực tiếp từ response.
+
+34. **[CHỜ DỌN DẸP] `LandlordLoadingView` trùng lặp với `TenantLoadingView`**:
+    - **Vị trí:** `mobile/app-landlord/.../ui/component/LandlordLoadingView.kt`, `mobile/app-tenant/.../ui/component/TenantLoadingView.kt`, hai bản `assets/loading_ring_ball.json`.
+    - **Nguyên nhân:** Chọn tạo bản riêng cho landlord để không sửa 26 file tenant trong cùng đợt.
+    - **Điều kiện dọn dẹp:** Khi có thời gian thống nhất, đưa một `RentifyLoadingView` lên `:core-ui` (kèm file Lottie), thay cả hai bản và xóa bản sao asset.
+
+35. **[CHỜ DỌN DẸP] Landlord chưa dùng `view_empty_state`/`view_error_state` và `RentifyTextField` của core**:
+    - **Vị trí:** các layout danh sách của `:app-landlord` (hợp đồng, hóa đơn, sự cố, điện nước, thông báo, chat, tài sản) tự dựng trạng thái trống; khoảng 294 `TextInputLayout` thô.
+    - **Nguyên nhân:** Phạm vi đổi lớn nên tách khỏi đợt đồng bộ core UI đầu tiên.
+    - **Điều kiện dọn dẹp:** Làm Phase 5b: thay trạng thái trống/lỗi bằng include core (kèm nút thử lại) và `RentifyTextField` cho các form chính.
+
+36. **[CHỜ DỌN DẸP] Nhánh hỗ trợ cả hai dạng payload FCM trong app landlord**:
+    - **Vị trí:** `mobile/core-ui/.../push/FcmPayload.kt` (đọc `data` JSON lồng, tham số `fallbackTitle`/`fallbackBody`), `BasePushMessagingService.onMessageReceived`, `PushIntentReader` (khóa `google.*`), hai `meta-data` `default_notification_channel_id`/`default_notification_icon` trong `AndroidManifest.xml` của cả `:app-landlord` và `:app-tenant`.
+    - **Nguyên nhân:** Backend chưa gửi FCM thật nên chưa biết gói tin có khối `notification` hay chỉ `data`, khóa phẳng hay lồng.
+    - **Điều kiện dọn dẹp:** Khi backend gửi FCM `data` only với khóa phẳng (đã gửi yêu cầu), kiểm tra bằng log trên máy thật rồi xóa các nhánh thừa nêu trên.

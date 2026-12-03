@@ -35,10 +35,14 @@ class PhotoViewerDialogFragment : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val imageUrl = arguments?.getString(ARG_IMAGE_URL).orEmpty()
+        val authToken = arguments?.getString(ARG_AUTH_TOKEN)
 
         binding.pbLoading.isVisible = true
         binding.ivFullPhoto.load(imageUrl) {
             crossfade(true)
+            if (!authToken.isNullOrBlank()) {
+                addHeader("Authorization", "Bearer $authToken")
+            }
             placeholder(CoreR.drawable.ic_image_outline)
             error(CoreR.drawable.ic_image_outline)
             listener(
@@ -67,11 +71,15 @@ class PhotoViewerDialogFragment : DialogFragment() {
 
     companion object {
         private const val ARG_IMAGE_URL = "arg_image_url"
+        private const val ARG_AUTH_TOKEN = "arg_auth_token"
 
-        fun newInstance(imageUrl: String): PhotoViewerDialogFragment {
+        fun newInstance(imageUrl: String, authToken: String? = null): PhotoViewerDialogFragment {
             return PhotoViewerDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(ARG_IMAGE_URL, imageUrl)
+                    if (!authToken.isNullOrBlank()) {
+                        putString(ARG_AUTH_TOKEN, authToken)
+                    }
                 }
             }
         }

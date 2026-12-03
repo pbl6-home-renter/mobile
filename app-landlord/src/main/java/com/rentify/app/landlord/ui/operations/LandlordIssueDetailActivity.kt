@@ -2,7 +2,6 @@ package com.rentify.app.landlord.ui.operations
 
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.view.LayoutInflater
@@ -23,6 +22,7 @@ import com.rentify.app.landlord.databinding.DialogUpdateIssueBinding
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBinding>(
     ActivityLandlordIssueDetailBinding::inflate
@@ -71,11 +71,11 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
 
         // Urgency badge
         val (urgencyText, uTextColor, uBgColor) = when (detail.urgency.uppercase()) {
-            "EMERGENCY" -> Triple("● Khẩn cấp", Color.parseColor("#DC2626"), Color.parseColor("#FEE2E2"))
-            "HIGH" -> Triple("● Cao", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "MEDIUM" -> Triple("● Trung bình", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-            "LOW" -> Triple("● Thấp", Color.parseColor("#059669"), Color.parseColor("#D1FAE5"))
-            else -> Triple("● ${detail.urgency}", Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+            "EMERGENCY" -> Triple("● Khẩn cấp", StatusPalette.dangerText(this@LandlordIssueDetailActivity), StatusPalette.dangerBg(this@LandlordIssueDetailActivity))
+            "HIGH" -> Triple("● Cao", StatusPalette.warningText(this@LandlordIssueDetailActivity), StatusPalette.warningBg(this@LandlordIssueDetailActivity))
+            "MEDIUM" -> Triple("● Trung bình", StatusPalette.infoText(this@LandlordIssueDetailActivity), StatusPalette.infoBg(this@LandlordIssueDetailActivity))
+            "LOW" -> Triple("● Thấp", StatusPalette.successText(this@LandlordIssueDetailActivity), StatusPalette.successBg(this@LandlordIssueDetailActivity))
+            else -> Triple("● ${detail.urgency}", StatusPalette.neutralText(this@LandlordIssueDetailActivity), StatusPalette.neutralBg(this@LandlordIssueDetailActivity))
         }
         binding.tvUrgencyBadge.text = urgencyText
         binding.tvUrgencyBadge.setTextColor(uTextColor)
@@ -86,11 +86,11 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
 
         // Status badge
         val (statusText, sTextColor, sBgColor) = when (detail.status.lowercase()) {
-            "open" -> Triple("Mới gửi", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "in_progress" -> Triple("Đang xử lý", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-            "resolved" -> Triple("Đã giải quyết", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-            "cancelled" -> Triple("Đã hủy", Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
-            else -> Triple(detail.status, Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+            "open" -> Triple("Mới gửi", StatusPalette.warningText(this@LandlordIssueDetailActivity), StatusPalette.warningBg(this@LandlordIssueDetailActivity))
+            "in_progress" -> Triple("Đang xử lý", StatusPalette.infoText(this@LandlordIssueDetailActivity), StatusPalette.infoBg(this@LandlordIssueDetailActivity))
+            "resolved" -> Triple("Đã giải quyết", StatusPalette.successText(this@LandlordIssueDetailActivity), StatusPalette.successBg(this@LandlordIssueDetailActivity))
+            "cancelled" -> Triple("Đã hủy", StatusPalette.neutralText(this@LandlordIssueDetailActivity), StatusPalette.neutralBg(this@LandlordIssueDetailActivity))
+            else -> Triple(detail.status, StatusPalette.neutralText(this@LandlordIssueDetailActivity), StatusPalette.neutralBg(this@LandlordIssueDetailActivity))
         }
         binding.tvStatusBadge.text = statusText
         binding.tvStatusBadge.setTextColor(sTextColor)

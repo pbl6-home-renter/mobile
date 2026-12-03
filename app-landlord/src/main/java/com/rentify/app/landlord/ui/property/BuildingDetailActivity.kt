@@ -1,10 +1,13 @@
 package com.rentify.app.landlord.ui.property
 
+import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
+import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
+import com.rentify.app.landlord.ui.chat.ContextChatViewModel
+import com.rentify.app.landlord.ui.chat.ContextChatEvent
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.util.TypedValue
@@ -41,6 +44,7 @@ import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityBuildingDetailBinding
 import kotlin.math.roundToInt
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
     ActivityBuildingDetailBinding::inflate
@@ -92,7 +96,15 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         }
     }
 
+    private val contextChatViewModel: ContextChatViewModel by viewModels {
+        ContextChatViewModelFactory(this)
+    }
+
     override fun initView() {
+        binding.btnOpenBuildingChat.setOnClickListener {
+            contextChatViewModel.openChat("building", buildingId)
+        }
+
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
 
         buildingId = intent.getStringExtra(EXTRA_BUILDING_ID) ?: ""
@@ -209,6 +221,18 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
     }
 
     override fun observeData() {
+        contextChatViewModel.events.collectWhenStarted { event ->
+            when (event) {
+                is ContextChatEvent.Open -> startActivity(
+                    Intent(this, LandlordChatDetailActivity::class.java)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_ID, event.conversationId)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_TITLE, event.title)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_KIND, event.kind)
+                )
+                is ContextChatEvent.Error -> showError(event.message)
+            }
+        }
+
         viewModel.buildingDetailState.collectWhenStarted { state ->
             binding.swipeRefresh.isRefreshing = false
             when (state) {
@@ -385,9 +409,9 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         binding.pbOccupancy.progress = rateNumeric.coerceIn(0, 100)
 
         val (badgeText, textColor, bgColor) = when (building.status.lowercase()) {
-            "approved" -> Triple("Đã duyệt", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-            "rejected" -> Triple("Bị từ chối", Color.parseColor("#DC2626"), Color.parseColor("#FEE2E2"))
-            else -> Triple("Chờ duyệt", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
+            "approved" -> Triple("Đã duyệt", StatusPalette.successText(this@BuildingDetailActivity), StatusPalette.successBg(this@BuildingDetailActivity))
+            "rejected" -> Triple("Bị từ chối", StatusPalette.dangerText(this@BuildingDetailActivity), StatusPalette.dangerBg(this@BuildingDetailActivity))
+            else -> Triple("Chờ duyệt", StatusPalette.warningText(this@BuildingDetailActivity), StatusPalette.warningBg(this@BuildingDetailActivity))
         }
 
         binding.tvDetailStatusBadge.text = badgeText
@@ -401,7 +425,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             binding.layoutDetailReviewNote.visibility = View.VISIBLE
             binding.tvDetailReviewNote.text = building.reviewNote
             binding.layoutDetailReviewNote.background = GradientDrawable().apply {
-                setColor(Color.parseColor("#FEE2E2"))
+                setColor(StatusPalette.dangerBg(this@BuildingDetailActivity))
                 cornerRadius = 12f
             }
         } else {
@@ -442,11 +466,11 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         // VietQR
         if (building.vietQrConfigured) {
             binding.tvVietQrStatus.text = "✓ Đã cấu hình tài khoản nhận tiền VietQR"
-            binding.tvVietQrStatus.setTextColor(Color.parseColor("#16A34A"))
+            binding.tvVietQrStatus.setTextColor(StatusPalette.successText(this@BuildingDetailActivity))
             binding.btnConfigVietQr.text = "Cập nhật tài khoản VietQR"
         } else {
             binding.tvVietQrStatus.text = "Chưa cấu hình tài khoản nhận tiền VietQR"
-            binding.tvVietQrStatus.setTextColor(Color.parseColor("#475569"))
+            binding.tvVietQrStatus.setTextColor(StatusPalette.secondaryText(this@BuildingDetailActivity))
             binding.btnConfigVietQr.text = "Cấu hình tài khoản nhận tiền"
         }
     }
@@ -469,7 +493,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         binding.layoutBuildingRatesList.visibility = View.VISIBLE
         val density = resources.displayMetrics.density
         val padV = (4f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
 
         for (rate in rates) {
             val tv = TextView(this).apply {

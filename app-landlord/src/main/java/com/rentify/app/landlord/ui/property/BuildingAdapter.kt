@@ -1,6 +1,5 @@
 package com.rentify.app.landlord.ui.property
 
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +11,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.landlord.R
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class BuildingAdapter(
     private val onItemClick: (BuildingMyListResponseDto) -> Unit
@@ -54,9 +54,9 @@ class BuildingAdapter(
 
             // Status Badge configuration
             val (badgeText, textColor, bgColor) = when (item.status.lowercase()) {
-                "approved" -> Triple("Đã duyệt", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-                "rejected" -> Triple("Bị từ chối", Color.parseColor("#DC2626"), Color.parseColor("#FEE2E2"))
-                else -> Triple("Chờ duyệt", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
+                "approved" -> Triple("Đã duyệt", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
+                "rejected" -> Triple("Bị từ chối", StatusPalette.dangerText(itemView.context), StatusPalette.dangerBg(itemView.context))
+                else -> Triple("Chờ duyệt", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
             }
 
             tvStatusBadge.text = badgeText
@@ -71,7 +71,7 @@ class BuildingAdapter(
                 layoutRejection.visibility = View.VISIBLE
                 tvRejectionReason.text = item.rejectionReason
                 val rejectionBg = GradientDrawable().apply {
-                    setColor(Color.parseColor("#FEE2E2"))
+                    setColor(StatusPalette.dangerBg(itemView.context))
                     cornerRadius = 12f
                 }
                 layoutRejection.background = rejectionBg

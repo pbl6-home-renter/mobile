@@ -11,6 +11,7 @@ import com.rentify.app.core.network.socket.SocketMessageReceivedDto
 import com.rentify.app.core.ui.base.BaseViewModel
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.tenant.data.repository.TenantChatRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,8 +32,20 @@ class ChatViewModel(
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
+    private val _isLoadingMore = MutableStateFlow(false)
+    val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
+
+    private val _unreadConversationsCount = MutableStateFlow(0)
+    val unreadConversationsCount: StateFlow<Int> = _unreadConversationsCount.asStateFlow()
+
     private val _currentUserId = MutableStateFlow<String?>(null)
     val currentUserId: StateFlow<String?> = _currentUserId.asStateFlow()
+
+    private var currentSearchQuery: String? = null
+    private var currentKindFilter: String? = null
+    private var currentPage: Int = 1
+    private var hasNextPage: Boolean = false
+    private var loadConversationsJob: Job? = null
 
     init {
         observeSocketEvents()
@@ -85,8 +98,10 @@ class ChatViewModel(
 
         val existingIndex = currentList.indexOfFirst { it.id == payload.conversationId }
         if (existingIndex == -1) {
-            // Hội thoại direct mới có tin nhắn đầu tiên -> refetch GET /conversations theo đặc tả
-            checkAuthAndLoad(isRefresh = true)
+            if (currentSearchQuery.isNullOrBlank()) {
+                // Hội thoại direct mới có tin nhắn đầu tiên -> refetch GET /conversations theo đặc tả
+                checkAuthAndLoad(isRefresh = true)
+            }
             return
         }
 
@@ -131,42 +146,115 @@ class ChatViewModel(
             _isLoggedIn.value = loggedIn
 
             if (!loggedIn) {
+                loadConversationsJob?.cancel()
                 CommunitySocketClient.disconnect()
                 _conversationsState.value = UiState.Idle
                 _isRefreshing.value = false
+                _isLoadingMore.value = false
+                _unreadConversationsCount.value = 0
                 return@launch
             }
 
             CommunitySocketClient.ensureConnected(token)
+            fetchFirstPage(isRefresh = isRefresh)
+        }
+    }
 
-            if (isRefresh) {
-                _isRefreshing.value = true
-            } else if (_conversationsState.value !is UiState.Success) {
-                _conversationsState.value = UiState.Loading
+    fun updateSearchQuery(rawQuery: String?) {
+        val normalized = rawQuery?.trim()?.takeIf { it.isNotEmpty() }
+        if (normalized == currentSearchQuery) return
+        currentSearchQuery = normalized
+        if (_isLoggedIn.value) {
+            fetchFirstPage(isRefresh = false)
+        }
+    }
+
+    fun updateKindFilter(kind: String?) {
+        if (kind == currentKindFilter) return
+        currentKindFilter = kind
+        if (_isLoggedIn.value) {
+            fetchFirstPage(isRefresh = false)
+        }
+    }
+
+    fun hasActiveServerFilterOrQuery(): Boolean =
+        !currentSearchQuery.isNullOrBlank() || !currentKindFilter.isNullOrBlank()
+
+    fun loadNextPage() {
+        if (!_isLoggedIn.value || _isLoadingMore.value || !hasNextPage) return
+        val currentSuccess = _conversationsState.value as? UiState.Success ?: return
+
+        _isLoadingMore.value = true
+        val nextPage = currentPage + 1
+
+        viewModelScope.launch {
+            val result = chatRepository.getConversations(
+                pageNo = nextPage,
+                pageSize = PAGE_SIZE,
+                kind = currentKindFilter,
+                q = currentSearchQuery
+            )
+            _isLoadingMore.value = false
+
+            if (result is NetworkResult.Success) {
+                val newItems = result.data.data
+                currentPage = nextPage
+                hasNextPage = result.data.pagination?.hasNextPage ?: (newItems.size >= PAGE_SIZE)
+
+                val existingIds = currentSuccess.data.map { it.id }.toSet()
+                val merged = currentSuccess.data + newItems.filterNot { it.id in existingIds }
+                _conversationsState.value = UiState.Success(merged)
             }
+        }
+    }
 
-            launchSafe {
-                val result = chatRepository.getConversations(pageNo = 1, pageSize = 50)
-                _isRefreshing.value = false
+    private fun fetchFirstPage(isRefresh: Boolean) {
+        loadConversationsJob?.cancel()
 
-                when (result) {
-                    is NetworkResult.Success -> {
-                        val items = result.data.data
-                        _conversationsState.value = UiState.Success(items)
+        if (isRefresh) {
+            _isRefreshing.value = true
+        } else if (_conversationsState.value !is UiState.Success) {
+            _conversationsState.value = UiState.Loading
+        }
+
+        currentPage = 1
+        hasNextPage = false
+        _isLoadingMore.value = false
+
+        loadConversationsJob = viewModelScope.launch {
+            val result = chatRepository.getConversations(
+                pageNo = 1,
+                pageSize = PAGE_SIZE,
+                kind = currentKindFilter,
+                q = currentSearchQuery
+            )
+            _isRefreshing.value = false
+
+            when (result) {
+                is NetworkResult.Success -> {
+                    val items = result.data.data
+                    hasNextPage = result.data.pagination?.hasNextPage ?: (items.size >= PAGE_SIZE)
+                    if (currentSearchQuery.isNullOrBlank() && currentKindFilter.isNullOrBlank()) {
+                        _unreadConversationsCount.value = items.count { it.unreadCount > 0 }
                     }
-                    is NetworkResult.ApiError -> {
-                        _conversationsState.value = UiState.Error(
-                            result.error?.message ?: "Không thể tải danh sách cuộc trò chuyện"
-                        )
-                    }
-                    is NetworkResult.NetworkError -> {
-                        _conversationsState.value = UiState.Error("Không có kết nối mạng. Vui lòng thử lại.")
-                    }
-                    is NetworkResult.UnknownError -> {
-                        _conversationsState.value = UiState.Error("Đã xảy ra lỗi không xác định. Vui lòng thử lại.")
-                    }
+                    _conversationsState.value = UiState.Success(items)
+                }
+                is NetworkResult.ApiError -> {
+                    _conversationsState.value = UiState.Error(
+                        result.error?.message ?: "Không thể tải danh sách cuộc trò chuyện"
+                    )
+                }
+                is NetworkResult.NetworkError -> {
+                    _conversationsState.value = UiState.Error("Không có kết nối mạng. Vui lòng thử lại.")
+                }
+                is NetworkResult.UnknownError -> {
+                    _conversationsState.value = UiState.Error("Đã xảy ra lỗi không xác định. Vui lòng thử lại.")
                 }
             }
         }
+    }
+
+    companion object {
+        private const val PAGE_SIZE = 20
     }
 }

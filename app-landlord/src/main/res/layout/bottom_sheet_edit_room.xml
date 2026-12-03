@@ -23,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_md"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Chỉnh sửa thông tin phòng"
             android:textColor="@color/rentify_text_primary"
             android:textSize="18sp"
@@ -45,7 +45,7 @@
                 android:id="@+id/etEditRoomName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="textCapWords"
                 android:textColor="@color/rentify_text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -73,7 +73,7 @@
                     android:id="@+id/etEditFloor"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="number"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -95,7 +95,7 @@
                     android:id="@+id/etEditArea"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="numberDecimal"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -117,7 +117,7 @@
                 android:id="@+id/etEditRentPrice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="number"
                 android:textColor="@color/rentify_text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -145,7 +145,7 @@
                     android:id="@+id/etEditMaxOccupancy"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="number"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -167,7 +167,7 @@
                     android:id="@+id/actvEditGenderPolicy"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:inputType="none"
                     android:textColor="@color/rentify_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -189,7 +189,7 @@
                 android:id="@+id/etEditDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:gravity="top"
                 android:inputType="textMultiLine"
                 android:minLines="2"
@@ -200,7 +200,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_xs"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Tiện nghi phòng sẵn có:"
             android:textColor="@color/rentify_text_primary"
             android:textSize="13sp"
@@ -222,7 +222,7 @@
                     android:id="@+id/cbEditAircon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Điều hòa"
                     android:textSize="13sp" />
 
@@ -230,7 +230,7 @@
                     android:id="@+id/cbEditFridge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Tủ lạnh"
                     android:textSize="13sp" />
 
@@ -238,7 +238,7 @@
                     android:id="@+id/cbEditWcInside"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="WC khép kín"
                     android:textSize="13sp" />
 
@@ -246,7 +246,7 @@
                     android:id="@+id/cbEditWaterHeater"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Bình nóng lạnh"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -261,7 +261,7 @@
                     android:id="@+id/cbEditMezzanine"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Gác lửng"
                     android:textSize="13sp" />
 
@@ -269,7 +269,7 @@
                     android:id="@+id/cbEditTable"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Bàn làm việc"
                     android:textSize="13sp" />
 
@@ -277,7 +277,7 @@
                     android:id="@+id/cbEditChair"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Ghế ngồi"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -295,7 +295,7 @@
                 android:layout_height="48dp"
                 android:layout_marginEnd="@dimen/spacing_sm"
                 android:layout_weight="1"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Hủy bỏ"
                 android:textColor="@color/rentify_text_secondary"
                 app:cornerRadius="12dp"
@@ -308,7 +308,7 @@
                 android:layout_height="48dp"
                 android:layout_marginStart="@dimen/spacing_sm"
                 android:layout_weight="1"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Lưu thay đổi"
                 android:textStyle="bold"
                 app:cornerRadius="12dp" />

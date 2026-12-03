@@ -10,7 +10,7 @@
         android:id="@+id/tvDialogTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Cập nhật tiến độ xử lý"
         android:textColor="@color/rentify_text_primary"
         android:textSize="18sp"
@@ -21,7 +21,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_xs"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Nhập thông tin thợ phụ trách, chi phí và ghi chú xử lý."
         android:textColor="@color/rentify_text_secondary"
         android:textSize="13sp" />
@@ -44,7 +44,7 @@
             android:id="@+id/etAssignedTo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:textColor="@color/rentify_text_primary"
             android:textSize="14sp" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -67,7 +67,7 @@
             android:id="@+id/etRepairCost"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="number"
             android:textColor="@color/rentify_text_primary"
             android:textSize="14sp" />
@@ -91,7 +91,7 @@
             android:id="@+id/etResolutionNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:gravity="top"
             android:lines="3"
             android:textColor="@color/rentify_text_primary"

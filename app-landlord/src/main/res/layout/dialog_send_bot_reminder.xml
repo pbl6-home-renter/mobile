@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Gửi lời nhắc tự động (Bot Reminder)"
         android:textColor="@color/rentify_text_primary"
         android:textSize="18sp"
@@ -19,7 +19,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_xs"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Rentify Bot sẽ tự động tổng hợp thông tin và gửi tin nhắn nhắc nhở trực tiếp vào cuộc trò chuyện."
         android:textColor="@color/rentify_text_secondary"
         android:textSize="13sp" />
@@ -42,7 +42,7 @@
             android:id="@+id/actvTemplateType"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="none"
             android:textColor="@color/rentify_text_primary"
             android:textSize="14sp" />
@@ -66,7 +66,7 @@
             android:id="@+id/actvResourcePicker"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="none"
             android:textColor="@color/rentify_text_primary"
             android:textSize="14sp" />

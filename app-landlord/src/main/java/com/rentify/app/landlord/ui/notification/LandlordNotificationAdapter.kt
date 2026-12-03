@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.notification
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,6 +10,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.notification.NotificationListResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
+import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ItemLandlordNotificationBinding
 
 class LandlordNotificationAdapter(
@@ -36,8 +38,9 @@ class LandlordNotificationAdapter(
             val ctx = binding.root.context
             val isUnread = item.readAt.isNullOrBlank()
 
-            binding.tvNotificationTitle.text = translateTitle(item.title)
-            binding.tvNotificationBody.text = translateBody(item.body)
+            val text = NotificationTextResolver.resolve(ctx, item.title, item.body, item.data.orEmpty())
+            binding.tvNotificationTitle.text = text.title
+            binding.tvNotificationBody.text = text.body
             binding.tvNotificationTime.text = formatDateTime(item.createdAt)
             binding.viewUnreadDot.visibility = if (isUnread) View.VISIBLE else View.GONE
 
@@ -50,45 +53,21 @@ class LandlordNotificationAdapter(
 
             when (item.type.lowercase()) {
                 "invoice" -> {
-                    binding.tvNotificationBadge.text = "Hóa đơn"
+                    binding.tvNotificationBadge.setText(R.string.notification_badge_invoice)
                     binding.ivNotificationType.setImageResource(CoreUiR.drawable.ic_receipt_text)
                 }
                 "issue" -> {
-                    binding.tvNotificationBadge.text = "Sự cố"
+                    binding.tvNotificationBadge.setText(R.string.notification_badge_issue)
                     binding.ivNotificationType.setImageResource(CoreUiR.drawable.ic_wrench_tool)
                 }
                 else -> {
-                    binding.tvNotificationBadge.text = "Hệ thống"
+                    binding.tvNotificationBadge.setText(R.string.notification_badge_system)
                     binding.ivNotificationType.setImageResource(CoreUiR.drawable.ic_shield_info)
                 }
             }
 
             binding.cardNotification.setOnClickListener {
                 onItemClick(item)
-            }
-        }
-
-        private fun translateTitle(raw: String): String {
-            return when (raw) {
-                "USER_ACCOUNT_LOCKED_TITLE" -> "Tài khoản đã bị tạm khóa"
-                "USER_ACCOUNT_UNLOCKED_TITLE" -> "Tài khoản đã được mở khóa"
-                "CONTRACT_SUSPENDED_TITLE" -> "Hợp đồng bị tạm ngưng"
-                "CONTRACT_LOCK_DECISION_REQUIRED_TITLE" -> "Cần xử lý hợp đồng tạm ngưng"
-                "CONTRACT_RESTORED_TITLE" -> "Hợp đồng đã được khôi phục"
-                "CONTRACT_TERMINATED_TITLE" -> "Hợp đồng đã chấm dứt"
-                else -> raw.ifBlank { "Thông báo hệ thống" }
-            }
-        }
-
-        private fun translateBody(raw: String): String {
-            return when (raw) {
-                "USER_ACCOUNT_LOCKED_BODY" -> "Tài khoản của bạn đã bị khóa bởi quản trị viên."
-                "USER_ACCOUNT_UNLOCKED_BODY" -> "Tài khoản của bạn đã được mở khóa và hoạt động bình thường."
-                "CONTRACT_SUSPENDED_BODY" -> "Một số hợp đồng đang bị tạm ngưng do trạng thái tài khoản."
-                "CONTRACT_LOCK_DECISION_REQUIRED_BODY" -> "Vui lòng kiểm tra và quyết định trạng thái hợp đồng sau khi mở khóa."
-                "CONTRACT_RESTORED_BODY" -> "Hợp đồng thuê phòng đã được khôi phục hiệu lực."
-                "CONTRACT_TERMINATED_BODY" -> "Hợp đồng thuê phòng đã được chấm dứt."
-                else -> raw
             }
         }
 

@@ -17,7 +17,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Ghi nhận thanh toán tiền mặt"
         android:textColor="@color/rentify_text_primary"
         android:textSize="18sp"
@@ -27,7 +27,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_xs"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Ghi nhận số tiền khách thuê đã thanh toán trực tiếp bằng tiền mặt."
         android:textColor="@color/rentify_text_secondary"
         android:textSize="13sp" />
@@ -50,7 +50,7 @@
             android:id="@+id/etCashAmount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="number"
             android:textColor="@color/rentify_text_primary"
             android:textSize="14sp" />
@@ -74,7 +74,7 @@
             android:id="@+id/etCashPayerName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:textColor="@color/rentify_text_primary"
             android:textSize="14sp" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -97,7 +97,7 @@
             android:id="@+id/etCashPaymentDate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:textColor="@color/rentify_text_primary"
             android:textSize="14sp" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -120,7 +120,7 @@
             android:id="@+id/etCashNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:textColor="@color/rentify_text_primary"
             android:textSize="14sp" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -131,7 +131,7 @@
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:layout_marginTop="@dimen/spacing_ml"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Xác nhận thu tiền"
         android:textAllCaps="false"
         android:textSize="15sp"

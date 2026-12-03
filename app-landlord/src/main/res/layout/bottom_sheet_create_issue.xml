@@ -17,7 +17,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Báo sự cố mới"
         android:textColor="@color/rentify_text_primary"
         android:textSize="18sp"
@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_2xs"
         android:layout_marginBottom="@dimen/spacing_md"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Chọn phòng và nhập thông tin sự cố cần theo dõi / xử lý."
         android:textColor="@color/rentify_text_secondary"
         android:textSize="13sp" />
@@ -49,7 +49,7 @@
             android:id="@+id/actvIssueRoom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="none"
             android:textColor="@color/rentify_text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -70,7 +70,7 @@
             android:id="@+id/etIssueTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:inputType="textCapSentences"
             android:textColor="@color/rentify_text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
@@ -98,7 +98,7 @@
                 android:id="@+id/actvIssueCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="none"
                 android:textColor="@color/rentify_text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -120,7 +120,7 @@
                 android:id="@+id/actvIssueUrgency"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:inputType="none"
                 android:textColor="@color/rentify_text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -142,7 +142,7 @@
             android:id="@+id/etIssueDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:gravity="top"
             android:inputType="textMultiLine"
             android:minLines="3"
@@ -161,7 +161,7 @@
             android:layout_height="48dp"
             android:layout_marginEnd="@dimen/spacing_sm"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Đóng"
             android:textColor="@color/rentify_text_secondary"
             app:cornerRadius="12dp"
@@ -174,7 +174,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="@dimen/spacing_sm"
             android:layout_weight="1"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:text="Báo sự cố"
             android:textStyle="bold"
             app:cornerRadius="12dp" />

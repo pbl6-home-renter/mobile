@@ -2,9 +2,12 @@ package com.rentify.app.core.ui.extension
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Rect
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import androidx.fragment.app.Fragment
+import com.rentify.app.core.ui.R
+import java.lang.ref.WeakReference
 
 fun View.visible() {
     visibility = View.VISIBLE
@@ -46,4 +49,28 @@ fun Activity.hideKeyboard() {
     val currentView = currentFocus ?: window.decorView
     val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
     imm?.hideSoftInputFromWindow(currentView.windowToken, 0)
+}
+
+fun View.enableClearFocusOnTouchOutside(vararg excludedViews: View) {
+    setTag(R.id.tag_clear_focus_on_touch_outside, true)
+    if (excludedViews.isNotEmpty()) {
+        setTag(R.id.tag_clear_focus_excluded_views, excludedViews.map { WeakReference(it) })
+    }
+}
+
+internal fun View.isClearFocusOnTouchOutsideEnabled(): Boolean =
+    getTag(R.id.tag_clear_focus_on_touch_outside) as? Boolean ?: false
+
+internal fun View.isPointInsideView(rawX: Int, rawY: Int): Boolean {
+    if (!isShown) return false
+    val location = IntArray(2)
+    getLocationOnScreen(location)
+    val rect = Rect(location[0], location[1], location[0] + width, location[1] + height)
+    return rect.contains(rawX, rawY)
+}
+
+internal fun View.isPointInsideExcludedViews(rawX: Int, rawY: Int): Boolean {
+    @Suppress("UNCHECKED_CAST")
+    val refs = getTag(R.id.tag_clear_focus_excluded_views) as? List<WeakReference<View>> ?: return false
+    return refs.any { ref -> ref.get()?.isPointInsideView(rawX, rawY) == true }
 }

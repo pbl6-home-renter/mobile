@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.fragment.app.Fragment
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
+import com.rentify.app.core.ui.push.NotificationPermissionRequester
 import com.rentify.app.core.ui.R as CoreR
 import com.rentify.app.core.ui.view.RentifyFloatingBottomBar
 import com.rentify.app.landlord.R
@@ -41,9 +42,12 @@ class LandlordMainFragment : BaseFragment<FragmentLandlordMainBinding>(FragmentL
         listener = null
     }
 
+    private val notificationPermissionRequester = NotificationPermissionRequester(this)
+
     override fun initView() {
         binding.root.applySystemBarsPadding(top = false, bottom = true)
         setupBottomNavigation()
+        notificationPermissionRequester.askOnce()
     }
 
     private fun setupBottomNavigation() {

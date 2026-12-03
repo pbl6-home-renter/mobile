@@ -12,6 +12,7 @@ import com.rentify.app.core.network.dto.chat.MessageListResponseDto
 import com.rentify.app.core.network.dto.chat.MessageMarkReadResponseDto
 import com.rentify.app.core.network.dto.chat.MessageSearchResponseDto
 import com.rentify.app.core.network.dto.chat.MessageSendResponseDto
+import com.rentify.app.core.network.dto.user.UserDirectoryResponseDto
 
 interface TenantChatRepository {
 
@@ -98,4 +99,10 @@ interface TenantChatRepository {
         conversationId: String,
         lastReadSequence: String
     ): NetworkResult<ApiSingleResponse<MessageMarkReadResponseDto>>
+
+    suspend fun getChatContacts(
+        query: String? = null,
+        pageNo: Int = 1,
+        pageSize: Int = 20
+    ): NetworkResult<ApiListResponse<UserDirectoryResponseDto>>
 }

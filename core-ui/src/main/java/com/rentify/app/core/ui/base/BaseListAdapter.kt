@@ -19,9 +19,30 @@ abstract class BaseListAdapter<T : Any, VB : ViewBinding>(
 
     abstract fun bind(binding: VB, item: T, position: Int)
 
+    open fun bindPayloads(binding: VB, item: T, position: Int, payloads: MutableList<Any>) {
+        bind(binding, item, position)
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder<VB> {
         val binding = inflate(LayoutInflater.from(parent.context), parent, false)
         return BaseViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(
+        holder: BaseViewHolder<VB>,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.isEmpty()) {
+            super.onBindViewHolder(holder, position, payloads)
+            return
+        }
+        val safePosition = holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }
+            ?: holder.absoluteAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }
+            ?: position
+        if (safePosition in 0 until itemCount) {
+            bindPayloads(holder.binding, getItem(safePosition), safePosition, payloads)
+        }
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder<VB>, position: Int) {

@@ -128,7 +128,7 @@
                     android:id="@+id/tvEmptyTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
                     android:text="Chưa có báo cáo sự cố nào"
                     android:textColor="@color/rentify_text"
                     android:textSize="16sp" />
