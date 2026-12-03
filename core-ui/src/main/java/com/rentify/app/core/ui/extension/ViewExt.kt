@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.Rect
 import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
 import android.view.inputmethod.InputMethodManager
 import androidx.fragment.app.Fragment
 import com.rentify.app.core.ui.R
@@ -52,14 +54,10 @@ fun Activity.hideKeyboard() {
 }
 
 fun View.enableClearFocusOnTouchOutside(vararg excludedViews: View) {
-    setTag(R.id.tag_clear_focus_on_touch_outside, true)
     if (excludedViews.isNotEmpty()) {
         setTag(R.id.tag_clear_focus_excluded_views, excludedViews.map { WeakReference(it) })
     }
 }
-
-internal fun View.isClearFocusOnTouchOutsideEnabled(): Boolean =
-    getTag(R.id.tag_clear_focus_on_touch_outside) as? Boolean ?: false
 
 internal fun View.isPointInsideView(rawX: Int, rawY: Int): Boolean {
     if (!isShown) return false
@@ -73,4 +71,14 @@ internal fun View.isPointInsideExcludedViews(rawX: Int, rawY: Int): Boolean {
     @Suppress("UNCHECKED_CAST")
     val refs = getTag(R.id.tag_clear_focus_excluded_views) as? List<WeakReference<View>> ?: return false
     return refs.any { ref -> ref.get()?.isPointInsideView(rawX, rawY) == true }
+}
+
+internal fun View.findEditTextAt(rawX: Int, rawY: Int): EditText? {
+    if (!isPointInsideView(rawX, rawY)) return null
+    if (this is EditText) return this
+    if (this !is ViewGroup) return null
+    for (i in childCount - 1 downTo 0) {
+        getChildAt(i).findEditTextAt(rawX, rawY)?.let { return it }
+    }
+    return null
 }
