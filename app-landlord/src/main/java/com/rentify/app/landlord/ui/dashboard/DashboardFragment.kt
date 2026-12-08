@@ -2,11 +2,15 @@ package com.rentify.app.landlord.ui.dashboard
 
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -40,6 +44,21 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
     }
 
     private var listener: DashboardListener? = null
+    private var wasOffline = false
+
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            val needsReload = wasOffline || viewModel.uiState.value is DashboardUiState.Error
+            wasOffline = false
+            if (needsReload) {
+                view?.post { viewModel.loadDashboard() }
+            }
+        }
+
+        override fun onLost(network: Network) {
+            wasOffline = true
+        }
+    }
 
     private val viewModel: DashboardViewModel by viewModels {
         DashboardViewModelFactory(requireContext())
@@ -59,6 +78,10 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         binding.layoutHeader.applySystemBarsPadding(top = true, bottom = false)
 
         binding.swipeRefresh.setOnRefreshListener {
+            viewModel.loadDashboard()
+        }
+
+        binding.layoutErrorState.btnRetry.setOnSingleClickListener {
             viewModel.loadDashboard()
         }
 
@@ -91,6 +114,18 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        requireContext().getSystemService(ConnectivityManager::class.java)
+            .registerDefaultNetworkCallback(networkCallback)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        requireContext().getSystemService(ConnectivityManager::class.java)
+            .unregisterNetworkCallback(networkCallback)
+    }
+
     override fun onResume() {
         super.onResume()
         viewModel.refreshUnreadBadge()
@@ -111,6 +146,8 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                         }
                         is DashboardUiState.Success -> {
                             binding.swipeRefresh.isRefreshing = false
+                            binding.layoutErrorState.root.isVisible = false
+                            setContentVisible(true)
                             val metrics = state.metrics
                             binding.tvOccupancyRate.text = metrics.occupancyRate.ifBlank { "0%" }
                             binding.tvTotalBuildings.text = metrics.totalBuildings.toString()
@@ -128,10 +165,26 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                         }
                         is DashboardUiState.Error -> {
                             binding.swipeRefresh.isRefreshing = false
-                            showError(state.message)
+                            if (state.hasData) {
+                                showError(state.message)
+                            } else {
+                                setContentVisible(false)
+                                binding.layoutErrorState.tvErrorMessage.text = state.message
+                                binding.layoutErrorState.root.isVisible = true
+                            }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private fun setContentVisible(visible: Boolean) {
+        val column = binding.layoutHeader.parent as ViewGroup
+        for (i in 0 until column.childCount) {
+            val child = column.getChildAt(i)
+            if (child !== binding.layoutHeader && child !== binding.layoutErrorState.root) {
+                child.isVisible = visible
             }
         }
     }

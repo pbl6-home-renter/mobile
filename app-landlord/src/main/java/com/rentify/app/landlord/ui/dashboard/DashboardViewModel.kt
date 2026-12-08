@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 sealed interface DashboardUiState {
     object Loading : DashboardUiState
     data class Success(val metrics: LandlordDashboardMetrics) : DashboardUiState
-    data class Error(val message: String) : DashboardUiState
+    data class Error(val message: String, val hasData: Boolean) : DashboardUiState
 }
 
 class DashboardViewModel(
@@ -22,6 +22,8 @@ class DashboardViewModel(
 
     private val _uiState = MutableStateFlow<DashboardUiState>(DashboardUiState.Loading)
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+
+    private var hasLoadedData = false
 
     private val _hasUnreadNotifications = MutableStateFlow(false)
     val hasUnreadNotifications: StateFlow<Boolean> = _hasUnreadNotifications.asStateFlow()
@@ -42,16 +44,17 @@ class DashboardViewModel(
             when (val result = dashboardRepository.getDashboard()) {
                 is NetworkResult.Success -> {
                     _hasUnreadNotifications.value = result.data.hasUnreadNotifications
+                    hasLoadedData = true
                     _uiState.value = DashboardUiState.Success(result.data)
                 }
                 is NetworkResult.ApiError -> {
-                    _uiState.value = DashboardUiState.Error(result.error?.message ?: "Lỗi tải số liệu tổng quan")
+                    _uiState.value = DashboardUiState.Error(result.error?.message ?: "Lỗi tải số liệu tổng quan", hasLoadedData)
                 }
                 is NetworkResult.NetworkError -> {
-                    _uiState.value = DashboardUiState.Error("Lỗi kết nối mạng")
+                    _uiState.value = DashboardUiState.Error("Lỗi kết nối mạng", hasLoadedData)
                 }
                 is NetworkResult.UnknownError -> {
-                    _uiState.value = DashboardUiState.Error("Không thể tải thông tin bảng điều khiển")
+                    _uiState.value = DashboardUiState.Error("Không thể tải thông tin bảng điều khiển", hasLoadedData)
                 }
             }
         }
