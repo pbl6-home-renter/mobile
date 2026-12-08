@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.property
 
+import com.rentify.app.core.ui.component.RentifyTextField
 import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
 import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
@@ -29,8 +30,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.rentify.app.core.network.client.NetworkConfig
 import com.rentify.app.core.network.dto.billing.BillingSettingResponseDto
 import com.rentify.app.core.network.dto.billing.RateItemDto
@@ -571,20 +570,20 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_vietqr_config, null)
         dialog.setContentView(sheetView)
 
-        val etBankCode = sheetView.findViewById<TextInputEditText>(R.id.etBankCode)
-        val etBankName = sheetView.findViewById<TextInputEditText>(R.id.etBankName)
-        val etAccountNumber = sheetView.findViewById<TextInputEditText>(R.id.etAccountNumber)
-        val etAccountHolderName = sheetView.findViewById<TextInputEditText>(R.id.etAccountHolderName)
-        val etBranch = sheetView.findViewById<TextInputEditText>(R.id.etBranch)
+        val etBankCode = sheetView.findViewById<RentifyTextField>(R.id.etBankCode)
+        val etBankName = sheetView.findViewById<RentifyTextField>(R.id.etBankName)
+        val etAccountNumber = sheetView.findViewById<RentifyTextField>(R.id.etAccountNumber)
+        val etAccountHolderName = sheetView.findViewById<RentifyTextField>(R.id.etAccountHolderName)
+        val etBranch = sheetView.findViewById<RentifyTextField>(R.id.etBranch)
         val btnSave = sheetView.findViewById<Button>(R.id.btnSaveVietQr)
         val pbLoading = sheetView.findViewById<ProgressBar>(R.id.pbVietQrLoading)
 
         btnSave.setOnClickListener {
-            val bankCode = etBankCode.text?.toString()?.trim() ?: ""
-            val bankName = etBankName.text?.toString()?.trim() ?: ""
-            val accountNumber = etAccountNumber.text?.toString()?.trim() ?: ""
-            val accountHolderName = etAccountHolderName.text?.toString()?.trim()?.uppercase() ?: ""
-            val branch = etBranch.text?.toString()?.trim()
+            val bankCode = etBankCode.text.trim()
+            val bankName = etBankName.text.trim()
+            val accountNumber = etAccountNumber.text.trim()
+            val accountHolderName = etAccountHolderName.text.trim().uppercase()
+            val branch = etBranch.text.trim()
 
             if (bankCode.isEmpty() || bankName.isEmpty() || accountNumber.isEmpty() || accountHolderName.isEmpty()) {
                 dialog.showMessage("Vui lòng điền đủ các trường bắt buộc (*)")
@@ -615,41 +614,37 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_edit_building, null)
         dialog.setContentView(sheetView)
 
-        val tilName = sheetView.findViewById<TextInputLayout>(R.id.tilEditBuildingName)
-        val etName = sheetView.findViewById<TextInputEditText>(R.id.etEditBuildingName)
-        val etProvinceFixed = sheetView.findViewById<TextInputEditText>(R.id.etEditProvinceFixed)
-        val etWardFixed = sheetView.findViewById<TextInputEditText>(R.id.etEditWardFixed)
-        val tilAddress = sheetView.findViewById<TextInputLayout>(R.id.tilEditBuildingAddress)
-        val etAddress = sheetView.findViewById<TextInputEditText>(R.id.etEditBuildingAddress)
+        val etName = sheetView.findViewById<RentifyTextField>(R.id.etEditBuildingName)
+        val etProvinceFixed = sheetView.findViewById<RentifyTextField>(R.id.etEditProvinceFixed)
+        val etWardFixed = sheetView.findViewById<RentifyTextField>(R.id.etEditWardFixed)
+        val etAddress = sheetView.findViewById<RentifyTextField>(R.id.etEditBuildingAddress)
         val btnCancel = sheetView.findViewById<MaterialButton>(R.id.btnCancelEditBuilding)
         val btnSave = sheetView.findViewById<MaterialButton>(R.id.btnSaveEditBuilding)
 
-        etName.setText(current.name)
-        etProvinceFixed.setText(current.province.ifBlank { "---" })
-        etWardFixed.setText(current.ward.ifBlank { "---" })
-        etAddress.setText(current.address)
+        etName.text = current.name
+        etProvinceFixed.text = current.province.ifBlank { "---" }
+        etWardFixed.text = current.ward.ifBlank { "---" }
+        etAddress.text = current.address
 
         btnCancel.setOnClickListener {
             dialog.dismiss()
         }
 
         btnSave.setOnClickListener {
-            val newName = etName.text?.toString()?.trim().orEmpty()
-            val newAddress = etAddress.text?.toString()?.trim().orEmpty()
+            val newName = etName.text.trim()
+            val newAddress = etAddress.text.trim()
 
             if (newName.isEmpty()) {
-                tilName.error = "Vui lòng nhập tên tòa nhà"
+                etName.setError("Vui lòng nhập tên tòa nhà")
                 return@setOnClickListener
-            } else {
-                tilName.error = null
             }
+            etName.setError(null)
 
             if (newAddress.isEmpty()) {
-                tilAddress.error = "Vui lòng nhập địa chỉ chi tiết"
+                etAddress.setError("Vui lòng nhập địa chỉ chi tiết")
                 return@setOnClickListener
-            } else {
-                tilAddress.error = null
             }
+            etAddress.setError(null)
 
             viewModel.updateBuilding(buildingId, newName, newAddress)
             dialog.dismiss()

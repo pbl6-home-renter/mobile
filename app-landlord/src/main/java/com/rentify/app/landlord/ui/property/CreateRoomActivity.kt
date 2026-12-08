@@ -1,13 +1,16 @@
 package com.rentify.app.landlord.ui.property
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.Intent
 import android.view.View
 import android.widget.ArrayAdapter
+import androidx.core.content.ContextCompat
 import androidx.activity.viewModels
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.room.RoomAmenitiesDto
 import com.rentify.app.core.network.dto.room.RoomCreateRequestDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
@@ -42,16 +45,16 @@ class CreateRoomActivity : BaseActivity<ActivityCreateRoomBinding>(
             finish()
         }
 
-        binding.etFloorNumber.setText("1")
-        binding.etRentPrice.setText("0")
+        binding.etFloorNumber.text = "1"
+        binding.etRentPrice.text = "0"
 
         setupDropdowns()
 
         binding.btnQuickFillDeposit.setOnClickListener {
-            val rentText = binding.etRentPrice.text?.toString()?.trim().orEmpty()
+            val rentText = binding.etRentPrice.text.trim()
             if (rentText.isNotEmpty()) {
-                binding.etDepositAmount.setText(rentText)
-                binding.tilDepositAmount.error = null
+                binding.etDepositAmount.text = rentText
+                binding.etDepositAmount.setError(null)
             } else {
                 showMessage("Vui lòng nhập giá thuê trước")
             }
@@ -65,8 +68,14 @@ class CreateRoomActivity : BaseActivity<ActivityCreateRoomBinding>(
     }
 
     private fun setupDropdowns() {
+        binding.cardBuilding.setOnClickListener { binding.actvBuilding.showDropDown() }
+        binding.actvBuilding.setOnClickListener { binding.actvBuilding.showDropDown() }
+        binding.cardGenderPolicy.setOnClickListener { binding.actvGenderPolicy.showDropDown() }
+        binding.actvGenderPolicy.setOnClickListener { binding.actvGenderPolicy.showDropDown() }
+
         binding.actvBuilding.setOnItemClickListener { _, _, position, _ ->
             selectedBuildingId = buildingsList.getOrNull(position)?.id
+            clearBuildingError()
         }
 
         val genderAdapter = ArrayAdapter(
@@ -130,56 +139,51 @@ class CreateRoomActivity : BaseActivity<ActivityCreateRoomBinding>(
     private fun submitRoom() {
         val buildingId = selectedBuildingId
         if (buildingId.isNullOrEmpty()) {
-            binding.tilBuilding.error = "Vui lòng chọn tòa nhà"
+            binding.cardBuilding.setStrokeColor(
+                ColorStateList.valueOf(ContextCompat.getColor(this, CoreUiR.color.rentify_error))
+            )
+            binding.tvBuildingError.text = "Vui lòng chọn tòa nhà"
+            binding.tvBuildingError.visibility = View.VISIBLE
             return
-        } else {
-            binding.tilBuilding.error = null
         }
+        clearBuildingError()
 
-        val name = binding.etRoomName.text?.toString()?.trim() ?: ""
+        val name = binding.etRoomName.text.trim()
         if (name.isEmpty()) {
-            binding.tilRoomName.error = "Vui lòng nhập tên/số phòng"
+            binding.etRoomName.setError("Vui lòng nhập tên/số phòng")
             return
-        } else {
-            binding.tilRoomName.error = null
         }
+        binding.etRoomName.setError(null)
 
-        val floorNumberStr = binding.etFloorNumber.text?.toString()?.trim() ?: ""
-        val floorNumber = floorNumberStr.toIntOrNull()
+        val floorNumber = binding.etFloorNumber.text.trim().toIntOrNull()
         if (floorNumber == null || floorNumber < 1) {
-            binding.tilFloorNumber.error = "Vui lòng nhập số tầng hợp lệ"
+            binding.etFloorNumber.setError("Vui lòng nhập số tầng hợp lệ")
             return
-        } else {
-            binding.tilFloorNumber.error = null
         }
+        binding.etFloorNumber.setError(null)
 
-        val area = binding.etArea.text?.toString()?.trim() ?: ""
+        val area = binding.etArea.text.trim()
         if (area.isEmpty()) {
-            binding.tilArea.error = "Vui lòng nhập diện tích"
+            binding.etArea.setError("Vui lòng nhập diện tích")
             return
-        } else {
-            binding.tilArea.error = null
         }
+        binding.etArea.setError(null)
 
-        val rentPriceStr = binding.etRentPrice.text?.toString()?.trim() ?: ""
-        val rentPrice = rentPriceStr.toLongOrNull()
+        val rentPrice = binding.etRentPrice.text.trim().toLongOrNull()
         if (rentPrice == null || rentPrice < 0) {
-            binding.tilRentPrice.error = "Vui lòng nhập giá thuê hợp lệ"
+            binding.etRentPrice.setError("Vui lòng nhập giá thuê hợp lệ")
             return
-        } else {
-            binding.tilRentPrice.error = null
         }
+        binding.etRentPrice.setError(null)
 
-        val depositStr = binding.etDepositAmount.text?.toString()?.trim() ?: ""
-        val depositAmount = depositStr.toLongOrNull()
+        val depositAmount = binding.etDepositAmount.text.trim().toLongOrNull()
         if (depositAmount == null || depositAmount < 0) {
-            binding.tilDepositAmount.error = "Vui lòng nhập tiền cọc hợp lệ"
+            binding.etDepositAmount.setError("Vui lòng nhập tiền cọc hợp lệ")
             return
-        } else {
-            binding.tilDepositAmount.error = null
         }
+        binding.etDepositAmount.setError(null)
 
-        val maxOccupancy = binding.etMaxOccupancy.text?.toString()?.trim()?.toIntOrNull()
+        val maxOccupancy = binding.etMaxOccupancy.text.trim().toIntOrNull()
 
         val amenities = RoomAmenitiesDto(
             aircon = binding.cbAircon.isChecked,
@@ -205,6 +209,13 @@ class CreateRoomActivity : BaseActivity<ActivityCreateRoomBinding>(
         )
 
         viewModel.createRoom(request)
+    }
+
+    private fun clearBuildingError() {
+        binding.cardBuilding.setStrokeColor(
+            ContextCompat.getColorStateList(this, CoreUiR.color.sl_textfield_card_stroke)
+        )
+        binding.tvBuildingError.visibility = View.GONE
     }
 
     companion object {

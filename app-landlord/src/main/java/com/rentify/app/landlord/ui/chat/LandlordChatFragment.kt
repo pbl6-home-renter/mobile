@@ -20,11 +20,10 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.rentify.app.core.network.dto.user.UserDirectoryResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseFragment
+import com.rentify.app.core.ui.component.RentifyTextField
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.extension.showMessage
@@ -120,9 +119,8 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
         dialog.setContentView(sheetView)
 
         val chipGroupMode = sheetView.findViewById<ChipGroup>(R.id.chipGroupNewChatMode)
-        val tilGroupTitle = sheetView.findViewById<TextInputLayout>(R.id.tilNewGroupTitle)
-        val etGroupTitle = sheetView.findViewById<TextInputEditText>(R.id.etNewGroupTitle)
-        val etSearchUser = sheetView.findViewById<TextInputEditText>(R.id.etSearchDirectoryUser)
+        val etGroupTitle = sheetView.findViewById<RentifyTextField>(R.id.etNewGroupTitle)
+        val etSearchUser = sheetView.findViewById<RentifyTextField>(R.id.etSearchDirectoryUser)
         val tvHint = sheetView.findViewById<TextView>(R.id.tvNewChatModeHint)
         val layoutUsers = sheetView.findViewById<LinearLayout>(R.id.layoutDirectoryUsersList)
         val layoutGroupFooter = sheetView.findViewById<LinearLayout>(R.id.layoutGroupFooterActions)
@@ -208,7 +206,7 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
         chipGroupMode.setOnCheckedStateChangeListener { _, checkedIds ->
             isGroupMode = checkedIds.contains(R.id.chipModeGroup)
             selectedUserIds.clear()
-            tilGroupTitle.visibility = if (isGroupMode) View.VISIBLE else View.GONE
+            etGroupTitle.visibility = if (isGroupMode) View.VISIBLE else View.GONE
             layoutGroupFooter.visibility = if (isGroupMode) View.VISIBLE else View.GONE
             tvHint.text = if (isGroupMode) {
                 "Chọn ít nhất 2 người khác để tạo nhóm"
@@ -218,7 +216,7 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
             renderUserRows()
         }
 
-        etSearchUser.doAfterTextChanged { editable ->
+        etSearchUser.editText.doAfterTextChanged { editable ->
             val q = editable?.toString()?.trim()?.takeIf { it.isNotEmpty() }
             directoryDebounceJob?.cancel()
             directoryDebounceJob = viewLifecycleOwner.lifecycleScope.launch {
@@ -236,7 +234,7 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
                 dialog.showMessage("Vui lòng chọn ít nhất 2 người khác để tạo nhóm")
                 return@setOnClickListener
             }
-            val title = etGroupTitle.text?.toString()?.trim()
+            val title = etGroupTitle.text.trim()
             dialog.dismiss()
             chatViewModel.createGroupConversation(selectedUserIds.toList(), title)
         }

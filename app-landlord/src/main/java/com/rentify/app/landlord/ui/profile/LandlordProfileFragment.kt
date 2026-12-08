@@ -171,19 +171,19 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
         editProfileDialog = dialog
 
         val user = currentUser
-        sheetBinding.etEditName.setText(user?.name.orEmpty())
-        sheetBinding.etEditPhone.setText(user?.phone.orEmpty())
-        sheetBinding.etEditEmail.setText(user?.email.orEmpty())
-        sheetBinding.etBankCode.setText(user?.payoutAccount?.bankCode.orEmpty())
-        sheetBinding.etAccountNumber.setText(user?.payoutAccount?.accountNumber.orEmpty())
-        sheetBinding.etAccountName.setText(user?.payoutAccount?.accountName.orEmpty())
+        sheetBinding.etEditName.text = user?.name.orEmpty()
+        sheetBinding.etEditPhone.text = user?.phone.orEmpty()
+        sheetBinding.etEditEmail.text = user?.email.orEmpty()
+        sheetBinding.etBankCode.text = user?.payoutAccount?.bankCode.orEmpty()
+        sheetBinding.etAccountNumber.text = user?.payoutAccount?.accountNumber.orEmpty()
+        sheetBinding.etAccountName.text = user?.payoutAccount?.accountName.orEmpty()
 
         sheetBinding.btnSaveProfile.setOnSingleClickListener {
-            val name = sheetBinding.etEditName.text?.toString()?.trim().orEmpty()
-            val phone = sheetBinding.etEditPhone.text?.toString()?.trim().orEmpty()
-            val bankCode = sheetBinding.etBankCode.text?.toString()?.trim()?.uppercase().orEmpty()
-            val accountNumber = sheetBinding.etAccountNumber.text?.toString()?.trim().orEmpty()
-            val accountName = sheetBinding.etAccountName.text?.toString()?.trim()?.uppercase().orEmpty()
+            val name = sheetBinding.etEditName.text.trim()
+            val phone = sheetBinding.etEditPhone.text.trim()
+            val bankCode = sheetBinding.etBankCode.text.trim().uppercase()
+            val accountNumber = sheetBinding.etAccountNumber.text.trim()
+            val accountName = sheetBinding.etAccountName.text.trim().uppercase()
 
             if (name.isBlank() || phone.isBlank()) {
                 dialog.showMessage(getString(R.string.profile_name_phone_required))
@@ -227,9 +227,9 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
         dialog.enableClearFocusOnTouchOutside()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             viewModel.changePassword(
-                currentPassword = dialogBinding.etCurrentPassword.text?.toString().orEmpty(),
-                newPassword = dialogBinding.etNewPassword.text?.toString().orEmpty(),
-                confirmPassword = dialogBinding.etConfirmPassword.text?.toString().orEmpty()
+                currentPassword = dialogBinding.etCurrentPassword.text,
+                newPassword = dialogBinding.etNewPassword.text,
+                confirmPassword = dialogBinding.etConfirmPassword.text
             )
         }
     }

@@ -151,7 +151,7 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
     private fun showGenerateInvoicesDialog() {
         val dialogBinding = DialogGenerateInvoicesBinding.inflate(LayoutInflater.from(this))
         val currentPeriod = SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(Date())
-        dialogBinding.etDialogPeriod.setText(currentPeriod)
+        dialogBinding.etDialogPeriod.text = currentPeriod
 
         var selectedBuildingId: String? = null
         val buildingNames = buildingsList.map { it.name }
@@ -169,7 +169,7 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
             .setView(dialogBinding.root)
             .setPositiveButton("Lập hóa đơn") { _, _ ->
                 val buildingId = selectedBuildingId
-                val period = dialogBinding.etDialogPeriod.text?.toString()?.trim() ?: ""
+                val period = dialogBinding.etDialogPeriod.text.trim()
 
                 if (buildingId.isNullOrBlank()) {
                     showMessage("Vui lòng chọn tòa nhà")

@@ -27,11 +27,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="@font/be_vietnam_pro"
+                android:fontFamily="@font/be_vietnam_pro_medium"
                 android:text="Dịch vụ #1"
-                android:textColor="@color/rentify_text_primary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="@color/rentify_text"
+                android:textSize="13sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRemoveRateBlock"
@@ -46,141 +45,46 @@
                 android:paddingHorizontal="@dimen/spacing_sm"
                 android:text="Xóa"
                 android:textColor="@color/rentify_error"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textSize="12sp" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
-            android:orientation="horizontal">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilServiceType"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/spacing_xs"
-                android:layout_weight="1"
-                android:hint="Loại dịch vụ *"
-                app:boxBackgroundColor="@color/rentify_surface"
-                app:boxCornerRadiusBottomEnd="10dp"
-                app:boxCornerRadiusBottomStart="10dp"
-                app:boxCornerRadiusTopEnd="10dp"
-                app:boxCornerRadiusTopStart="10dp">
-
-                <AutoCompleteTextView
-                    android:id="@+id/actvServiceType"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:inputType="none"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="13sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilServiceName"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_xs"
-                android:layout_weight="1"
-                android:hint="Tên hiển thị *"
-                app:boxBackgroundColor="@color/rentify_surface"
-                app:boxCornerRadiusBottomEnd="10dp"
-                app:boxCornerRadiusBottomStart="10dp"
-                app:boxCornerRadiusTopEnd="10dp"
-                app:boxCornerRadiusTopStart="10dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etServiceName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:inputType="textCapSentences"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="13sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
-
-        <LinearLayout
+        <com.rentify.app.core.ui.component.RentifyDropdownField
+            android:id="@+id/actvServiceType"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_sm"
-            android:orientation="horizontal">
+            app:hint="Loại dịch vụ *" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilRateKind"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/spacing_xs"
-                android:layout_weight="1"
-                android:hint="Cách tính *"
-                app:boxBackgroundColor="@color/rentify_surface"
-                app:boxCornerRadiusBottomEnd="10dp"
-                app:boxCornerRadiusBottomStart="10dp"
-                app:boxCornerRadiusTopEnd="10dp"
-                app:boxCornerRadiusTopStart="10dp">
-
-                <AutoCompleteTextView
-                    android:id="@+id/actvRateKind"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:inputType="none"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="13sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilBillingUnit"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_xs"
-                android:layout_weight="1"
-                android:hint="Đơn vị tính *"
-                app:boxBackgroundColor="@color/rentify_surface"
-                app:boxCornerRadiusBottomEnd="10dp"
-                app:boxCornerRadiusBottomStart="10dp"
-                app:boxCornerRadiusTopEnd="10dp"
-                app:boxCornerRadiusTopStart="10dp">
-
-                <AutoCompleteTextView
-                    android:id="@+id/actvBillingUnit"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:inputType="none"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="13sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilUnitPrice"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        <com.rentify.app.core.ui.component.RentifyTextField
+            android:id="@+id/etServiceName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_sm"
-            android:hint="Đơn giá (VNĐ) *"
-            app:boxBackgroundColor="@color/rentify_surface"
-            app:boxCornerRadiusBottomEnd="10dp"
-            app:boxCornerRadiusBottomStart="10dp"
-            app:boxCornerRadiusTopEnd="10dp"
-            app:boxCornerRadiusTopStart="10dp">
+            android:layout_marginTop="@dimen/spacing_smd"
+            android:imeOptions="actionNext"
+            android:inputType="textCapSentences"
+            app:hint="Tên hiển thị *" />
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etUnitPrice"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:inputType="number"
-                android:textColor="@color/rentify_text_primary"
-                android:textSize="13sp" />
-        </com.google.android.material.textfield.TextInputLayout>
+        <com.rentify.app.core.ui.component.RentifyDropdownField
+            android:id="@+id/actvRateKind"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_smd"
+            app:hint="Cách tính *" />
+
+        <com.rentify.app.core.ui.component.RentifyDropdownField
+            android:id="@+id/actvBillingUnit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_smd"
+            app:hint="Đơn vị tính *" />
+
+        <com.rentify.app.core.ui.component.RentifyTextField
+            android:id="@+id/etUnitPrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_smd"
+            android:imeOptions="actionDone"
+            android:inputType="number"
+            app:hint="Đơn giá (VNĐ) *" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

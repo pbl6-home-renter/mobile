@@ -20,11 +20,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
 import com.rentify.app.core.network.dto.chat.ConversationDetailResponseDto
 import com.rentify.app.core.network.dto.chat.MessageListResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
+import com.rentify.app.core.ui.component.RentifyTextField
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.extension.showMessage
@@ -214,13 +214,13 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
         val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_landlord_group_info, null)
         dialog.setContentView(sheetView)
 
-        val etGroupName = sheetView.findViewById<TextInputEditText>(R.id.etEditGroupName)
+        val etGroupName = sheetView.findViewById<RentifyTextField>(R.id.etEditGroupName)
         val btnSaveName = sheetView.findViewById<MaterialButton>(R.id.btnSaveGroupName)
         val tvMembersHeader = sheetView.findViewById<TextView>(R.id.tvGroupMembersHeader)
         val layoutMembers = sheetView.findViewById<LinearLayout>(R.id.layoutGroupMembersContainer)
         val btnLeave = sheetView.findViewById<MaterialButton>(R.id.btnLeaveGroupChat)
 
-        etGroupName.setText(detail.title ?: detail.displayName ?: "")
+        etGroupName.text = detail.title ?: detail.displayName ?: ""
         val activeMembers = detail.members.filter { it.status.equals("active", ignoreCase = true) }
         tvMembersHeader.text = "Thành viên nhóm (${activeMembers.size})"
 
@@ -283,7 +283,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
         }
 
         btnSaveName.setOnClickListener {
-            val newTitle = etGroupName.text?.toString()?.trim().orEmpty()
+            val newTitle = etGroupName.text.trim()
             if (newTitle.isNotEmpty()) {
                 viewModel.updateGroupTitle(detail.id, newTitle)
                 dialog.dismiss()
@@ -332,7 +332,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
                     val code = inv.code.ifBlank { "HĐ-${inv.id.take(6)}" }
                     "$code • Phòng ${inv.roomName} (${inv.period})"
                 }
-                dialogBinding.tilResourceId.hint = "Chọn Hóa đơn *"
+                dialogBinding.actvResourcePicker.autoComplete.hint = "Chọn Hóa đơn *"
                 dialogBinding.actvResourcePicker.setAdapter(
                     ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, labels)
                 )
@@ -350,7 +350,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
                     val code = c.contractCode.ifBlank { "HĐ-${c.id.take(6)}" }
                     "$code • Phòng ${c.roomName} (${c.tenantName ?: "Khách thuê"})"
                 }
-                dialogBinding.tilResourceId.hint = "Chọn Hợp đồng *"
+                dialogBinding.actvResourcePicker.autoComplete.hint = "Chọn Hợp đồng *"
                 dialogBinding.actvResourcePicker.setAdapter(
                     ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, labels)
                 )
@@ -379,7 +379,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
             .setView(dialogBinding.root)
             .setPositiveButton("Gửi lời nhắc") { _, _ ->
                 val resourceId = selectedResourceId
-                    ?: dialogBinding.actvResourcePicker.text?.toString()?.trim().orEmpty()
+                    ?: dialogBinding.actvResourcePicker.text.trim()
                 if (resourceId.isBlank()) {
                     showMessage("Vui lòng chọn Hóa đơn hoặc Hợp đồng cần nhắc")
                     return@setPositiveButton

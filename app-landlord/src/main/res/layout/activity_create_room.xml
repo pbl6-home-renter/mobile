@@ -10,173 +10,145 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="?attr/actionBarSize"
         android:background="@color/rentify_surface"
         android:elevation="2dp"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationIconTint="@color/rentify_text_primary"
         app:title="Tạo Phòng mới"
-        app:titleTextAppearance="@style/RentifyBottomNavActive"
         app:titleTextColor="@color/rentify_text_primary" />
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false"
-        android:padding="@dimen/spacing_md">
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_md">
 
-            <!-- Select Building -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilBuilding"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardBuilding"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_md"
-                android:hint="Chọn tòa nhà *"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp">
+                app:cardBackgroundColor="@color/sl_textfield_card_bg"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/sl_textfield_card_stroke"
+                app:strokeWidth="1.5dp">
 
-                <AutoCompleteTextView
-                    android:id="@+id/actvBuilding"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:inputType="none"
-                    android:textColor="@color/rentify_text_primary" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_height="58dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/spacing_md">
 
-            <!-- Room Name -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilRoomName"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    <AutoCompleteTextView
+                        android:id="@+id/actvBuilding"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="@dimen/spacing_sm"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:cursorVisible="false"
+                        android:dropDownHeight="240dp"
+                        android:ellipsize="end"
+                        android:focusable="false"
+                        android:focusableInTouchMode="false"
+                        android:fontFamily="@font/be_vietnam_pro_regular"
+                        android:hint="Chọn tòa nhà *"
+                        android:inputType="none"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:textColor="@color/rentify_text"
+                        android:textColorHint="@color/rentify_text_muted"
+                        android:textSize="15sp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_down"
+                        app:tint="@color/rentify_text_muted" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/tvBuildingError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_md"
-                android:hint="Tên hoặc số phòng (VD: P.201) *"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp">
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/be_vietnam_pro_regular"
+                android:textColor="@color/rentify_error"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etRoomName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:inputType="textCapWords"
-                    android:textColor="@color/rentify_text_primary" />
-            </com.google.android.material.textfield.TextInputLayout>
+            <com.rentify.app.core.ui.component.RentifyTextField
+                android:id="@+id/etRoomName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_smd"
+                android:imeOptions="actionNext"
+                android:inputType="textCapWords"
+                app:hint="Tên hoặc số phòng (VD: P.201) *" />
 
-            <!-- Row: Floor & Area -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_md"
+                android:layout_marginTop="@dimen/spacing_smd"
                 android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilFloorNumber"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                <com.rentify.app.core.ui.component.RentifyTextField
+                    android:id="@+id/etFloorNumber"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/spacing_sm"
                     android:layout_weight="1"
-                    android:hint="Tầng *"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusTopStart="12dp">
+                    android:imeOptions="actionNext"
+                    android:inputType="number"
+                    app:hint="Tầng *" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etFloorNumber"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/be_vietnam_pro"
-                        android:inputType="number"
-                        android:textColor="@color/rentify_text_primary" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilArea"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                <com.rentify.app.core.ui.component.RentifyTextField
+                    android:id="@+id/etArea"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_sm"
                     android:layout_weight="1"
-                    android:hint="Diện tích (m²) *"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusTopStart="12dp">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etArea"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/be_vietnam_pro"
-                        android:inputType="numberDecimal"
-                        android:textColor="@color/rentify_text_primary" />
-                </com.google.android.material.textfield.TextInputLayout>
+                    android:imeOptions="actionNext"
+                    android:inputType="numberDecimal"
+                    app:hint="Diện tích (m²) *" />
             </LinearLayout>
 
-            <!-- Row: Rent Price & Deposit -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_md"
+                android:layout_marginTop="@dimen/spacing_smd"
                 android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilRentPrice"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                <com.rentify.app.core.ui.component.RentifyTextField
+                    android:id="@+id/etRentPrice"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/spacing_sm"
                     android:layout_weight="1"
-                    android:hint="Giá thuê (VNĐ) *"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusTopStart="12dp">
+                    android:imeOptions="actionNext"
+                    android:inputType="number"
+                    app:hint="Giá thuê (VNĐ) *" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etRentPrice"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/be_vietnam_pro"
-                        android:inputType="number"
-                        android:textColor="@color/rentify_text_primary" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilDepositAmount"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                <com.rentify.app.core.ui.component.RentifyTextField
+                    android:id="@+id/etDepositAmount"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_sm"
                     android:layout_weight="1"
-                    android:hint="Tiền cọc (VNĐ) *"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusTopStart="12dp">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etDepositAmount"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/be_vietnam_pro"
-                        android:inputType="number"
-                        android:textColor="@color/rentify_text_primary" />
-                </com.google.android.material.textfield.TextInputLayout>
+                    android:imeOptions="actionNext"
+                    android:inputType="number"
+                    app:hint="Tiền cọc (VNĐ) *" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -185,77 +157,90 @@
                 android:layout_width="wrap_content"
                 android:layout_height="36dp"
                 android:layout_gravity="end"
-                android:layout_marginTop="-8dp"
-                android:layout_marginBottom="@dimen/spacing_sm"
+                android:layout_marginTop="@dimen/spacing_xs"
                 android:fontFamily="@font/be_vietnam_pro"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minHeight="0dp"
                 android:paddingHorizontal="@dimen/spacing_sm"
-                android:text="⚡ Bằng 1 tháng tiền thuê"
+                android:text="Bằng 1 tháng tiền thuê"
                 android:textColor="@color/rentify_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- Row: Max Occupancy & Gender Policy -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_md"
+                android:layout_marginTop="@dimen/spacing_smd"
                 android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilMaxOccupancy"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                <com.rentify.app.core.ui.component.RentifyTextField
+                    android:id="@+id/etMaxOccupancy"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/spacing_sm"
                     android:layout_weight="1"
-                    android:hint="Số người tối đa"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusTopStart="12dp">
+                    android:imeOptions="actionDone"
+                    android:inputType="number"
+                    app:hint="Số người tối đa" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etMaxOccupancy"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/be_vietnam_pro"
-                        android:inputType="number"
-                        android:textColor="@color/rentify_text_primary" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilGenderPolicy"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardGenderPolicy"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_sm"
                     android:layout_weight="1"
-                    android:hint="Giới tính *"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusTopStart="12dp">
+                    app:cardBackgroundColor="@color/sl_textfield_card_bg"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/sl_textfield_card_stroke"
+                    app:strokeWidth="1.5dp">
 
-                    <AutoCompleteTextView
-                        android:id="@+id/actvGenderPolicy"
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/be_vietnam_pro"
-                        android:inputType="none"
-                        android:textColor="@color/rentify_text_primary" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_height="58dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/spacing_md">
+
+                        <AutoCompleteTextView
+                            android:id="@+id/actvGenderPolicy"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginEnd="@dimen/spacing_sm"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:cursorVisible="false"
+                            android:dropDownHeight="240dp"
+                            android:ellipsize="end"
+                            android:focusable="false"
+                            android:focusableInTouchMode="false"
+                            android:fontFamily="@font/be_vietnam_pro_regular"
+                            android:hint="Giới tính *"
+                            android:inputType="none"
+                            android:maxLines="1"
+                            android:singleLine="true"
+                            android:textColor="@color/rentify_text"
+                            android:textColorHint="@color/rentify_text_muted"
+                            android:textSize="15sp" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_down"
+                            app:tint="@color/rentify_text_muted" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- Amenities Section -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_md"
                 android:layout_marginBottom="@dimen/spacing_sm"
                 android:fontFamily="@font/be_vietnam_pro"
-                android:text="Tiện ích phòng:"
+                android:text="Tiện ích phòng"
                 android:textColor="@color/rentify_text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -309,20 +294,6 @@
                 android:fontFamily="@font/be_vietnam_pro"
                 android:text="Ghế" />
 
-            <!-- Submit Button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSubmitRoom"
-                style="@style/Widget.Material3.Button"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="@dimen/spacing_ml"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:text="Tạo phòng mới"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                app:cornerRadius="14dp" />
-
-            <!-- Progress Bar -->
             <com.rentify.app.landlord.ui.component.LandlordLoadingView
                 android:id="@+id/progressBar"
                 android:layout_width="wrap_content"
@@ -332,6 +303,26 @@
                 android:visibility="gone" />
 
         </LinearLayout>
-    </ScrollView>
-</LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/rentify_surface"
+        android:elevation="8dp"
+        android:padding="@dimen/spacing_md">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSubmitRoom"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="@drawable/bg_button_gradient"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:text="Tạo phòng mới"
+            android:textColor="@color/rentify_on_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="@null"
+            app:cornerRadius="25dp" />
+    </LinearLayout>
+</LinearLayout>

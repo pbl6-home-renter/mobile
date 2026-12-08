@@ -1,5 +1,7 @@
 package com.rentify.app.landlord.ui.property
 
+import com.rentify.app.core.ui.component.RentifyDropdownField
+import com.rentify.app.core.ui.component.RentifyTextField
 import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.app.AlertDialog
 import android.content.Context
@@ -11,7 +13,6 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -26,8 +27,6 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.rentify.app.core.network.client.NetworkConfig
 import com.rentify.app.core.network.dto.billing.BillingSettingResponseDto
 import com.rentify.app.core.network.dto.billing.RateItemDto
@@ -621,17 +620,13 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         dialog.setContentView(sheetView)
 
         val tvTitle = sheetView.findViewById<TextView>(R.id.tvEditRoomTitle)
-        val tilName = sheetView.findViewById<TextInputLayout>(R.id.tilEditRoomName)
-        val etName = sheetView.findViewById<TextInputEditText>(R.id.etEditRoomName)
-        val tilFloor = sheetView.findViewById<TextInputLayout>(R.id.tilEditFloor)
-        val etFloor = sheetView.findViewById<TextInputEditText>(R.id.etEditFloor)
-        val tilArea = sheetView.findViewById<TextInputLayout>(R.id.tilEditArea)
-        val etArea = sheetView.findViewById<TextInputEditText>(R.id.etEditArea)
-        val tilRentPrice = sheetView.findViewById<TextInputLayout>(R.id.tilEditRentPrice)
-        val etRentPrice = sheetView.findViewById<TextInputEditText>(R.id.etEditRentPrice)
-        val etMaxOccupancy = sheetView.findViewById<TextInputEditText>(R.id.etEditMaxOccupancy)
-        val actvGender = sheetView.findViewById<AutoCompleteTextView>(R.id.actvEditGenderPolicy)
-        val etDescription = sheetView.findViewById<TextInputEditText>(R.id.etEditDescription)
+        val etName = sheetView.findViewById<RentifyTextField>(R.id.etEditRoomName)
+        val etFloor = sheetView.findViewById<RentifyTextField>(R.id.etEditFloor)
+        val etArea = sheetView.findViewById<RentifyTextField>(R.id.etEditArea)
+        val etRentPrice = sheetView.findViewById<RentifyTextField>(R.id.etEditRentPrice)
+        val etMaxOccupancy = sheetView.findViewById<RentifyTextField>(R.id.etEditMaxOccupancy)
+        val actvGender = sheetView.findViewById<RentifyDropdownField>(R.id.actvEditGenderPolicy)
+        val etDescription = sheetView.findViewById<RentifyTextField>(R.id.etEditDescription)
 
         val cbAircon = sheetView.findViewById<MaterialCheckBox>(R.id.cbEditAircon)
         val cbFridge = sheetView.findViewById<MaterialCheckBox>(R.id.cbEditFridge)
@@ -645,12 +640,12 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val btnSave = sheetView.findViewById<MaterialButton>(R.id.btnSaveEditRoom)
 
         tvTitle.text = "Chỉnh sửa thông tin phòng ${room.name}"
-        etName.setText(room.name)
-        etFloor.setText((room.floorNumber ?: 1).toString())
-        etArea.setText(room.area ?: "")
-        etRentPrice.setText(room.rentPrice.toString())
-        etMaxOccupancy.setText(room.maxOccupancy?.takeIf { it > 0 }?.toString() ?: "")
-        etDescription.setText(room.description ?: "")
+        etName.text = room.name
+        etFloor.text = (room.floorNumber ?: 1).toString()
+        etArea.text = room.area ?: ""
+        etRentPrice.text = room.rentPrice.toString()
+        etMaxOccupancy.text = room.maxOccupancy?.takeIf { it > 0 }?.toString() ?: ""
+        etDescription.text = room.description ?: ""
 
         var selectedGenderCode = room.genderPolicy?.lowercase(Locale.ROOT) ?: "any"
         val genderAdapter = ArrayAdapter(
@@ -679,40 +674,36 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         }
 
         btnSave.setOnClickListener {
-            val newName = etName.text?.toString()?.trim().orEmpty()
+            val newName = etName.text.trim()
             if (newName.isEmpty()) {
-                tilName.error = "Vui lòng nhập tên phòng"
+                etName.setError("Vui lòng nhập tên phòng")
                 return@setOnClickListener
-            } else {
-                tilName.error = null
             }
+            etName.setError(null)
 
-            val newFloor = etFloor.text?.toString()?.trim()?.toIntOrNull()
+            val newFloor = etFloor.text.trim().toIntOrNull()
             if (newFloor == null || newFloor < 1) {
-                tilFloor.error = "Số tầng không hợp lệ"
+                etFloor.setError("Số tầng không hợp lệ")
                 return@setOnClickListener
-            } else {
-                tilFloor.error = null
             }
+            etFloor.setError(null)
 
-            val newArea = etArea.text?.toString()?.trim()?.toDoubleOrNull()
+            val newArea = etArea.text.trim().toDoubleOrNull()
             if (newArea == null || newArea <= 0.0) {
-                tilArea.error = "Diện tích không hợp lệ"
+                etArea.setError("Diện tích không hợp lệ")
                 return@setOnClickListener
-            } else {
-                tilArea.error = null
             }
+            etArea.setError(null)
 
-            val newRentPrice = etRentPrice.text?.toString()?.trim()?.toLongOrNull()
+            val newRentPrice = etRentPrice.text.trim().toLongOrNull()
             if (newRentPrice == null || newRentPrice < 0L) {
-                tilRentPrice.error = "Giá thuê không hợp lệ"
+                etRentPrice.setError("Giá thuê không hợp lệ")
                 return@setOnClickListener
-            } else {
-                tilRentPrice.error = null
             }
+            etRentPrice.setError(null)
 
-            val newMaxOcc = etMaxOccupancy.text?.toString()?.trim()?.toIntOrNull()
-            val newDesc = etDescription.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val newMaxOcc = etMaxOccupancy.text.trim().toIntOrNull()
+            val newDesc = etDescription.text.trim().takeIf { it.isNotEmpty() }
 
             val newAmenities = RoomAmenitiesDto(
                 aircon = cbAircon.isChecked,

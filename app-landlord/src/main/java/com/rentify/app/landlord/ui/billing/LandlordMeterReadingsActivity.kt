@@ -17,8 +17,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.meter.BulkMeterReadingCreateRequestDto
 import com.rentify.app.core.network.dto.meter.BulkMeterReadingItemDto
@@ -40,6 +38,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import com.rentify.app.landlord.ui.common.StatusPalette
+import com.rentify.app.core.ui.component.RentifyTextField
 
 class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadingsBinding>(
     ActivityLandlordMeterReadingsBinding::inflate
@@ -174,8 +173,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         val chipGroupType = sheetView.findViewById<ChipGroup>(R.id.chipGroupMeterType)
         val tvContextPeriod = sheetView.findViewById<TextView>(R.id.tvMeterContextPeriod)
         val tvContextPrev = sheetView.findViewById<TextView>(R.id.tvMeterContextPrev)
-        val tilReading = sheetView.findViewById<TextInputLayout>(R.id.tilDetailedCurrentReading)
-        val etReading = sheetView.findViewById<TextInputEditText>(R.id.etDetailedCurrentReading)
+        val etReading = sheetView.findViewById<RentifyTextField>(R.id.etDetailedCurrentReading)
         val cbBaseline = sheetView.findViewById<MaterialCheckBox>(R.id.cbIsBaseline)
         val tvPhotoStatus = sheetView.findViewById<TextView>(R.id.tvMeterPhotoStatus)
         val btnSelectPhoto = sheetView.findViewById<MaterialButton>(R.id.btnSelectMeterPhoto)
@@ -194,12 +192,12 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         fun syncTypeUi() {
             if (selectedType == "electricity") {
                 tvContextPrev.text = "Chỉ số cũ: ${entry.prevElectricityReading} (kWh)"
-                tilReading.hint = "Chỉ số mới (kWh) *"
-                etReading.setText(entry.electricityReading)
+                etReading.textInputLayout.hint = "Chỉ số mới (kWh) *"
+                etReading.text = entry.electricityReading
             } else {
                 tvContextPrev.text = "Chỉ số cũ: ${entry.prevWaterReading} (m³)"
-                tilReading.hint = "Chỉ số mới (m³) *"
-                etReading.setText(entry.waterReading)
+                etReading.textInputLayout.hint = "Chỉ số mới (m³) *"
+                etReading.text = entry.waterReading
             }
         }
 
@@ -211,7 +209,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         }
 
         onPhotoPickedCallback = { fileName ->
-            tvPhotoStatus.text = "✓ Đã chọn ảnh công tơ: $fileName"
+            tvPhotoStatus.text = "Đã chọn ảnh công tơ: $fileName"
             tvPhotoStatus.setTextColor(StatusPalette.successText(this@LandlordMeterReadingsActivity))
         }
 
@@ -225,13 +223,13 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         }
 
         btnSave.setOnClickListener {
-            val currentVal = etReading.text?.toString()?.trim().orEmpty()
+            val currentVal = etReading.text.trim()
             val num = currentVal.toDoubleOrNull()
             if (num == null || num < 0.0) {
-                tilReading.error = "Vui lòng nhập chỉ số hợp lệ"
+                etReading.setError("Vui lòng nhập chỉ số hợp lệ")
                 return@setOnClickListener
             }
-            tilReading.error = null
+            etReading.setError(null)
 
             val prevVal = if (selectedType == "electricity") entry.prevElectricityReading else entry.prevWaterReading
             if (selectedType == "electricity") {

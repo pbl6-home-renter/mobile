@@ -308,16 +308,15 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
         bottomSheet.setContentView(sheetBinding.root)
 
         val currentDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-        sheetBinding.etCashAmount.setText(detail.remainingAmount.toString())
-        sheetBinding.etCashPayerName.setText(detail.tenantName ?: "")
-        sheetBinding.etCashPaymentDate.setText(currentDate)
+        sheetBinding.etCashAmount.text = detail.remainingAmount.toString()
+        sheetBinding.etCashPayerName.text = detail.tenantName ?: ""
+        sheetBinding.etCashPaymentDate.text = currentDate
 
         sheetBinding.btnConfirmCash.setOnClickListener {
-            val amountStr = sheetBinding.etCashAmount.text?.toString()?.trim() ?: ""
-            val amount = amountStr.toLongOrNull() ?: 0L
-            val payerName = sheetBinding.etCashPayerName.text?.toString()?.trim() ?: ""
-            val paymentDate = sheetBinding.etCashPaymentDate.text?.toString()?.trim() ?: ""
-            val note = sheetBinding.etCashNote.text?.toString()?.trim()
+            val amount = sheetBinding.etCashAmount.text.trim().toLongOrNull() ?: 0L
+            val payerName = sheetBinding.etCashPayerName.text.trim()
+            val paymentDate = sheetBinding.etCashPaymentDate.text.trim()
+            val note = sheetBinding.etCashNote.text.trim()
 
             if (amount <= 0) {
                 bottomSheet.showMessage("Số tiền thanh toán phải lớn hơn 0")

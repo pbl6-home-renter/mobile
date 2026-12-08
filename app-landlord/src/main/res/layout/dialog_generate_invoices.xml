@@ -9,11 +9,10 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/be_vietnam_pro"
+        android:fontFamily="@font/be_vietnam_pro_medium"
         android:text="Lập hóa đơn theo kỳ"
-        android:textColor="@color/rentify_text_primary"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:textColor="@color/rentify_text"
+        android:textSize="18sp" />
 
     <TextView
         android:layout_width="match_parent"
@@ -24,52 +23,20 @@
         android:textColor="@color/rentify_text_secondary"
         android:textSize="13sp" />
 
-    <!-- Building Selection -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilDialogBuilding"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+    <com.rentify.app.core.ui.component.RentifyDropdownField
+        android:id="@+id/actvDialogBuilding"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_ml"
+        app:hint="Chọn tòa nhà" />
+
+    <com.rentify.app.core.ui.component.RentifyTextField
+        android:id="@+id/etDialogPeriod"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_md"
-        android:hint="Chọn tòa nhà"
-        app:boxCornerRadiusBottomEnd="12dp"
-        app:boxCornerRadiusBottomStart="12dp"
-        app:boxCornerRadiusTopEnd="12dp"
-        app:boxCornerRadiusTopStart="12dp"
-        app:boxStrokeColor="@color/rentify_primary">
-
-        <AutoCompleteTextView
-            android:id="@+id/actvDialogBuilding"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/be_vietnam_pro"
-            android:inputType="none"
-            android:textColor="@color/rentify_text_primary"
-            android:textSize="14sp" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <!-- Period Selection -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilDialogPeriod"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_smd"
-        android:hint="Kỳ lập hóa đơn (YYYY-MM)"
-        app:boxCornerRadiusBottomEnd="12dp"
-        app:boxCornerRadiusBottomStart="12dp"
-        app:boxCornerRadiusTopEnd="12dp"
-        app:boxCornerRadiusTopStart="12dp"
-        app:boxStrokeColor="@color/rentify_primary">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etDialogPeriod"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/be_vietnam_pro"
-            android:textColor="@color/rentify_text_primary"
-            android:textSize="14sp" />
-    </com.google.android.material.textfield.TextInputLayout>
+        android:imeOptions="actionDone"
+        android:inputType="text"
+        app:hint="Kỳ lập hóa đơn (YYYY-MM)" />
 
 </LinearLayout>
-

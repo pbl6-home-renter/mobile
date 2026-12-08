@@ -181,19 +181,19 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
         val dialogBinding = DialogUpdateIssueBinding.inflate(LayoutInflater.from(this))
         dialogBinding.tvDialogTitle.text = "Tiếp nhận xử lý sự cố"
         dialogBinding.tvDialogSubtitle.text = "Phân công thợ sửa chữa hoặc ghi chú kế hoạch kiểm tra sự cố."
-        dialogBinding.tilRepairCost.visibility = View.GONE
+        dialogBinding.etRepairCost.visibility = View.GONE
 
         AlertDialog.Builder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Tiếp nhận") { _, _ ->
-                val assignedTo = dialogBinding.etAssignedTo.text?.toString()?.trim()
-                val note = dialogBinding.etResolutionNote.text?.toString()?.trim()
+                val assignedTo = dialogBinding.etAssignedTo.text.trim()
+                val note = dialogBinding.etResolutionNote.text.trim()
 
                 issueViewModel.updateIssueStatus(
                     issueId = detail.id,
                     status = "in_progress",
-                    assignedTo = if (!assignedTo.isNullOrBlank()) assignedTo else null,
-                    resolutionNote = if (!note.isNullOrBlank()) note else null
+                    assignedTo = assignedTo.ifBlank { null },
+                    resolutionNote = note.ifBlank { null }
                 )
             }
             .setNegativeButton("Đóng", null)
@@ -204,21 +204,21 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
         val dialogBinding = DialogUpdateIssueBinding.inflate(LayoutInflater.from(this))
         dialogBinding.tvDialogTitle.text = "Cập nhật tiến độ xử lý"
         dialogBinding.tvDialogSubtitle.text = "Cập nhật thông tin thợ phụ trách và ghi chú tiến độ mới nhất."
-        dialogBinding.tilRepairCost.visibility = View.GONE
-        dialogBinding.etAssignedTo.setText(detail.assignedTo ?: "")
-        dialogBinding.etResolutionNote.setText(detail.resolutionNote ?: "")
+        dialogBinding.etRepairCost.visibility = View.GONE
+        dialogBinding.etAssignedTo.text = detail.assignedTo ?: ""
+        dialogBinding.etResolutionNote.text = detail.resolutionNote ?: ""
 
         AlertDialog.Builder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Lưu cập nhật") { _, _ ->
-                val assignedTo = dialogBinding.etAssignedTo.text?.toString()?.trim()
-                val note = dialogBinding.etResolutionNote.text?.toString()?.trim()
+                val assignedTo = dialogBinding.etAssignedTo.text.trim()
+                val note = dialogBinding.etResolutionNote.text.trim()
 
                 issueViewModel.updateIssueStatus(
                     issueId = detail.id,
                     status = "in_progress",
-                    assignedTo = if (!assignedTo.isNullOrBlank()) assignedTo else null,
-                    resolutionNote = if (!note.isNullOrBlank()) note else null
+                    assignedTo = assignedTo.ifBlank { null },
+                    resolutionNote = note.ifBlank { null }
                 )
             }
             .setNegativeButton("Đóng", null)
@@ -229,23 +229,23 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
         val dialogBinding = DialogUpdateIssueBinding.inflate(LayoutInflater.from(this))
         dialogBinding.tvDialogTitle.text = "Nghiệm thu & Hoàn tất sự cố"
         dialogBinding.tvDialogSubtitle.text = "Xác nhận sự cố đã được sửa chữa xong, nhập chi phí và ghi chú xử lý."
-        dialogBinding.etAssignedTo.setText(detail.assignedTo ?: "")
-        dialogBinding.etResolutionNote.setText(detail.resolutionNote ?: "")
+        dialogBinding.etAssignedTo.text = detail.assignedTo ?: ""
+        dialogBinding.etResolutionNote.text = detail.resolutionNote ?: ""
 
         AlertDialog.Builder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Hoàn tất") { _, _ ->
-                val assignedTo = dialogBinding.etAssignedTo.text?.toString()?.trim()
-                val costStr = dialogBinding.etRepairCost.text?.toString()?.trim() ?: ""
+                val assignedTo = dialogBinding.etAssignedTo.text.trim()
+                val costStr = dialogBinding.etRepairCost.text.trim()
                 val repairCost = costStr.toLongOrNull()
-                val note = dialogBinding.etResolutionNote.text?.toString()?.trim()
+                val note = dialogBinding.etResolutionNote.text.trim()
 
                 issueViewModel.updateIssueStatus(
                     issueId = detail.id,
                     status = "resolved",
-                    assignedTo = if (!assignedTo.isNullOrBlank()) assignedTo else null,
+                    assignedTo = assignedTo.ifBlank { null },
                     repairCost = repairCost,
-                    resolutionNote = if (!note.isNullOrBlank()) note else null
+                    resolutionNote = note.ifBlank { null }
                 )
             }
             .setNegativeButton("Đóng", null)

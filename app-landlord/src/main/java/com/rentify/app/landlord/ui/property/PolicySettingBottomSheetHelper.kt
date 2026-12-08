@@ -5,16 +5,15 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.rentify.app.core.network.dto.billing.BillingSettingResponseDto
 import com.rentify.app.core.network.dto.billing.RateItemDto
+import com.rentify.app.core.ui.component.RentifyDropdownField
+import com.rentify.app.core.ui.component.RentifyTextField
 import com.rentify.app.core.ui.extension.showMessage
 import com.rentify.app.landlord.R
 import java.text.NumberFormat
@@ -73,10 +72,8 @@ object PolicySettingBottomSheetHelper {
         var billingUnitCode: String,
         val tvTitle: TextView,
         val btnRemove: MaterialButton,
-        val tilName: TextInputLayout,
-        val etName: TextInputEditText,
-        val tilPrice: TextInputLayout,
-        val etPrice: TextInputEditText
+        val etName: RentifyTextField,
+        val etPrice: RentifyTextField
     )
 
     fun showRatePoliciesSheet(
@@ -119,13 +116,11 @@ object PolicySettingBottomSheetHelper {
             val blockView = LayoutInflater.from(context).inflate(R.layout.item_rate_policy_block, container, false)
             val tvTitle = blockView.findViewById<TextView>(R.id.tvRateBlockTitle)
             val btnRemove = blockView.findViewById<MaterialButton>(R.id.btnRemoveRateBlock)
-            val actvType = blockView.findViewById<AutoCompleteTextView>(R.id.actvServiceType)
-            val tilName = blockView.findViewById<TextInputLayout>(R.id.tilServiceName)
-            val etName = blockView.findViewById<TextInputEditText>(R.id.etServiceName)
-            val actvKind = blockView.findViewById<AutoCompleteTextView>(R.id.actvRateKind)
-            val actvUnit = blockView.findViewById<AutoCompleteTextView>(R.id.actvBillingUnit)
-            val tilPrice = blockView.findViewById<TextInputLayout>(R.id.tilUnitPrice)
-            val etPrice = blockView.findViewById<TextInputEditText>(R.id.etUnitPrice)
+            val actvType = blockView.findViewById<RentifyDropdownField>(R.id.actvServiceType)
+            val etName = blockView.findViewById<RentifyTextField>(R.id.etServiceName)
+            val actvKind = blockView.findViewById<RentifyDropdownField>(R.id.actvRateKind)
+            val actvUnit = blockView.findViewById<RentifyDropdownField>(R.id.actvBillingUnit)
+            val etPrice = blockView.findViewById<RentifyTextField>(R.id.etUnitPrice)
 
             val safeKind = if (prefill.rateKind == "tiered") "flat" else prefill.rateKind
             val holder = BlockHolder(
@@ -135,9 +130,7 @@ object PolicySettingBottomSheetHelper {
                 billingUnitCode = prefill.billingUnit,
                 tvTitle = tvTitle,
                 btnRemove = btnRemove,
-                tilName = tilName,
                 etName = etName,
-                tilPrice = tilPrice,
                 etPrice = etPrice
             )
 
@@ -159,40 +152,40 @@ object PolicySettingBottomSheetHelper {
             val initUnitOpt = BILLING_UNITS.firstOrNull { it.code == prefill.billingUnit } ?: BILLING_UNITS.first()
             actvUnit.setText(initUnitOpt.label, false)
 
-            etName.setText(prefill.name)
+            etName.text = prefill.name
             val cleanPrice = prefill.unitPrice?.substringBefore(".") ?: "0"
-            etPrice.setText(cleanPrice)
+            etPrice.text = cleanPrice
 
             actvType.setOnItemClickListener { _, _, position, _ ->
                 val selected = SERVICE_TYPES.getOrNull(position) ?: return@setOnItemClickListener
                 holder.typeCode = selected.code
                 when (selected.code) {
                     "electricity" -> {
-                        if (etName.text.isNullOrBlank()) etName.setText("Tiền điện sinh hoạt")
+                        if (etName.text.isBlank()) etName.text = "Tiền điện sinh hoạt"
                         holder.billingUnitCode = "kwh"
                         actvUnit.setText("kWh", false)
                     }
                     "water" -> {
-                        if (etName.text.isNullOrBlank()) etName.setText("Tiền nước sinh hoạt")
+                        if (etName.text.isBlank()) etName.text = "Tiền nước sinh hoạt"
                         holder.billingUnitCode = "m3"
                         actvUnit.setText("m³", false)
                     }
                     "wifi" -> {
-                        if (etName.text.isNullOrBlank()) etName.setText("Internet / Wifi")
+                        if (etName.text.isBlank()) etName.text = "Internet / Wifi"
                         holder.rateKindCode = "fixed_per_period"
                         actvKind.setText("Cố định theo kỳ", false)
                         holder.billingUnitCode = "room"
                         actvUnit.setText("phòng", false)
                     }
                     "cleaning" -> {
-                        if (etName.text.isNullOrBlank()) etName.setText("Phí vệ sinh / rác")
+                        if (etName.text.isBlank()) etName.text = "Phí vệ sinh / rác"
                         holder.rateKindCode = "per_head"
                         actvKind.setText("Theo người", false)
                         holder.billingUnitCode = "person"
                         actvUnit.setText("người", false)
                     }
                     "parking" -> {
-                        if (etName.text.isNullOrBlank()) etName.setText("Phí gửi xe")
+                        if (etName.text.isBlank()) etName.text = "Phí gửi xe"
                         holder.rateKindCode = "per_vehicle"
                         actvKind.setText("Theo số xe", false)
                         holder.billingUnitCode = "vehicle"
@@ -266,21 +259,20 @@ object PolicySettingBottomSheetHelper {
         btnSave.setOnClickListener {
             val collected = mutableListOf<RateItemDto>()
             for (h in holders) {
-                val name = h.etName.text?.toString()?.trim().orEmpty()
+                val name = h.etName.text.trim()
                 if (name.isEmpty()) {
-                    h.tilName.error = "Nhập tên dịch vụ"
+                    h.etName.setError("Nhập tên dịch vụ")
                     return@setOnClickListener
                 } else {
-                    h.tilName.error = null
+                    h.etName.setError(null)
                 }
 
-                val priceRaw = h.etPrice.text?.toString()?.trim().orEmpty()
-                val priceLong = priceRaw.toLongOrNull()
+                val priceLong = h.etPrice.text.trim().toLongOrNull()
                 if (priceLong == null || priceLong < 0L) {
-                    h.tilPrice.error = "Nhập đơn giá hợp lệ"
+                    h.etPrice.setError("Nhập đơn giá hợp lệ")
                     return@setOnClickListener
                 } else {
-                    h.tilPrice.error = null
+                    h.etPrice.setError(null)
                 }
 
                 collected.add(
@@ -319,17 +311,15 @@ object PolicySettingBottomSheetHelper {
         val sheetView = LayoutInflater.from(context).inflate(R.layout.bottom_sheet_billing_settings, null)
         dialog.setContentView(sheetView)
 
-        val tilDueDay = sheetView.findViewById<TextInputLayout>(R.id.tilPaymentDueDay)
-        val etDueDay = sheetView.findViewById<TextInputEditText>(R.id.etPaymentDueDay)
-        val tilRemindDay = sheetView.findViewById<TextInputLayout>(R.id.tilRemindDay)
-        val etRemindDay = sheetView.findViewById<TextInputEditText>(R.id.etRemindDay)
+        val etDueDay = sheetView.findViewById<RentifyTextField>(R.id.etPaymentDueDay)
+        val etRemindDay = sheetView.findViewById<RentifyTextField>(R.id.etRemindDay)
         val cbBot = sheetView.findViewById<MaterialCheckBox>(R.id.cbBotEnabled)
         val btnInherit = sheetView.findViewById<MaterialButton>(R.id.btnInheritBuildingBilling)
         val btnCancel = sheetView.findViewById<MaterialButton>(R.id.btnCancelBillingSetting)
         val btnSave = sheetView.findViewById<MaterialButton>(R.id.btnSaveBillingSetting)
 
-        etDueDay.setText((currentSetting?.paymentDueDay ?: 5).toString())
-        etRemindDay.setText(currentSetting?.remindDay?.toString() ?: "")
+        etDueDay.text = (currentSetting?.paymentDueDay ?: 5).toString()
+        etRemindDay.text = currentSetting?.remindDay?.toString() ?: ""
         cbBot.isChecked = currentSetting?.botEnabled ?: true
 
         if (canInheritBuilding && onInheritBuilding != null) {
@@ -347,26 +337,26 @@ object PolicySettingBottomSheetHelper {
         }
 
         btnSave.setOnClickListener {
-            val dueDay = etDueDay.text?.toString()?.trim()?.toIntOrNull()
+            val dueDay = etDueDay.text.trim().toIntOrNull()
             if (dueDay == null || dueDay !in 1..28) {
-                tilDueDay.error = "Vui lòng nhập ngày từ 1 đến 28"
+                etDueDay.setError("Vui lòng nhập ngày từ 1 đến 28")
                 return@setOnClickListener
             } else {
-                tilDueDay.error = null
+                etDueDay.setError(null)
             }
 
-            val remindRaw = etRemindDay.text?.toString()?.trim().orEmpty()
+            val remindRaw = etRemindDay.text.trim()
             val remindDay: Int? = if (remindRaw.isEmpty()) {
                 null
             } else {
                 val parsed = remindRaw.toIntOrNull()
                 if (parsed == null || parsed !in 1..28) {
-                    tilRemindDay.error = "Ngày nhắc nộp phải từ 1 đến 28"
+                    etRemindDay.setError("Ngày nhắc nộp phải từ 1 đến 28")
                     return@setOnClickListener
                 }
                 parsed
             }
-            tilRemindDay.error = null
+            etRemindDay.setError(null)
 
             onSave(dueDay, remindDay, cbBot.isChecked)
             dialog.dismiss()

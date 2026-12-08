@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.contract
 
+import com.rentify.app.core.ui.component.RentifyTextField
 import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
 import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
@@ -13,7 +14,6 @@ import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -22,8 +22,6 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.rentify.app.core.network.dto.contract.ContractDetailResponseDto
 import com.rentify.app.core.network.dto.contract.ContractMemberAddRequestDto
 import com.rentify.app.core.network.dto.contract.ContractMemberLeaveRequestDto
@@ -44,6 +42,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.rentify.app.landlord.ui.common.StatusPalette
+import com.rentify.app.core.ui.component.RentifyDropdownField
 
 class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDetailBinding>(
     ActivityLandlordContractDetailBinding::inflate
@@ -366,21 +365,21 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_edit_contract, null)
         dialog.setContentView(sheetView)
 
-        val etVehicle = sheetView.findViewById<TextInputEditText>(R.id.etEditVehicleCount)
-        val etNote = sheetView.findViewById<TextInputEditText>(R.id.etEditContractNote)
+        val etVehicle = sheetView.findViewById<RentifyTextField>(R.id.etEditVehicleCount)
+        val etNote = sheetView.findViewById<RentifyTextField>(R.id.etEditContractNote)
         val btnCancel = sheetView.findViewById<MaterialButton>(R.id.btnCancelEditContract)
         val btnSave = sheetView.findViewById<MaterialButton>(R.id.btnSaveEditContract)
 
-        etVehicle.setText((contract.vehicleCount ?: 0).toString())
-        etNote.setText(contract.description ?: "")
+        etVehicle.text = (contract.vehicleCount ?: 0).toString()
+        etNote.text = contract.description ?: ""
 
         btnCancel.setOnClickListener {
             dialog.dismiss()
         }
 
         btnSave.setOnClickListener {
-            val vehicleCount = etVehicle.text?.toString()?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0
-            val description = etNote.text?.toString()?.trim()
+            val vehicleCount = etVehicle.text.trim().toIntOrNull()?.coerceAtLeast(0) ?: 0
+            val description = etNote.text.trim()
             viewModel.updateContract(contractId, vehicleCount, description)
             dialog.dismiss()
         }
@@ -440,19 +439,19 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_add_member, null)
         dialog.setContentView(sheetView)
 
-        val etName = sheetView.findViewById<TextInputEditText>(R.id.etMemberName)
-        val etPhone = sheetView.findViewById<TextInputEditText>(R.id.etMemberPhone)
-        val etJoinedAt = sheetView.findViewById<TextInputEditText>(R.id.etMemberJoinedAt)
+        val etName = sheetView.findViewById<RentifyTextField>(R.id.etMemberName)
+        val etPhone = sheetView.findViewById<RentifyTextField>(R.id.etMemberPhone)
+        val etJoinedAt = sheetView.findViewById<RentifyTextField>(R.id.etMemberJoinedAt)
         val btnSubmit = sheetView.findViewById<Button>(R.id.btnSubmitAddMember)
         val pbLoading = sheetView.findViewById<ProgressBar>(R.id.pbAddMemberLoading)
 
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-        etJoinedAt.setText(today)
+        etJoinedAt.text = today
 
         btnSubmit.setOnClickListener {
-            val name = etName.text?.toString()?.trim() ?: ""
-            val phone = etPhone.text?.toString()?.trim() ?: ""
-            val joinedAt = etJoinedAt.text?.toString()?.trim() ?: ""
+            val name = etName.text.trim()
+            val phone = etPhone.text.trim()
+            val joinedAt = etJoinedAt.text.trim()
 
             if (name.isEmpty() || joinedAt.isEmpty()) {
                 dialog.showMessage("Vui lòng nhập họ tên và ngày vào ở")
@@ -494,61 +493,58 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_deposit_settlement, null)
         dialog.setContentView(sheetView)
 
-        val etDeposit = sheetView.findViewById<TextInputEditText>(R.id.etOriginalDeposit)
-        val etDeductions = sheetView.findViewById<TextInputEditText>(R.id.etDeductionsAmount)
-        val etReason = sheetView.findViewById<TextInputEditText>(R.id.etDeductionsReason)
-        val etRefund = sheetView.findViewById<TextInputEditText>(R.id.etRefundAmount)
-        val actvPayment = sheetView.findViewById<AutoCompleteTextView>(R.id.actvPaymentMethod)
+        val etDeposit = sheetView.findViewById<RentifyTextField>(R.id.etOriginalDeposit)
+        val etDeductions = sheetView.findViewById<RentifyTextField>(R.id.etDeductionsAmount)
+        val etReason = sheetView.findViewById<RentifyTextField>(R.id.etDeductionsReason)
+        val etRefund = sheetView.findViewById<RentifyTextField>(R.id.etRefundAmount)
+        val actvPayment = sheetView.findViewById<RentifyDropdownField>(R.id.actvPaymentMethod)
         val layoutBankFields = sheetView.findViewById<LinearLayout>(R.id.layoutRefundBankFields)
-        val tilBankCode = sheetView.findViewById<TextInputLayout>(R.id.tilRefundBankCode)
-        val etBankCode = sheetView.findViewById<TextInputEditText>(R.id.etRefundBankCode)
-        val tilAccNumber = sheetView.findViewById<TextInputLayout>(R.id.tilRefundAccountNumber)
-        val etAccNumber = sheetView.findViewById<TextInputEditText>(R.id.etRefundAccountNumber)
-        val tilAccHolder = sheetView.findViewById<TextInputLayout>(R.id.tilRefundAccountHolder)
-        val etAccHolder = sheetView.findViewById<TextInputEditText>(R.id.etRefundAccountHolder)
-        val etNote = sheetView.findViewById<TextInputEditText>(R.id.etSettlementNote)
+        val etBankCode = sheetView.findViewById<RentifyTextField>(R.id.etRefundBankCode)
+        val etAccNumber = sheetView.findViewById<RentifyTextField>(R.id.etRefundAccountNumber)
+        val etAccHolder = sheetView.findViewById<RentifyTextField>(R.id.etRefundAccountHolder)
+        val etNote = sheetView.findViewById<RentifyTextField>(R.id.etSettlementNote)
         val btnSubmit = sheetView.findViewById<Button>(R.id.btnSubmitSettlement)
         val pbLoading = sheetView.findViewById<ProgressBar>(R.id.pbSettlementLoading)
 
-        etDeposit.setText(contract.depositAmount.toLong().toString())
-        etRefund.setText(contract.depositAmount.toLong().toString())
+        etDeposit.text = contract.depositAmount.toLong().toString()
+        etDeductions.text = "0"
+        etRefund.text = contract.depositAmount.toLong().toString()
 
         val paymentOptions = listOf("Tiền mặt" to "CASH", "Chuyển khoản" to "BANK_TRANSFER")
         var selectedPaymentMethod = "CASH"
-        val paymentAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, paymentOptions.map { it.first })
-        actvPayment.setAdapter(paymentAdapter)
-        actvPayment.setText(paymentOptions[0].first, false)
+        actvPayment.setItems(paymentOptions.map { it.first })
+        actvPayment.text = paymentOptions[0].first
         actvPayment.setOnItemClickListener { _, _, position, _ ->
             selectedPaymentMethod = paymentOptions.getOrNull(position)?.second ?: "CASH"
             layoutBankFields.visibility = if (selectedPaymentMethod == "BANK_TRANSFER") View.VISIBLE else View.GONE
         }
 
         btnSubmit.setOnClickListener {
-            val deposit = etDeposit.text?.toString()?.trim()?.toDoubleOrNull() ?: contract.depositAmount
-            val deductions = etDeductions.text?.toString()?.trim()?.toDoubleOrNull() ?: 0.0
-            val reason = etReason.text?.toString()?.trim()?.takeIf { it.isNotEmpty() } ?: "Khấu trừ chi phí phát sinh"
-            val refund = etRefund.text?.toString()?.trim()?.toDoubleOrNull() ?: (deposit - deductions)
-            val note = etNote.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val deposit = etDeposit.text.trim().toDoubleOrNull() ?: contract.depositAmount
+            val deductions = etDeductions.text.trim().toDoubleOrNull() ?: 0.0
+            val reason = etReason.text.trim().takeIf { it.isNotEmpty() } ?: "Khấu trừ chi phí phát sinh"
+            val refund = etRefund.text.trim().toDoubleOrNull() ?: (deposit - deductions)
+            val note = etNote.text.trim().takeIf { it.isNotEmpty() }
 
             val payoutAccount: DepositSettlementPayoutAccountDto? = if (selectedPaymentMethod == "BANK_TRANSFER") {
-                val bankCode = etBankCode.text?.toString()?.trim().orEmpty()
-                val accNumber = etAccNumber.text?.toString()?.trim().orEmpty()
-                val accHolder = etAccHolder.text?.toString()?.trim()?.uppercase().orEmpty()
+                val bankCode = etBankCode.text.trim()
+                val accNumber = etAccNumber.text.trim()
+                val accHolder = etAccHolder.text.trim().uppercase()
 
                 if (bankCode.isEmpty()) {
-                    tilBankCode.error = "Vui lòng nhập mã ngân hàng"
+                    etBankCode.setError("Vui lòng nhập mã ngân hàng")
                     return@setOnClickListener
-                } else tilBankCode.error = null
+                } else etBankCode.setError(null)
 
                 if (accNumber.isEmpty()) {
-                    tilAccNumber.error = "Vui lòng nhập số tài khoản"
+                    etAccNumber.setError("Vui lòng nhập số tài khoản")
                     return@setOnClickListener
-                } else tilAccNumber.error = null
+                } else etAccNumber.setError(null)
 
                 if (accHolder.isEmpty()) {
-                    tilAccHolder.error = "Vui lòng nhập tên chủ tài khoản"
+                    etAccHolder.setError("Vui lòng nhập tên chủ tài khoản")
                     return@setOnClickListener
-                } else tilAccHolder.error = null
+                } else etAccHolder.setError(null)
 
                 DepositSettlementPayoutAccountDto(
                     bankCode = bankCode,

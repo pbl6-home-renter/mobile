@@ -1,13 +1,17 @@
 package com.rentify.app.landlord.ui.contract
 
 import android.app.DatePickerDialog
+import android.content.res.ColorStateList
 import android.view.View
 import android.widget.ArrayAdapter
+import androidx.core.content.ContextCompat
 import androidx.activity.viewModels
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.contract.ContractCreateRequestDto
 import com.rentify.app.core.network.dto.room.RoomMyListResponseDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
+import com.rentify.app.core.ui.component.RentifyTextField
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.extension.showSuccess
@@ -46,6 +50,9 @@ class CreateContractActivity : BaseActivity<ActivityCreateContractBinding>(
             finish()
         }
 
+        binding.etVehicleCount.text = "1"
+        binding.cardRoom.alpha = DISABLED_ALPHA
+
         setupDropdowns()
         setupDatePickers()
 
@@ -57,28 +64,48 @@ class CreateContractActivity : BaseActivity<ActivityCreateContractBinding>(
     }
 
     private fun setupDropdowns() {
+        binding.cardBuilding.setOnClickListener { binding.actvBuilding.showDropDown() }
+        binding.actvBuilding.setOnClickListener { binding.actvBuilding.showDropDown() }
+        binding.cardRoom.setOnClickListener {
+            if (binding.actvRoom.isEnabled) binding.actvRoom.showDropDown()
+        }
+        binding.actvRoom.setOnClickListener {
+            if (binding.actvRoom.isEnabled) binding.actvRoom.showDropDown()
+        }
+
         binding.actvBuilding.setOnItemClickListener { _, _, position, _ ->
             val building = buildingsList.getOrNull(position) ?: return@setOnItemClickListener
             selectedRoomId = null
             binding.actvRoom.setText("", false)
             binding.actvRoom.isEnabled = true
+            binding.cardRoom.alpha = 1f
             roomViewModel.loadRooms(buildingId = building.id, status = "available")
         }
 
         binding.actvRoom.setOnItemClickListener { _, _, position, _ ->
             val room = roomsList.getOrNull(position) ?: return@setOnItemClickListener
             selectedRoomId = room.id
-            binding.etRentPrice.setText(room.rentPrice.toString())
-            binding.etDepositAmount.setText(room.rentPrice.toString())
+            clearRoomError()
+            binding.etRentPrice.text = room.rentPrice.toString()
+            binding.etDepositAmount.text = room.rentPrice.toString()
         }
     }
 
     private fun setupDatePickers() {
-        binding.etStartDate.setOnClickListener {
-            showDatePicker { dateStr -> binding.etStartDate.setText(dateStr) }
-        }
-        binding.etEndDate.setOnClickListener {
-            showDatePicker { dateStr -> binding.etEndDate.setText(dateStr) }
+        bindDateField(binding.etStartDate)
+        bindDateField(binding.etEndDate)
+    }
+
+    private fun bindDateField(field: RentifyTextField) {
+        field.editText.apply {
+            isFocusable = false
+            isCursorVisible = false
+            setOnClickListener {
+                showDatePicker { dateStr ->
+                    field.text = dateStr
+                    field.setError(null)
+                }
+            }
         }
     }
 
@@ -150,61 +177,58 @@ class CreateContractActivity : BaseActivity<ActivityCreateContractBinding>(
     private fun submitContract() {
         val roomId = selectedRoomId
         if (roomId.isNullOrEmpty()) {
-            binding.tilRoom.error = "Vui lòng chọn phòng trống"
+            binding.cardRoom.setStrokeColor(
+                ColorStateList.valueOf(ContextCompat.getColor(this, CoreUiR.color.rentify_error))
+            )
+            binding.tvRoomError.text = "Vui lòng chọn phòng trống"
+            binding.tvRoomError.visibility = View.VISIBLE
             return
-        } else {
-            binding.tilRoom.error = null
         }
+        clearRoomError()
 
-        val tenantName = binding.etTenantName.text?.toString()?.trim() ?: ""
+        val tenantName = binding.etTenantName.text.trim()
         if (tenantName.isEmpty()) {
-            binding.tilTenantName.error = "Vui lòng nhập họ tên người thuê"
+            binding.etTenantName.setError("Vui lòng nhập họ tên người thuê")
             return
-        } else {
-            binding.tilTenantName.error = null
         }
+        binding.etTenantName.setError(null)
 
-        val tenantPhone = binding.etTenantPhone.text?.toString()?.trim() ?: ""
+        val tenantPhone = binding.etTenantPhone.text.trim()
         if (tenantPhone.isEmpty()) {
-            binding.tilTenantPhone.error = "Vui lòng nhập số điện thoại"
+            binding.etTenantPhone.setError("Vui lòng nhập số điện thoại")
             return
-        } else {
-            binding.tilTenantPhone.error = null
         }
+        binding.etTenantPhone.setError(null)
 
-        val rentPrice = binding.etRentPrice.text?.toString()?.trim()?.toDoubleOrNull()
+        val rentPrice = binding.etRentPrice.text.trim().toDoubleOrNull()
         if (rentPrice == null || rentPrice < 0) {
-            binding.tilRentPrice.error = "Vui lòng nhập giá thuê hợp lệ"
+            binding.etRentPrice.setError("Vui lòng nhập giá thuê hợp lệ")
             return
-        } else {
-            binding.tilRentPrice.error = null
         }
+        binding.etRentPrice.setError(null)
 
-        val depositAmount = binding.etDepositAmount.text?.toString()?.trim()?.toDoubleOrNull()
+        val depositAmount = binding.etDepositAmount.text.trim().toDoubleOrNull()
         if (depositAmount == null || depositAmount < 0) {
-            binding.tilDepositAmount.error = "Vui lòng nhập tiền cọc hợp lệ"
+            binding.etDepositAmount.setError("Vui lòng nhập tiền cọc hợp lệ")
             return
-        } else {
-            binding.tilDepositAmount.error = null
         }
+        binding.etDepositAmount.setError(null)
 
-        val startDate = binding.etStartDate.text?.toString()?.trim() ?: ""
+        val startDate = binding.etStartDate.text.trim()
         if (startDate.isEmpty()) {
-            binding.tilStartDate.error = "Vui lòng chọn ngày bắt đầu"
+            binding.etStartDate.setError("Vui lòng chọn ngày bắt đầu")
             return
-        } else {
-            binding.tilStartDate.error = null
         }
+        binding.etStartDate.setError(null)
 
-        val endDate = binding.etEndDate.text?.toString()?.trim() ?: ""
+        val endDate = binding.etEndDate.text.trim()
         if (endDate.isEmpty()) {
-            binding.tilEndDate.error = "Vui lòng chọn ngày kết thúc"
+            binding.etEndDate.setError("Vui lòng chọn ngày kết thúc")
             return
-        } else {
-            binding.tilEndDate.error = null
         }
+        binding.etEndDate.setError(null)
 
-        val vehicleCount = binding.etVehicleCount.text?.toString()?.trim()?.toIntOrNull() ?: 1
+        val vehicleCount = binding.etVehicleCount.text.trim().toIntOrNull() ?: 1
 
         val request = ContractCreateRequestDto(
             roomId = roomId,
@@ -219,5 +243,15 @@ class CreateContractActivity : BaseActivity<ActivityCreateContractBinding>(
 
         contractViewModel.createContract(request)
     }
-}
 
+    private fun clearRoomError() {
+        binding.cardRoom.setStrokeColor(
+            ContextCompat.getColorStateList(this, CoreUiR.color.sl_textfield_card_stroke)
+        )
+        binding.tvRoomError.visibility = View.GONE
+    }
+
+    private companion object {
+        const val DISABLED_ALPHA = 0.5f
+    }
+}
