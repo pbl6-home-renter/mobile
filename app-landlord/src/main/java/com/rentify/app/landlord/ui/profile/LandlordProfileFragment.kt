@@ -6,12 +6,13 @@ import android.net.Uri
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.rentify.app.core.network.dto.user.PayoutAccountDto
+import com.rentify.app.core.network.dto.payment.PaymentReceivingAccountDto
 import com.rentify.app.core.network.dto.user.UserCurrentResponseDto
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
@@ -22,6 +23,7 @@ import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.BottomSheetEditLandlordProfileBinding
+import com.rentify.app.landlord.databinding.BottomSheetReceivingAccountBinding
 import com.rentify.app.landlord.databinding.DialogChangePasswordBinding
 import com.rentify.app.landlord.databinding.FragmentLandlordProfileBinding
 import com.rentify.app.landlord.ui.notification.LandlordNotificationsActivity
@@ -35,6 +37,7 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
 
     private var listener: LandlordProfileListener? = null
     private var editProfileDialog: BottomSheetDialog? = null
+    private var receivingAccountDialog: BottomSheetDialog? = null
     private var changePasswordDialog: AlertDialog? = null
 
     private val viewModel: LandlordProfileViewModel by viewModels {
@@ -67,7 +70,13 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
 
         binding.btnEditProfileTop.setOnSingleClickListener { showEditProfileBottomSheet() }
         binding.btnEditProfile.setOnSingleClickListener { showEditProfileBottomSheet() }
-        binding.cardPayoutAccount.setOnSingleClickListener { showEditProfileBottomSheet() }
+        binding.cardPayoutAccount.setOnSingleClickListener {
+            if (viewModel.receivingAccountState.value is UiState.Error) {
+                viewModel.loadReceivingAccount()
+            } else {
+                showReceivingAccountBottomSheet()
+            }
+        }
 
         binding.btnChangeAvatar.setOnSingleClickListener {
             pickAvatarLauncher.launch("image/*")
@@ -102,6 +111,9 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
                     }
                 }
                 launch {
+                    viewModel.receivingAccountState.collect { state -> bindReceivingAccount(state) }
+                }
+                launch {
                     viewModel.events.collect { event -> handleEvent(event) }
                 }
             }
@@ -109,7 +121,7 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
     }
 
     private fun handleEvent(event: LandlordProfileEvent) {
-        val activeDialog = changePasswordDialog ?: editProfileDialog
+        val activeDialog = changePasswordDialog ?: editProfileDialog ?: receivingAccountDialog
         when (event) {
             is LandlordProfileEvent.ShowMessage -> showMessage(event.message)
             is LandlordProfileEvent.ShowSuccess -> showSuccess(event.message)
@@ -117,6 +129,10 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
             is LandlordProfileEvent.ProfileUpdated -> {
                 editProfileDialog?.dismiss()
                 editProfileDialog = null
+            }
+            is LandlordProfileEvent.ReceivingAccountSaved -> {
+                receivingAccountDialog?.dismiss()
+                receivingAccountDialog = null
             }
             is LandlordProfileEvent.PasswordChanged -> {
                 changePasswordDialog?.dismiss()
@@ -140,12 +156,15 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
             displayName = displayName,
             avatarUrl = user.avatarUrl
         )
+    }
 
-        val payout = user.payoutAccount
-        binding.tvPayoutSummary.text = if (payout != null && payout.bankCode.isNotBlank() && payout.accountNumber.isNotBlank()) {
-            getString(R.string.profile_payout_format, payout.bankCode, payout.accountNumber, payout.accountName)
-        } else {
-            getString(R.string.profile_payout_empty)
+    private fun bindReceivingAccount(state: UiState<PaymentReceivingAccountDto?>) {
+        binding.tvPayoutSummary.text = when (state) {
+            is UiState.Success -> state.data?.let {
+                getString(R.string.profile_payout_format, it.bankCode, it.accountNumber, it.accountName)
+            } ?: getString(R.string.profile_payout_empty)
+            is UiState.Error -> getString(R.string.profile_payout_load_error)
+            else -> getString(R.string.profile_payout_loading)
         }
     }
 
@@ -174,38 +193,50 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
         sheetBinding.etEditName.text = user?.name.orEmpty()
         sheetBinding.etEditPhone.text = user?.phone.orEmpty()
         sheetBinding.etEditEmail.text = user?.email.orEmpty()
-        sheetBinding.etBankCode.text = user?.payoutAccount?.bankCode.orEmpty()
-        sheetBinding.etAccountNumber.text = user?.payoutAccount?.accountNumber.orEmpty()
-        sheetBinding.etAccountName.text = user?.payoutAccount?.accountName.orEmpty()
-
         sheetBinding.btnSaveProfile.setOnSingleClickListener {
             val name = sheetBinding.etEditName.text.trim()
             val phone = sheetBinding.etEditPhone.text.trim()
-            val bankCode = sheetBinding.etBankCode.text.trim().uppercase()
-            val accountNumber = sheetBinding.etAccountNumber.text.trim()
-            val accountName = sheetBinding.etAccountName.text.trim().uppercase()
 
             if (name.isBlank() || phone.isBlank()) {
                 dialog.showMessage(getString(R.string.profile_name_phone_required))
                 return@setOnSingleClickListener
             }
 
-            val hasAnyBankField = bankCode.isNotBlank() || accountNumber.isNotBlank() || accountName.isNotBlank()
-            val payoutDto = if (hasAnyBankField) {
-                if (bankCode.isBlank() || accountNumber.isBlank() || accountName.isBlank()) {
-                    dialog.showMessage(getString(R.string.profile_payout_incomplete))
-                    return@setOnSingleClickListener
-                }
-                PayoutAccountDto(
-                    bankCode = bankCode,
-                    accountNumber = accountNumber,
-                    accountName = accountName
-                )
-            } else {
-                null
-            }
+            viewModel.updateProfile(name, phone)
+        }
 
-            viewModel.updateProfile(name, phone, payoutDto)
+        dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
+    }
+
+    private fun showReceivingAccountBottomSheet() {
+        val sheetBinding = BottomSheetReceivingAccountBinding.inflate(LayoutInflater.from(requireContext()))
+        val dialog = BottomSheetDialog(requireContext())
+        dialog.setContentView(sheetBinding.root)
+        dialog.setOnDismissListener { if (receivingAccountDialog === dialog) receivingAccountDialog = null }
+        receivingAccountDialog = dialog
+
+        val account = (viewModel.receivingAccountState.value as? UiState.Success)?.data
+        sheetBinding.etReceivingBankCode.text = account?.bankCode.orEmpty()
+        sheetBinding.etReceivingAccountNumber.text = account?.accountNumber.orEmpty()
+        sheetBinding.tvReceivingAccountName.isVisible = account != null
+        sheetBinding.tvReceivingAccountName.text = account?.let {
+            getString(R.string.profile_receiving_account_name, it.accountName)
+        }
+
+        sheetBinding.btnSaveReceivingAccount.setOnSingleClickListener {
+            val bankCode = sheetBinding.etReceivingBankCode.text.trim().uppercase()
+            val accountNumber = sheetBinding.etReceivingAccountNumber.text.trim()
+            sheetBinding.etReceivingBankCode.setError(
+                if (bankCode.isBlank()) getString(R.string.profile_receiving_bank_required) else null
+            )
+            sheetBinding.etReceivingAccountNumber.setError(
+                if (!ACCOUNT_NUMBER_REGEX.matches(accountNumber)) getString(R.string.profile_receiving_number_invalid) else null
+            )
+            if (bankCode.isBlank() || !ACCOUNT_NUMBER_REGEX.matches(accountNumber)) {
+                return@setOnSingleClickListener
+            }
+            viewModel.saveReceivingAccount(bankCode, accountNumber)
         }
 
         dialog.show()
@@ -235,6 +266,8 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
     }
 
     companion object {
+        private val ACCOUNT_NUMBER_REGEX = Regex("^[0-9]{6,20}$")
+
         fun newInstance(): LandlordProfileFragment = LandlordProfileFragment()
     }
 }

@@ -16,7 +16,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/be_vietnam_pro_medium"
-            android:text="Cập nhật hồ sơ &amp; Tài khoản nhận tiền"
+            android:text="Cập nhật hồ sơ"
             android:textColor="@color/rentify_text"
             android:textSize="18sp" />
 
@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_xs"
             android:fontFamily="@font/be_vietnam_pro"
-            android:text="Chỉnh sửa thông tin liên hệ và cấu hình tài khoản ngân hàng mặc định để nhận tiền thuê hoặc hoàn cọc."
+            android:text="Chỉnh sửa thông tin liên hệ của bạn."
             android:textColor="@color/rentify_text_secondary"
             android:textSize="13sp" />
 
@@ -55,42 +55,6 @@
             android:enabled="false"
             android:inputType="textEmailAddress"
             app:hint="Email (Không thể thay đổi)" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_ml"
-            android:fontFamily="@font/be_vietnam_pro_medium"
-            android:text="Tài khoản ngân hàng nhận tiền (Tùy chọn)"
-            android:textColor="@color/rentify_text"
-            android:textSize="14sp" />
-
-        <com.rentify.app.core.ui.component.RentifyTextField
-            android:id="@+id/etBankCode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_smd"
-            android:imeOptions="actionNext"
-            android:inputType="textCapCharacters"
-            app:hint="Mã ngân hàng (VD: VCB, MB, TCB, ACB)" />
-
-        <com.rentify.app.core.ui.component.RentifyTextField
-            android:id="@+id/etAccountNumber"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_smd"
-            android:imeOptions="actionNext"
-            android:inputType="number"
-            app:hint="Số tài khoản ngân hàng" />
-
-        <com.rentify.app.core.ui.component.RentifyTextField
-            android:id="@+id/etAccountName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_smd"
-            android:imeOptions="actionDone"
-            android:inputType="textCapCharacters"
-            app:hint="Tên chủ tài khoản (IN HOA KHÔNG DẤU)" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveProfile"

@@ -109,7 +109,6 @@
     <string name="profile_payout_empty">Chưa cấu hình tài khoản ngân hàng mặc định.</string>
     <string name="profile_avatar_read_error">Không thể đọc tệp ảnh</string>
     <string name="profile_name_phone_required">Vui lòng nhập đầy đủ Họ tên và Số điện thoại</string>
-    <string name="profile_payout_incomplete">Vui lòng nhập đủ Mã ngân hàng, Số tài khoản và Tên chủ tài khoản</string>
     <string name="profile_change_password_action">Đổi mật khẩu</string>
 
     <!-- Nhóm chat theo ngữ cảnh -->
@@ -143,4 +142,9 @@
     <string name="contract_empty_message">Nhấn “+ Tạo hợp đồng” để lập hợp đồng nháp mới cho phòng trống</string>
     <string name="invoice_empty_title">Không có hóa đơn nào</string>
     <string name="issue_empty_title">Không có sự cố nào cần xử lý</string>
+    <string name="profile_payout_loading">Đang tải tài khoản nhận tiền…</string>
+    <string name="profile_payout_load_error">Không tải được tài khoản nhận tiền. Chạm để thử lại.</string>
+    <string name="profile_receiving_account_name">Chủ tài khoản: %1$s</string>
+    <string name="profile_receiving_bank_required">Vui lòng nhập mã ngân hàng</string>
+    <string name="profile_receiving_number_invalid">Số tài khoản gồm 6–20 chữ số</string>
 </resources>

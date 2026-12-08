@@ -4,12 +4,13 @@ import androidx.lifecycle.viewModelScope
 import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.core.data.repository.user.UserRepository
 import com.rentify.app.core.network.adapter.NetworkResult
-import com.rentify.app.core.network.dto.user.PayoutAccountDto
+import com.rentify.app.core.network.dto.payment.PaymentReceivingAccountDto
 import com.rentify.app.core.network.dto.user.UserChangePasswordRequestDto
 import com.rentify.app.core.network.dto.user.UserCurrentResponseDto
 import com.rentify.app.core.ui.base.BaseViewModel
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.landlord.data.repository.LandlordMediaRepository
+import com.rentify.app.landlord.data.repository.LandlordPaymentRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -25,22 +26,68 @@ sealed interface LandlordProfileEvent {
     data class ShowError(val message: String) : LandlordProfileEvent
     object ProfileUpdated : LandlordProfileEvent
     object PasswordChanged : LandlordProfileEvent
+    object ReceivingAccountSaved : LandlordProfileEvent
 }
 
 class LandlordProfileViewModel(
     private val userRepository: UserRepository,
     private val mediaRepository: LandlordMediaRepository,
+    private val paymentRepository: LandlordPaymentRepository,
     private val tokenDataStore: TokenDataStore
 ) : BaseViewModel() {
 
     private val _profileState = MutableStateFlow<UiState<UserCurrentResponseDto>>(UiState.Loading)
     val profileState: StateFlow<UiState<UserCurrentResponseDto>> = _profileState.asStateFlow()
 
+    private val _receivingAccountState =
+        MutableStateFlow<UiState<PaymentReceivingAccountDto?>>(UiState.Loading)
+    val receivingAccountState: StateFlow<UiState<PaymentReceivingAccountDto?>> =
+        _receivingAccountState.asStateFlow()
+
     private val _events = MutableSharedFlow<LandlordProfileEvent>()
     val events: SharedFlow<LandlordProfileEvent> = _events.asSharedFlow()
 
     init {
         loadProfile()
+        loadReceivingAccount()
+    }
+
+    fun loadReceivingAccount() {
+        viewModelScope.launch {
+            when (val result = paymentRepository.getReceivingAccount()) {
+                is NetworkResult.Success -> _receivingAccountState.value = UiState.Success(result.data.data)
+                is NetworkResult.ApiError -> _receivingAccountState.value =
+                    UiState.Error(result.error?.message ?: "Không thể tải tài khoản nhận tiền")
+                is NetworkResult.NetworkError -> _receivingAccountState.value =
+                    UiState.Error("Lỗi kết nối mạng, vui lòng kiểm tra lại")
+                is NetworkResult.UnknownError -> _receivingAccountState.value =
+                    UiState.Error("Không thể tải tài khoản nhận tiền")
+            }
+        }
+    }
+
+    fun saveReceivingAccount(bankCode: String, accountNumber: String) {
+        viewModelScope.launch {
+            when (val result = paymentRepository.saveReceivingAccount(bankCode, accountNumber)) {
+                is NetworkResult.Success -> {
+                    _receivingAccountState.value = UiState.Success(result.data.data)
+                    _events.emit(LandlordProfileEvent.ReceivingAccountSaved)
+                    _events.emit(LandlordProfileEvent.ShowSuccess("Đã kích hoạt tài khoản nhận tiền"))
+                }
+                is NetworkResult.ApiError -> {
+                    _events.emit(LandlordProfileEvent.ShowError(receivingAccountErrorMessage(result.error?.code, result.error?.message)))
+                }
+                else -> _events.emit(LandlordProfileEvent.ShowError("Lỗi kết nối khi lưu tài khoản nhận tiền"))
+            }
+        }
+    }
+
+    private fun receivingAccountErrorMessage(code: String?, fallback: String?): String = when (code) {
+        "PAYMENT_ACCOUNT_UNAVAILABLE" -> "Không xác minh được tài khoản ngân hàng này"
+        "PAYMENT_ACCOUNT_ALREADY_ASSIGNED" -> "Tài khoản này đã được gán cho người dùng khác"
+        "DEPENDENCY_UNAVAILABLE" -> "Hệ thống thanh toán đang bận, vui lòng thử lại sau"
+        "ACCOUNT_LOCKED" -> "Tài khoản của bạn đang bị khóa"
+        else -> fallback ?: "Không thể lưu tài khoản nhận tiền"
     }
 
     fun loadProfile() {
@@ -61,9 +108,9 @@ class LandlordProfileViewModel(
         }
     }
 
-    fun updateProfile(name: String, phone: String, payoutAccount: PayoutAccountDto?) {
+    fun updateProfile(name: String, phone: String) {
         viewModelScope.launch {
-            when (val result = userRepository.updateCurrentUser(name, phone, payoutAccount)) {
+            when (val result = userRepository.updateCurrentUser(name, phone)) {
                 is NetworkResult.Success -> {
                     _events.emit(LandlordProfileEvent.ProfileUpdated)
                     _events.emit(LandlordProfileEvent.ShowSuccess("Cập nhật hồ sơ thành công"))

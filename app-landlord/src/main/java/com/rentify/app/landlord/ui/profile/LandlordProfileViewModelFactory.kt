@@ -6,9 +6,11 @@ import androidx.lifecycle.ViewModelProvider
 import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.core.data.repository.user.UserRepositoryImpl
 import com.rentify.app.core.network.api.MediaApiService
+import com.rentify.app.core.network.api.PaymentApiService
 import com.rentify.app.core.network.api.UserApiService
 import com.rentify.app.core.network.client.NetworkClient
 import com.rentify.app.landlord.data.repository.LandlordMediaRepositoryImpl
+import com.rentify.app.landlord.data.repository.LandlordPaymentRepositoryImpl
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
@@ -26,7 +28,10 @@ class LandlordProfileViewModelFactory(private val context: Context) : ViewModelP
                 NetworkClient.createService<MediaApiService>(tokenProvider = tokenProvider),
                 NetworkClient.createService<MediaApiService>(tokenProvider = { null })
             )
-            return LandlordProfileViewModel(userRepository, mediaRepository, tokenDataStore) as T
+            val paymentRepository = LandlordPaymentRepositoryImpl(
+                NetworkClient.createService<PaymentApiService>(tokenProvider = tokenProvider)
+            )
+            return LandlordProfileViewModel(userRepository, mediaRepository, paymentRepository, tokenDataStore) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }

@@ -11,6 +11,5 @@ data class UserCurrentResponseDto(
     @field:Json(name = "phone") val phone: String = "",
     @field:Json(name = "role") val role: String = "tenant",
     @field:Json(name = "status") val status: String = "active",
-    @field:Json(name = "avatarUrl") val avatarUrl: String? = null,
-    @field:Json(name = "payoutAccount") val payoutAccount: PayoutAccountDto? = null
+    @field:Json(name = "avatarUrl") val avatarUrl: String? = null
 )
