@@ -12,6 +12,9 @@
 
 ## 2. Quyết định
 <!-- Mới nhất ở trên. Mỗi mục 2–4 dòng -->
+### 2026-12-01 – Performance test backend bằng k6 trong `performance-test/`, chạy thẳng vào production
+- **Lý do:** Backend chưa có người dùng thật nên test trên `http://3.26.114.197/api/v1` cho số liệu sát thực tế nhất. Chọn k6 vì kịch bản viết bằng JavaScript, có dashboard realtime (`localhost:5665`) và tự xuất báo cáo HTML. Chỉ test API qua Gateway, không test app mobile.
+- Profile `load`, `stress`, `spike`, `soak` bắt buộc thêm `-ConfirmHeavy` để không chạy tải lớn khi chưa báo BE. Kịch bản ghi (tạo rồi hủy issue) mặc định tắt (`ENABLE_WRITES=1` mới bật).
 ### 2026-11-30 – Đưa phần FCM dùng chung lên `:core-ui` và triển khai push cho Tenant
 - **Lý do:** Landlord và tenant cần cùng cơ chế nhận push (đăng ký token, kênh thông báo, xin quyền, đọc gói tin, hiển thị, mở màn khi bấm) chỉ khác bảng dịch `messageKey` và màn đích. Gom phần chung vào `:core-ui` (package `push`) và để mỗi app chỉ giữ resolver, navigator và service con; Firebase Messaging khai báo một chỗ ở `:core-ui` (`api`) nên hai app dùng chung. Tenant chỉ đăng ký token, xin quyền và nhận push khi đã đăng nhập; khách chưa đăng nhập không nhận.
 - **Ảnh hưởng:** `:core-ui` thêm package `push` (`FcmPayload`, `NotificationChannels`, `PushNotificationPresenter`, `PushIntentReader`, `PushRegistration`, `BasePushMessagingService`, `PushSetup`, `NotificationPermissionRequester`), dependency `firebase-bom`/`firebase-messaging` và chuỗi tên kênh; `:app-landlord` gỡ dependency Firebase riêng và dùng lại các lớp chung; `:app-tenant` thêm package `push` (service, resolver, navigator), quyền `POST_NOTIFICATIONS`, service và `meta-data` trong manifest, hủy token khi đăng xuất. Chưa thử tenant trên máy thật vì chưa đăng nhập tài khoản tenant.
@@ -240,6 +243,8 @@
 
 ## 3. Vấn đề & lưu ý
 <!-- [MỞ] / [ĐÃ XỬ LÝ] -->
+- [MỞ] 2026-12-01 – Kết quả smoke test (1 người dùng) cho thấy `GET /buildings` đã ~800 ms (p95 1,9 s) và SLO đọc p95 < 500 ms chưa đạt ngay cả khi tải gần bằng 0. Máy chạy ở Việt Nam, server ở AWS Sydney nên có ~300 ms độ trễ mạng cộng vào mọi số liệu; báo cáo phải ghi rõ nơi chạy, hoặc chạy từ EC2 cùng vùng. Cần BE xem vì sao `GET /buildings` chậm.
+- [MỞ] 2026-12-01 – Chưa thể chạy tải thật (`load` trở lên) vì chờ BE: nới `RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_MAX`, `REFRESH_RATE_LIMIT_MAX` của Gateway hoặc whitelist IP máy test (nếu không sẽ bị 429 làm sai kết quả), cấp tài khoản test, tắt FCM/email thật khi test. S2–S6 chưa chạy thật vì thiếu tài khoản test.
 - [MỞ] 2026-11-30 – Backend tạo thông báo trong hộp thư (`issue.created` lúc 12:20) nhưng chưa đẩy FCM tới máy; gửi thử từ Firebase Console thì máy nhận. Chờ backend: cấu hình khóa service account của project `rentify-55dba`, gửi FCM dạng `data` only với khóa phẳng (`notificationId`, `type`, `title`, `body`, `messageKey`, `deepLink` và các id), chat gửi `conversationId`/`messageId`/`title`/`body`; bổ sung `messageKey` cho `invoice.issued` và `contract.*` (P12-03). Người thao tác không nhận push của chính mình, test cần tài khoản khác.
 - [MỞ] 2026-11-30 – FCM mới ở bước đăng ký token, chưa nhận/hiển thị thông báo (F2); backend chưa xác nhận gói tin FCM có khối `notification` hay chỉ `data` và đã có khóa Firebase Admin của project `rentify-55dba` chưa. Hai khóa `invoice.issued`, `contract.*` hiện thiếu `data.messageKey` (backend ghi P12-03).
 - [MỞ] 2026-11-28 – Nhóm chat context của Nhà Trọ Destiny chưa có: nút web kẹt ở "Đang tải..." và app báo chưa tạo; chờ BE xác nhận event tạo nhóm. Thao tác ghi của landlord vẫn chưa được kiểm thử trên máy thật (xem `OPEN_ISSUES.md` II.12).
@@ -510,3 +515,8 @@
     - **Vị trí:** `mobile/core-ui/.../push/FcmPayload.kt` (đọc `data` JSON lồng, tham số `fallbackTitle`/`fallbackBody`), `BasePushMessagingService.onMessageReceived`, `PushIntentReader` (khóa `google.*`), hai `meta-data` `default_notification_channel_id`/`default_notification_icon` trong `AndroidManifest.xml` của cả `:app-landlord` và `:app-tenant`.
     - **Nguyên nhân:** Backend chưa gửi FCM thật nên chưa biết gói tin có khối `notification` hay chỉ `data`, khóa phẳng hay lồng.
     - **Điều kiện dọn dẹp:** Khi backend gửi FCM `data` only với khóa phẳng (đã gửi yêu cầu), kiểm tra bằng log trên máy thật rồi xóa các nhánh thừa nêu trên.
+
+37. **[CHỜ DỌN DẸP] Dashboard Grafana + Prometheus và giám sát CPU/RAM server cho performance test**:
+    - **Vị trí:** dự kiến `performance-test/monitoring/` (chưa tạo).
+    - **Nguyên nhân:** Máy chưa cài Docker. Hiện chỉ có dashboard realtime và báo cáo HTML của k6. Số liệu CPU/RAM của 2 EC2 cần BE cấp SSH hoặc cài `node_exporter`.
+    - **Điều kiện hoàn thiện:** Khi cài Docker Desktop thì thêm `docker-compose.yml`, cấu hình Prometheus remote-write và dashboard Grafana; khi BE cấp quyền thì thêm đồ thị CPU/RAM server cùng trục thời gian với độ trễ.
