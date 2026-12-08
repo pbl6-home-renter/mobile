@@ -29,7 +29,8 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCreateNew"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.Rentify.PillButton"
+            android:minHeight="0dp"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
             android:fontFamily="@font/be_vietnam_pro"

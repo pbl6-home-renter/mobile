@@ -79,15 +79,15 @@
         <!-- Bot Reminder Quick Action -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBotReminder"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.Rentify.PillButton"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:fontFamily="@font/be_vietnam_pro"
             android:paddingHorizontal="@dimen/spacing_smd"
+            android:minHeight="0dp"
             android:text="Bot nhắc"
             android:textSize="11sp"
             android:textStyle="bold"
-            app:cornerRadius="18dp"
             app:icon="@drawable/ic_ai_sparkle"
             app:iconSize="14dp" />
     </LinearLayout>
@@ -163,9 +163,11 @@
             android:minWidth="0dp"
             android:minHeight="0dp"
             android:paddingHorizontal="@dimen/spacing_sm"
-            android:text="✕"
-            android:textColor="@color/rentify_text_secondary"
-            android:textSize="14sp" />
+            app:icon="@drawable/ic_close"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="16dp"
+            app:iconTint="@color/rentify_text_secondary" />
     </LinearLayout>
 
     <!-- Bottom Input Bar -->

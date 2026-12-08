@@ -11,13 +11,12 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="?attr/actionBarSize"
         android:background="@color/rentify_surface"
         android:elevation="2dp"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationIconTint="@color/rentify_text_primary"
         app:title="Chi tiết Phòng"
-        app:titleTextAppearance="@style/RentifyBottomNavActive"
         app:titleTextColor="@color/rentify_text_primary" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -104,16 +103,16 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnDetailMarkReady"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/Widget.Rentify.PillButton"
+                            android:minHeight="0dp"
                             android:layout_width="match_parent"
                             android:layout_height="44dp"
                             android:layout_marginTop="@dimen/spacing_smd"
                             android:fontFamily="@font/be_vietnam_pro"
-                            android:text="✓ Đánh dấu đã sẵn sàng cho thuê"
+                            android:text="Đánh dấu đã sẵn sàng cho thuê"
                             android:textSize="13sp"
                             android:textStyle="bold"
-                            android:visibility="gone"
-                            app:cornerRadius="12dp" />
+                            android:visibility="gone" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -205,15 +204,15 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnUploadRoomPhoto"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/Widget.Rentify.PillButton"
+                                android:minHeight="0dp"
                                 android:layout_width="wrap_content"
                                 android:layout_height="38dp"
                                 android:fontFamily="@font/be_vietnam_pro"
                                 android:paddingHorizontal="@dimen/spacing_smd"
                                 android:text="+ Thêm ảnh"
                                 android:textSize="12sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="12dp" />
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <HorizontalScrollView
@@ -558,15 +557,15 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnConfigRoomRates"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/Widget.Rentify.PillButton"
+                                android:minHeight="0dp"
                                 android:layout_width="wrap_content"
                                 android:layout_height="38dp"
                                 android:fontFamily="@font/be_vietnam_pro"
                                 android:paddingHorizontal="@dimen/spacing_smd"
                                 android:text="Thiết lập biểu giá"
                                 android:textSize="12sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="12dp" />
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -660,15 +659,15 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnConfigRoomBilling"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/Widget.Rentify.PillButton"
+                                android:minHeight="0dp"
                                 android:layout_width="wrap_content"
                                 android:layout_height="38dp"
                                 android:fontFamily="@font/be_vietnam_pro"
                                 android:paddingHorizontal="@dimen/spacing_smd"
                                 android:text="Thiết lập thanh toán"
                                 android:textSize="12sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="12dp" />
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <LinearLayout

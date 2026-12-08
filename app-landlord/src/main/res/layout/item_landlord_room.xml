@@ -116,6 +116,14 @@
             android:orientation="horizontal"
             android:visibility="gone">
 
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="@dimen/spacing_xs"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_alert_circle"
+                app:tint="@color/rentify_warning" />
+
             <TextView
                 android:id="@+id/tvActiveIssues"
                 android:layout_width="wrap_content"
@@ -124,22 +132,22 @@
                 android:textColor="@color/rentify_warning"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                tools:text="⚠️ Có 1 sự cố chưa xử lý" />
+                tools:text="Có 1 sự cố chưa xử lý" />
         </LinearLayout>
 
         <!-- Action: Mark Ready button (if maintenance) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMarkReady"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.Rentify.PillButton"
             android:layout_width="match_parent"
             android:layout_height="40dp"
             android:layout_marginTop="@dimen/spacing_smd"
             android:fontFamily="@font/be_vietnam_pro"
-            android:text="✓ Đánh dấu đã sẵn sàng cho thuê"
+            android:minHeight="0dp"
+            android:text="Đánh dấu đã sẵn sàng cho thuê"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:visibility="gone"
-            app:cornerRadius="10dp" />
+            android:visibility="gone" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

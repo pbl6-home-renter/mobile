@@ -465,7 +465,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
 
         // VietQR
         if (building.vietQrConfigured) {
-            binding.tvVietQrStatus.text = "✓ Đã cấu hình tài khoản nhận tiền VietQR"
+            binding.tvVietQrStatus.text = "Đã cấu hình tài khoản nhận tiền VietQR"
             binding.tvVietQrStatus.setTextColor(StatusPalette.successText(this@BuildingDetailActivity))
             binding.btnConfigVietQr.text = "Cập nhật tài khoản VietQR"
         } else {

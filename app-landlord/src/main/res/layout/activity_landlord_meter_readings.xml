@@ -17,10 +17,11 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            android:background="@color/rentify_surface"
+            android:elevation="2dp"
             app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="@color/rentify_text_primary"
             app:title="Chỉ số điện nước"
-            app:titleCentered="true"
-            app:titleTextAppearance="@style/TextAppearance.MaterialComponents.Headline6"
             app:titleTextColor="@color/rentify_text_primary" />
 
         <!-- Select Building and Period -->
@@ -191,14 +192,15 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSubmitBulkMeters"
+                style="@style/Widget.Rentify.PillButton"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:fontFamily="@font/be_vietnam_pro"
+                android:minHeight="0dp"
                 android:text="Lưu tất cả"
                 android:textAllCaps="false"
                 android:textSize="16sp"
-                android:textStyle="bold"
-                app:cornerRadius="12dp" />
+                android:textStyle="bold" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

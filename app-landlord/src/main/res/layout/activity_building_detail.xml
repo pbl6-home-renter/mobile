@@ -11,13 +11,12 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="?attr/actionBarSize"
         android:background="@color/rentify_surface"
         android:elevation="2dp"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationIconTint="@color/rentify_text_primary"
         app:title="Chi tiết Tòa nhà"
-        app:titleTextAppearance="@style/RentifyBottomNavActive"
         app:titleTextColor="@color/rentify_text_primary" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -338,15 +337,15 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnUploadOwnershipDoc"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/Widget.Rentify.PillButton"
+                                android:minHeight="0dp"
                                 android:layout_width="wrap_content"
                                 android:layout_height="38dp"
                                 android:fontFamily="@font/be_vietnam_pro"
                                 android:paddingHorizontal="@dimen/spacing_smd"
                                 android:text="Đăng ảnh minh chứng"
                                 android:textSize="12sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="12dp" />
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <HorizontalScrollView
@@ -416,15 +415,15 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnConfigBuildingRates"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/Widget.Rentify.PillButton"
+                                android:minHeight="0dp"
                                 android:layout_width="wrap_content"
                                 android:layout_height="38dp"
                                 android:fontFamily="@font/be_vietnam_pro"
                                 android:paddingHorizontal="@dimen/spacing_smd"
                                 android:text="Thiết lập biểu giá"
                                 android:textSize="12sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="12dp" />
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <!-- Cảnh báo P6-D72 khi chưa có biểu giá điện hoặc nước -->
@@ -442,7 +441,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/be_vietnam_pro"
-                                android:text="⚠️ Chưa thiết lập biểu giá dịch vụ"
+                                android:text="Chưa thiết lập biểu giá dịch vụ"
                                 android:textColor="@color/rentify_warning_text"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
@@ -517,15 +516,15 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnConfigBuildingBilling"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/Widget.Rentify.PillButton"
+                                android:minHeight="0dp"
                                 android:layout_width="wrap_content"
                                 android:layout_height="38dp"
                                 android:fontFamily="@font/be_vietnam_pro"
                                 android:paddingHorizontal="@dimen/spacing_smd"
                                 android:text="Thiết lập thanh toán"
                                 android:textSize="12sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="12dp" />
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -662,15 +661,15 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnConfigVietQr"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/Widget.Rentify.PillButton"
+                            android:minHeight="0dp"
                             android:layout_width="match_parent"
                             android:layout_height="44dp"
                             android:layout_marginTop="@dimen/spacing_smd"
                             android:fontFamily="@font/be_vietnam_pro"
                             android:text="Cấu hình tài khoản nhận tiền"
                             android:textSize="13sp"
-                            android:textStyle="bold"
-                            app:cornerRadius="12dp" />
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -725,15 +724,15 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnAddRoomInBuilding"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/Widget.Rentify.PillButton"
+                                android:minHeight="0dp"
                                 android:layout_width="wrap_content"
                                 android:layout_height="38dp"
                                 android:fontFamily="@font/be_vietnam_pro"
                                 android:paddingHorizontal="@dimen/spacing_smd"
                                 android:text="+ Thêm phòng mới"
                                 android:textSize="12sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="12dp" />
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <!-- Filter Status Chips in Building Detail -->

@@ -80,7 +80,7 @@ class LandlordRoomAdapter(
 
             if (item.activeIssuesCount > 0) {
                 layoutActiveIssues.visibility = View.VISIBLE
-                tvActiveIssues.text = "⚠️ Có ${item.activeIssuesCount} sự cố chưa xử lý"
+                tvActiveIssues.text = "Có ${item.activeIssuesCount} sự cố chưa xử lý"
             } else {
                 layoutActiveIssues.visibility = View.GONE
             }

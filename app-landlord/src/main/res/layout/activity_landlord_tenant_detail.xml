@@ -151,7 +151,8 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnCall"
-                                style="@style/Widget.Material3.Button"
+                                style="@style/Widget.Rentify.PillButton"
+                                android:minHeight="0dp"
                                 android:layout_width="0dp"
                                 android:layout_height="48dp"
                                 android:layout_marginEnd="@dimen/spacing_xs"

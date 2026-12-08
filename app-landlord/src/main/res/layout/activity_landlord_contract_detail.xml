@@ -11,13 +11,12 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="?attr/actionBarSize"
         android:background="@color/rentify_surface"
         android:elevation="2dp"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationIconTint="@color/rentify_text_primary"
         app:title="Chi tiết Hợp đồng"
-        app:titleTextAppearance="@style/RentifyBottomNavActive"
         app:titleTextColor="@color/rentify_text_primary" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -224,7 +223,8 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnCheckoutAndSettle"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/Widget.Rentify.PillButton"
+                                android:minHeight="0dp"
                                 android:layout_width="0dp"
                                 android:layout_height="44dp"
                                 android:layout_marginStart="@dimen/spacing_sm"
@@ -234,8 +234,7 @@
                                 android:textColor="@color/rentify_error"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
-                                android:visibility="gone"
-                                app:cornerRadius="12dp" />
+                                android:visibility="gone" />
                         </LinearLayout>
 
                         <com.google.android.material.button.MaterialButton
@@ -335,14 +334,14 @@
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/btnApplyTemplate"
-                                    style="@style/Widget.Material3.Button.TonalButton"
+                                    style="@style/Widget.Rentify.PillButton"
+                                    android:minHeight="0dp"
                                     android:layout_width="wrap_content"
                                     android:layout_height="44dp"
                                     android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Áp mẫu"
                                     android:textSize="12sp"
-                                    android:textStyle="bold"
-                                    app:cornerRadius="10dp" />
+                                    android:textStyle="bold" />
                             </LinearLayout>
 
                             <TextView
@@ -422,7 +421,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/spacing_xs"
                                 android:fontFamily="@font/be_vietnam_pro"
-                                android:text="✓ Đã kích hoạt — Hợp đồng này đang có hiệu lực. Phòng đang ở trạng thái Đang thuê (Occupied)."
+                                android:text="Đã kích hoạt — Hợp đồng này đang có hiệu lực. Phòng đang ở trạng thái Đang thuê (Occupied)."
                                 android:textColor="@color/rentify_success"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -447,27 +446,27 @@
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/btnSelectSignedFile"
-                                    style="@style/Widget.Material3.Button.TonalButton"
+                                    style="@style/Widget.Rentify.PillButton"
+                                    android:minHeight="0dp"
                                     android:layout_width="match_parent"
                                     android:layout_height="42dp"
                                     android:layout_marginTop="@dimen/spacing_xs"
                                     android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Chọn file tải lên"
                                     android:textSize="12sp"
-                                    android:textStyle="bold"
-                                    app:cornerRadius="10dp" />
+                                    android:textStyle="bold" />
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/btnActivateContract"
-                                    style="@style/Widget.Material3.Button"
+                                    style="@style/Widget.Rentify.PillButton"
+                                    android:minHeight="0dp"
                                     android:layout_width="match_parent"
                                     android:layout_height="46dp"
                                     android:layout_marginTop="@dimen/spacing_sm"
                                     android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Kích hoạt hợp đồng"
                                     android:textSize="13sp"
-                                    android:textStyle="bold"
-                                    app:cornerRadius="10dp" />
+                                    android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
@@ -509,14 +508,14 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnAddMember"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/Widget.Rentify.PillButton"
+                                android:minHeight="0dp"
                                 android:layout_width="wrap_content"
                                 android:layout_height="36dp"
                                 android:fontFamily="@font/be_vietnam_pro"
                                 android:text="+ Thêm thành viên"
                                 android:textSize="12sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="18dp" />
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <androidx.recyclerview.widget.RecyclerView

@@ -17,10 +17,11 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            android:background="@color/rentify_surface"
+            android:elevation="2dp"
             app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="@color/rentify_text_primary"
             app:title="Chi tiết sự cố"
-            app:titleCentered="true"
-            app:titleTextAppearance="@style/TextAppearance.MaterialComponents.Headline6"
             app:titleTextColor="@color/rentify_text_primary" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -448,16 +449,17 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPrimaryAction"
+                style="@style/Widget.Rentify.PillButton"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="@dimen/spacing_sm"
                 android:layout_weight="1"
                 android:fontFamily="@font/be_vietnam_pro"
+                android:minHeight="0dp"
                 android:text="Tiếp nhận"
                 android:textAllCaps="false"
                 android:textSize="14sp"
-                android:textStyle="bold"
-                app:cornerRadius="12dp" />
+                android:textStyle="bold" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

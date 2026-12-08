@@ -414,7 +414,7 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
                 contentType = contentType
             ) { mediaId ->
                 uploadedSignedContractMediaId = mediaId
-                binding.tvSignedFileStatus.text = "✓ Đã tải lên tệp hợp đồng đã ký ($fileName)"
+                binding.tvSignedFileStatus.text = "Đã tải lên tệp hợp đồng đã ký ($fileName)"
                 binding.tvSignedFileStatus.setTextColor(StatusPalette.successText(this@LandlordContractDetailActivity))
                 binding.btnSelectSignedFile.text = "Đổi file bản ký khác"
             }
