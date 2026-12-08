@@ -20,6 +20,7 @@ import com.google.android.material.chip.ChipGroup
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.meter.BulkMeterReadingCreateRequestDto
 import com.rentify.app.core.network.dto.meter.BulkMeterReadingItemDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
@@ -124,6 +125,10 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
 
         setupBuildingDropdown()
 
+        binding.layoutErrorState.btnRetry.setOnClickListener {
+            reloadBuildingMeters()
+        }
+
         binding.btnSubmitBulkMeters.setOnClickListener {
             submitBulkMeters()
         }
@@ -157,11 +162,21 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
     }
 
     private fun showEmptyState(show: Boolean, message: String = "") {
-        binding.emptyStateView.visibility = if (show) View.VISIBLE else View.GONE
+        binding.layoutErrorState.root.visibility = View.GONE
+        binding.layoutEmptyState.root.visibility = if (show) View.VISIBLE else View.GONE
         binding.rvMeterEntries.visibility = if (show) View.GONE else View.VISIBLE
         if (message.isNotEmpty()) {
-            binding.tvEmptyMeterMsg.text = message
+            binding.layoutEmptyState.ivEmptyIcon.setImageResource(CoreUiR.drawable.ic_issue_electrical_regular)
+            binding.layoutEmptyState.tvEmptyTitle.text = message
+            binding.layoutEmptyState.tvEmptyMessage.visibility = View.GONE
         }
+    }
+
+    private fun showLoadError(message: String) {
+        binding.layoutEmptyState.root.visibility = View.GONE
+        binding.rvMeterEntries.visibility = View.GONE
+        binding.layoutErrorState.tvErrorMessage.text = message
+        binding.layoutErrorState.root.visibility = View.VISIBLE
     }
 
     private fun showDetailedMeterBottomSheet(entry: RoomMeterEntry) {
@@ -350,8 +365,11 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
                                 }
                             }
                             is RoomListUiState.Error -> {
-                                showEmptyState(true, state.message)
-                                showError(state.message)
+                                if (adapter.itemCount == 0) {
+                                    showLoadError(state.message)
+                                } else {
+                                    showError(state.message)
+                                }
                             }
                             RoomListUiState.Loading -> {
                                 binding.progressBar.visibility = View.VISIBLE

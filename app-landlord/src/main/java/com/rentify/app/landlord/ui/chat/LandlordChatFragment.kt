@@ -69,6 +69,10 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
             loadConversations()
         }
 
+        binding.layoutErrorState.btnRetry.setOnClickListener {
+            loadConversations()
+        }
+
         binding.btnNewChat.setOnClickListener {
             showNewChatBottomSheet()
         }
@@ -105,7 +109,8 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
 
     private fun loadConversations() {
         binding.progressBar.visibility = View.VISIBLE
-        binding.layoutEmptyChat.visibility = View.GONE
+        binding.layoutEmptyState.root.visibility = View.GONE
+        binding.layoutErrorState.root.visibility = View.GONE
         chatViewModel.loadConversations(
             kind = currentKindFilter,
             q = currentSearchQuery
@@ -297,19 +302,28 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
 
                         when (state) {
                             is ConversationListUiState.Success -> {
+                                binding.layoutErrorState.root.visibility = View.GONE
                                 if (state.conversations.isEmpty()) {
-                                    binding.layoutEmptyChat.visibility = View.VISIBLE
+                                    binding.layoutEmptyState.ivEmptyIcon.setImageResource(CoreUiR.drawable.ic_nav_chat_regular)
+                                    binding.layoutEmptyState.tvEmptyTitle.setText(R.string.chat_empty_title)
+                                    binding.layoutEmptyState.tvEmptyMessage.setText(R.string.chat_empty_message)
+                                    binding.layoutEmptyState.root.visibility = View.VISIBLE
                                     binding.rvConversations.visibility = View.GONE
                                 } else {
-                                    binding.layoutEmptyChat.visibility = View.GONE
+                                    binding.layoutEmptyState.root.visibility = View.GONE
                                     binding.rvConversations.visibility = View.VISIBLE
                                     adapter.submitList(state.conversations)
                                 }
                             }
                             is ConversationListUiState.Error -> {
-                                binding.layoutEmptyChat.visibility = View.VISIBLE
-                                binding.rvConversations.visibility = View.GONE
-                                showError(state.message)
+                                if (adapter.itemCount == 0) {
+                                    binding.layoutEmptyState.root.visibility = View.GONE
+                                    binding.layoutErrorState.tvErrorMessage.text = state.message
+                                    binding.layoutErrorState.root.visibility = View.VISIBLE
+                                    binding.rvConversations.visibility = View.GONE
+                                } else {
+                                    showError(state.message)
+                                }
                             }
                             ConversationListUiState.Loading -> {
                                 binding.progressBar.visibility = View.VISIBLE

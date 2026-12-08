@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
 import androidx.activity.viewModels
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -15,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.rentify.app.core.network.dto.room.RoomMyListResponseDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
@@ -52,6 +54,11 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
 
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
+
+        binding.layoutEmptyState.ivEmptyIcon.setImageResource(CoreUiR.drawable.ic_wrench_tool_regular)
+        binding.layoutEmptyState.tvEmptyTitle.setText(R.string.issue_empty_title)
+        binding.layoutEmptyState.tvEmptyMessage.isVisible = false
+        binding.layoutErrorState.btnRetry.setOnClickListener { loadIssues() }
 
         binding.btnBack.setOnClickListener {
             finish()
@@ -96,7 +103,8 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
 
     private fun loadIssues() {
         binding.progressBar.visibility = View.VISIBLE
-        binding.emptyStateView.visibility = View.GONE
+        binding.layoutEmptyState.root.isVisible = false
+        binding.layoutErrorState.root.isVisible = false
         issueViewModel.loadIssues(status = currentStatusFilter)
     }
 
@@ -191,20 +199,20 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
 
                         when (state) {
                             is IssueListUiState.Success -> {
-                                if (state.issues.isEmpty()) {
-                                    binding.emptyStateView.visibility = View.VISIBLE
-                                    binding.rvIssues.visibility = View.GONE
-                                } else {
-                                    binding.emptyStateView.visibility = View.GONE
-                                    binding.rvIssues.visibility = View.VISIBLE
-                                    adapter.submitList(state.issues)
-                                }
+                                adapter.submitList(state.issues)
+                                binding.layoutErrorState.root.isVisible = false
+                                binding.layoutEmptyState.root.isVisible = state.issues.isEmpty()
+                                binding.rvIssues.isVisible = state.issues.isNotEmpty()
                             }
                             is IssueListUiState.Error -> {
-                                binding.emptyStateView.visibility = View.VISIBLE
-                                binding.rvIssues.visibility = View.GONE
-                                binding.tvEmptyMessage.text = state.message
-                                showError(state.message)
+                                if (adapter.itemCount == 0) {
+                                    binding.layoutEmptyState.root.isVisible = false
+                                    binding.rvIssues.isVisible = false
+                                    binding.layoutErrorState.tvErrorMessage.text = state.message
+                                    binding.layoutErrorState.root.isVisible = true
+                                } else {
+                                    showError(state.message)
+                                }
                             }
                             IssueListUiState.Loading -> {
                                 binding.progressBar.visibility = View.VISIBLE

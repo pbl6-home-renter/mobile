@@ -7,12 +7,14 @@ import android.view.View
 import android.widget.ArrayAdapter
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
@@ -50,6 +52,11 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
 
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
+
+        binding.layoutEmptyState.ivEmptyIcon.setImageResource(CoreUiR.drawable.ic_invoice_doc_regular)
+        binding.layoutEmptyState.tvEmptyTitle.setText(R.string.invoice_empty_title)
+        binding.layoutEmptyState.tvEmptyMessage.isVisible = false
+        binding.layoutErrorState.btnRetry.setOnClickListener { loadInvoices() }
 
         binding.btnBack.setOnClickListener {
             finish()
@@ -123,7 +130,8 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
 
     private fun loadInvoices() {
         binding.progressBar.visibility = View.VISIBLE
-        binding.emptyStateView.visibility = View.GONE
+        binding.layoutEmptyState.root.isVisible = false
+        binding.layoutErrorState.root.isVisible = false
         billingViewModel.loadInvoices(
             status = currentStatusFilter,
             buildingId = currentBuildingFilter,
@@ -217,20 +225,20 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
                                 binding.tvPendingCount.text = "Hóa đơn chờ phát hành: $pendingCount"
                                 binding.btnIssueAll.isEnabled = pendingCount > 0
 
-                                if (state.invoices.isEmpty()) {
-                                    binding.emptyStateView.visibility = View.VISIBLE
-                                    binding.rvInvoices.visibility = View.GONE
-                                } else {
-                                    binding.emptyStateView.visibility = View.GONE
-                                    binding.rvInvoices.visibility = View.VISIBLE
-                                    adapter.submitList(state.invoices)
-                                }
+                                adapter.submitList(state.invoices)
+                                binding.layoutErrorState.root.isVisible = false
+                                binding.layoutEmptyState.root.isVisible = state.invoices.isEmpty()
+                                binding.rvInvoices.isVisible = state.invoices.isNotEmpty()
                             }
                             is InvoicesUiState.Error -> {
-                                binding.emptyStateView.visibility = View.VISIBLE
-                                binding.rvInvoices.visibility = View.GONE
-                                binding.tvEmptyMessage.text = state.message
-                                showError(state.message)
+                                if (adapter.itemCount == 0) {
+                                    binding.layoutEmptyState.root.isVisible = false
+                                    binding.rvInvoices.isVisible = false
+                                    binding.layoutErrorState.tvErrorMessage.text = state.message
+                                    binding.layoutErrorState.root.isVisible = true
+                                } else {
+                                    showError(state.message)
+                                }
                             }
                             InvoicesUiState.Loading -> {
                                 binding.progressBar.visibility = View.VISIBLE

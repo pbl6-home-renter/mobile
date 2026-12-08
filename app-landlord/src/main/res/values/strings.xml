@@ -82,6 +82,9 @@
     <string name="notification_empty_unread">Không có thông báo chưa đọc</string>
     <string name="notification_empty_all">Chưa có thông báo nào</string>
     <string name="notification_load_error">Không tải được thông báo</string>
+    <string name="chat_empty_title">Chưa có cuộc trò chuyện nào</string>
+    <string name="chat_empty_message">Các cuộc trò chuyện với khách thuê và nhóm cư dân sẽ xuất hiện tại đây</string>
+    <string name="notification_empty_message">Các thông báo về hóa đơn, sự cố và hệ thống sẽ hiển thị tại đây.</string>
     <string name="notification_USER_ACCOUNT_LOCKED_TITLE">Tài khoản đã bị tạm khóa</string>
     <string name="notification_USER_ACCOUNT_LOCKED_BODY">Tài khoản của bạn đã bị khóa bởi quản trị viên.</string>
     <string name="notification_USER_ACCOUNT_UNLOCKED_TITLE">Tài khoản đã được mở khóa</string>
@@ -136,4 +139,8 @@
     <string name="notification_msg_contract_member_linked_body">Một thành viên hợp đồng đã liên kết tài khoản Rentify.</string>
     <string name="notification_msg_contract_member_left_title">Thành viên rời hợp đồng</string>
     <string name="notification_msg_contract_member_left_body">Một thành viên đã rời khỏi hợp đồng.</string>
+    <string name="contract_empty_title">Chưa có hợp đồng nào</string>
+    <string name="contract_empty_message">Nhấn “+ Tạo hợp đồng” để lập hợp đồng nháp mới cho phòng trống</string>
+    <string name="invoice_empty_title">Không có hóa đơn nào</string>
+    <string name="issue_empty_title">Không có sự cố nào cần xử lý</string>
 </resources>

@@ -6,10 +6,12 @@ import android.view.View
 import android.widget.ArrayAdapter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.contract.ContractListResponseDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
@@ -48,6 +50,11 @@ class LandlordContractsActivity : BaseActivity<ActivityLandlordContractsBinding>
 
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
+
+        binding.layoutEmptyState.ivEmptyIcon.setImageResource(CoreUiR.drawable.ic_invoice_doc_regular)
+        binding.layoutEmptyState.tvEmptyTitle.setText(R.string.contract_empty_title)
+        binding.layoutEmptyState.tvEmptyMessage.setText(R.string.contract_empty_message)
+        binding.layoutErrorState.btnRetry.setOnClickListener { reloadContracts() }
 
         binding.btnBack.setOnClickListener {
             finish()
@@ -129,7 +136,7 @@ class LandlordContractsActivity : BaseActivity<ActivityLandlordContractsBinding>
             }
         }
         adapter.submitList(filtered)
-        binding.layoutEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+        binding.layoutEmptyState.root.isVisible = filtered.isEmpty()
     }
 
     override fun observeData() {
@@ -153,23 +160,26 @@ class LandlordContractsActivity : BaseActivity<ActivityLandlordContractsBinding>
             binding.swipeRefresh.isRefreshing = false
             when (state) {
                 is ContractListUiState.Loading -> {
+                    binding.layoutErrorState.root.isVisible = false
                     if (!binding.swipeRefresh.isRefreshing) {
                         binding.progressBar.visibility = View.VISIBLE
                     }
                 }
                 is ContractListUiState.Success -> {
                     binding.progressBar.visibility = View.GONE
+                    binding.layoutErrorState.root.isVisible = false
                     allContracts = state.contracts
                     applyLocalSearchFilter()
                 }
                 is ContractListUiState.Error -> {
                     binding.progressBar.visibility = View.GONE
                     if (adapter.itemCount == 0) {
-                        binding.layoutEmpty.visibility = View.VISIBLE
-                        binding.tvEmptyTitle.text = "Không thể tải danh sách"
-                        binding.tvEmptySubtitle.text = state.message
+                        binding.layoutEmptyState.root.isVisible = false
+                        binding.layoutErrorState.tvErrorMessage.text = state.message
+                        binding.layoutErrorState.root.isVisible = true
+                    } else {
+                        showError(state.message)
                     }
-                    showError(state.message)
                 }
             }
         }

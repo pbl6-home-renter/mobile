@@ -13,8 +13,10 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.tabs.TabLayout
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.room.RoomMyListResponseDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
+import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.landlord.R
@@ -209,6 +211,10 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
     }
 
     private fun setupListeners() {
+        binding.layoutErrorState.btnRetry.setOnSingleClickListener {
+            if (currentTabIndex == 0) reloadBuildings() else reloadRooms()
+        }
+
         binding.swipeRefresh.setOnRefreshListener {
             if (currentTabIndex == 0) {
                 reloadBuildings()
@@ -285,12 +291,29 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
         }
         roomAdapter.submitList(filtered)
         if (filtered.isEmpty()) {
-            binding.layoutEmpty.visibility = View.VISIBLE
-            binding.tvEmptyTitle.text = "Chưa có phòng trọ nào"
-            binding.tvEmptySubtitle.text = "Nhấn '+ Thêm mới' để tạo phòng cho tòa nhà"
+            showEmptyState("Chưa có phòng trọ nào", "Nhấn '+ Thêm mới' để tạo phòng cho tòa nhà")
         } else {
-            binding.layoutEmpty.visibility = View.GONE
+            hideStateViews()
         }
+    }
+
+    private fun showEmptyState(title: String, message: String) {
+        binding.layoutErrorState.root.visibility = View.GONE
+        binding.layoutEmptyState.ivEmptyIcon.setImageResource(CoreUiR.drawable.ic_nav_properties_regular)
+        binding.layoutEmptyState.tvEmptyTitle.text = title
+        binding.layoutEmptyState.tvEmptyMessage.text = message
+        binding.layoutEmptyState.root.visibility = View.VISIBLE
+    }
+
+    private fun showLoadError(message: String) {
+        binding.layoutEmptyState.root.visibility = View.GONE
+        binding.layoutErrorState.tvErrorMessage.text = message
+        binding.layoutErrorState.root.visibility = View.VISIBLE
+    }
+
+    private fun hideStateViews() {
+        binding.layoutEmptyState.root.visibility = View.GONE
+        binding.layoutErrorState.root.visibility = View.GONE
     }
 
     override fun observeData() {
@@ -325,21 +348,18 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
                     binding.progressBar.visibility = View.GONE
                     buildingAdapter.submitList(state.buildings)
                     if (state.buildings.isEmpty()) {
-                        binding.layoutEmpty.visibility = View.VISIBLE
-                        binding.tvEmptyTitle.text = "Chưa có tòa nhà nào"
-                        binding.tvEmptySubtitle.text = "Nhấn '+ Thêm mới' để gửi yêu cầu phê duyệt tòa nhà"
+                        showEmptyState("Chưa có tòa nhà nào", "Nhấn '+ Thêm mới' để gửi yêu cầu phê duyệt tòa nhà")
                     } else {
-                        binding.layoutEmpty.visibility = View.GONE
+                        hideStateViews()
                     }
                 }
                 is BuildingListUiState.Error -> {
                     binding.progressBar.visibility = View.GONE
                     if (buildingAdapter.itemCount == 0) {
-                        binding.layoutEmpty.visibility = View.VISIBLE
-                        binding.tvEmptyTitle.text = "Không thể tải danh sách"
-                        binding.tvEmptySubtitle.text = state.message
+                        showLoadError(state.message)
+                    } else {
+                        showError(state.message)
                     }
-                    showError(state.message)
                 }
             }
         }
@@ -363,11 +383,10 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
                 is RoomListUiState.Error -> {
                     binding.progressBar.visibility = View.GONE
                     if (roomAdapter.itemCount == 0) {
-                        binding.layoutEmpty.visibility = View.VISIBLE
-                        binding.tvEmptyTitle.text = "Không thể tải danh sách"
-                        binding.tvEmptySubtitle.text = state.message
+                        showLoadError(state.message)
+                    } else {
+                        showError(state.message)
                     }
-                    showError(state.message)
                 }
             }
         }

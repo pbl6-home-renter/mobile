@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.rentify.app.core.network.dto.notification.NotificationListResponseDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.setOnSingleClickListener
@@ -68,6 +69,10 @@ class LandlordNotificationsActivity : BaseActivity<ActivityLandlordNotifications
             viewModel.loadNotifications(unreadOnlyFilter)
         }
 
+        binding.layoutErrorState.btnRetry.setOnSingleClickListener {
+            viewModel.loadNotifications(unreadOnlyFilter)
+        }
+
         viewModel.loadNotifications(null)
         viewModel.loadPreferences()
     }
@@ -116,22 +121,28 @@ class LandlordNotificationsActivity : BaseActivity<ActivityLandlordNotifications
                 }
                 is NotificationListUiState.Success -> {
                     binding.progressBar.visibility = View.GONE
+                    binding.layoutErrorState.root.visibility = View.GONE
                     adapter.submitList(state.items)
-                    binding.layoutEmpty.visibility = if (state.items.isEmpty()) View.VISIBLE else View.GONE
-                    if (state.items.isEmpty()) {
-                        binding.tvEmptyTitle.setText(
+                    val isEmpty = state.items.isEmpty()
+                    binding.layoutEmptyState.root.visibility = if (isEmpty) View.VISIBLE else View.GONE
+                    if (isEmpty) {
+                        binding.layoutEmptyState.ivEmptyIcon.setImageResource(CoreUiR.drawable.ic_notification_regular)
+                        binding.layoutEmptyState.tvEmptyTitle.setText(
                             if (unreadOnlyFilter == true) R.string.notification_empty_unread else R.string.notification_empty_all
                         )
+                        binding.layoutEmptyState.tvEmptyMessage.setText(R.string.notification_empty_message)
                     }
                 }
                 is NotificationListUiState.Error -> {
                     binding.progressBar.visibility = View.GONE
                     if (adapter.itemCount == 0) {
-                        binding.layoutEmpty.visibility = View.VISIBLE
-                        binding.tvEmptyTitle.setText(R.string.notification_load_error)
-                        binding.tvEmptySubtitle.text = state.message
+                        binding.layoutEmptyState.root.visibility = View.GONE
+                        binding.layoutErrorState.tvErrorTitle.setText(R.string.notification_load_error)
+                        binding.layoutErrorState.tvErrorMessage.text = state.message
+                        binding.layoutErrorState.root.visibility = View.VISIBLE
+                    } else {
+                        showError(state.message)
                     }
-                    showError(state.message)
                 }
             }
         }
