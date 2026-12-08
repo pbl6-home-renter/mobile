@@ -10,7 +10,6 @@ import com.rentify.app.core.network.dto.invoice.InvoiceIssueRequestDto
 import com.rentify.app.core.network.dto.invoice.InvoiceIssueResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceOtherFeeItemDto
-import com.rentify.app.core.network.dto.invoice.PaymentRecordCashRequestDto
 
 interface LandlordInvoiceRepository {
     suspend fun getInvoices(
@@ -48,9 +47,6 @@ interface LandlordInvoiceRepository {
         reason: String
     ): NetworkResult<ApiSingleResponse<InvoiceDetailResponseDto>>
 
-    suspend fun recordCashPayment(
-        request: PaymentRecordCashRequestDto,
-        idempotencyKey: String? = null
-    ): NetworkResult<ApiSingleResponse<Any>>
+    suspend fun markInvoicePaid(invoiceId: String): NetworkResult<ApiSingleResponse<InvoiceDetailResponseDto>>
 }
 

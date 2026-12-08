@@ -163,31 +163,6 @@
                             </LinearLayout>
                         </LinearLayout>
 
-                        <!-- Due Date -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_smd"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="Hạn nộp: "
-                                android:textColor="@color/rentify_text_secondary"
-                                android:textSize="13sp" />
-
-                            <TextView
-                                android:id="@+id/tvDueDate"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:textColor="@color/rentify_text_primary"
-                                android:textSize="13sp"
-                                android:textStyle="bold"
-                                tools:text="15/11/2026" />
-                        </LinearLayout>
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -367,6 +342,17 @@
                                 tools:text="4.250.000 ₫" />
                         </LinearLayout>
 
+                        <TextView
+                            android:id="@+id/tvPaymentExtra"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_sm"
+                            android:fontFamily="@font/be_vietnam_pro"
+                            android:textColor="@color/rentify_text_secondary"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            tools:text="Thu thừa: 50.000 ₫" />
+
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -403,6 +389,16 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnLoadMoreHistory"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:text="Xem thêm"
+                            android:textAllCaps="false"
+                            android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -471,8 +467,28 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:padding="@dimen/spacing_md">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMarkPaid"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:text="Đã thu đủ"
+                android:textAllCaps="false"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="24dp" />
+
+            <LinearLayout
+                android:id="@+id/layoutActionRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelInvoice"
@@ -498,10 +514,11 @@
                 android:layout_weight="1"
                 android:fontFamily="@font/be_vietnam_pro"
                 android:minHeight="0dp"
-                android:text="Thu tiền mặt"
+                android:text="Ghi nhận thu"
                 android:textAllCaps="false"
                 android:textSize="14sp"
                 android:textStyle="bold" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnIssueInvoice"

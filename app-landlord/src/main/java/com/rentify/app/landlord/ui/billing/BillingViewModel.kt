@@ -7,15 +7,18 @@ import com.rentify.app.core.network.dto.invoice.InvoiceGenerateRequestDto
 import com.rentify.app.core.network.dto.invoice.InvoiceIssueRequestDto
 import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceOtherFeeItemDto
-import com.rentify.app.core.network.dto.invoice.PaymentRecordCashRequestDto
 import com.rentify.app.core.network.dto.meter.BulkMeterReadingCreateRequestDto
 import com.rentify.app.core.network.dto.meter.BulkMeterReadingResponseDto
 import com.rentify.app.core.network.dto.meter.MeterReadingCreateRequestDto
 import com.rentify.app.core.network.dto.meter.MeterReadingListResponseDto
+import com.rentify.app.core.network.dto.payment.PaymentHistoryItemDto
+import com.rentify.app.core.network.dto.payment.PaymentManualReceiptRequestDto
+import com.rentify.app.core.network.dto.payment.PaymentSummaryDto
 import com.rentify.app.core.ui.base.BaseViewModel
 import com.rentify.app.landlord.data.repository.LandlordInvoiceRepository
 import com.rentify.app.landlord.data.repository.LandlordMediaRepository
 import com.rentify.app.landlord.data.repository.LandlordMeterRepository
+import com.rentify.app.landlord.data.repository.LandlordPaymentRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,6 +59,7 @@ sealed interface BillingActionUiState {
 class BillingViewModel(
     private val meterRepository: LandlordMeterRepository,
     private val invoiceRepository: LandlordInvoiceRepository,
+    private val paymentRepository: LandlordPaymentRepository,
     private val mediaRepository: LandlordMediaRepository? = null
 ) : BaseViewModel() {
 
@@ -73,6 +77,15 @@ class BillingViewModel(
 
     private val _actionState = MutableStateFlow<BillingActionUiState>(BillingActionUiState.Idle)
     val actionState: StateFlow<BillingActionUiState> = _actionState.asStateFlow()
+
+    private val _paymentSummary = MutableStateFlow<PaymentSummaryDto?>(null)
+    val paymentSummary: StateFlow<PaymentSummaryDto?> = _paymentSummary.asStateFlow()
+
+    private val _paymentHistory = MutableStateFlow<List<PaymentHistoryItemDto>>(emptyList())
+    val paymentHistory: StateFlow<List<PaymentHistoryItemDto>> = _paymentHistory.asStateFlow()
+
+    private val _historyNextCursor = MutableStateFlow<String?>(null)
+    val historyNextCursor: StateFlow<String?> = _historyNextCursor.asStateFlow()
 
     fun loadMeterReadings(
         roomId: String? = null,
@@ -278,17 +291,46 @@ class BillingViewModel(
         }
     }
 
-    fun recordCashPayment(request: PaymentRecordCashRequestDto) {
+    fun loadPaymentInfo(invoiceId: String) {
+        viewModelScope.launch {
+            val summary = paymentRepository.getInvoicePaymentSummary(invoiceId)
+            if (summary is NetworkResult.Success) {
+                _paymentSummary.value = summary.data.data
+            }
+            val history = paymentRepository.getInvoicePaymentHistory(invoiceId)
+            if (history is NetworkResult.Success) {
+                _paymentHistory.value = history.data.data?.items.orEmpty()
+                _historyNextCursor.value = history.data.data?.nextCursor
+            }
+        }
+    }
+
+    fun loadMorePaymentHistory(invoiceId: String) {
+        val cursor = _historyNextCursor.value ?: return
+        viewModelScope.launch {
+            val history = paymentRepository.getInvoicePaymentHistory(invoiceId, cursor)
+            if (history is NetworkResult.Success) {
+                _paymentHistory.value = _paymentHistory.value + history.data.data?.items.orEmpty()
+                _historyNextCursor.value = history.data.data?.nextCursor
+            }
+        }
+    }
+
+    fun recordManualReceipt(
+        invoiceId: String,
+        request: PaymentManualReceiptRequestDto,
+        idempotencyKey: String
+    ) {
         _actionState.value = BillingActionUiState.Loading
         viewModelScope.launch {
-            when (val result = invoiceRepository.recordCashPayment(request)) {
+            when (val result = paymentRepository.recordManualReceipt(invoiceId, request, idempotencyKey)) {
                 is NetworkResult.Success -> {
-                    _actionState.value = BillingActionUiState.Success("Đã ghi nhận thanh toán tiền mặt thành công")
-                    loadInvoiceDetail(request.invoiceId)
+                    _actionState.value = BillingActionUiState.Success("Đã ghi nhận khoản thu thành công")
+                    loadPaymentInfo(invoiceId)
                 }
                 is NetworkResult.ApiError -> {
                     _actionState.value = BillingActionUiState.Error(
-                        result.error?.message ?: "Lỗi ghi nhận thanh toán tiền mặt"
+                        paymentErrorMessage(result.error?.code, result.error?.message, "Lỗi ghi nhận khoản thu")
                     )
                 }
                 is NetworkResult.NetworkError -> {
@@ -299,6 +341,41 @@ class BillingViewModel(
                 }
             }
         }
+    }
+
+    fun markInvoicePaid(invoiceId: String) {
+        _actionState.value = BillingActionUiState.Loading
+        viewModelScope.launch {
+            when (val result = invoiceRepository.markInvoicePaid(invoiceId)) {
+                is NetworkResult.Success -> {
+                    _actionState.value = BillingActionUiState.Success("Đã xác nhận thu đủ hóa đơn")
+                    loadInvoiceDetail(invoiceId)
+                    loadPaymentInfo(invoiceId)
+                }
+                is NetworkResult.ApiError -> {
+                    _actionState.value = BillingActionUiState.Error(
+                        paymentErrorMessage(result.error?.code, result.error?.message, "Lỗi xác nhận thu đủ")
+                    )
+                }
+                is NetworkResult.NetworkError -> {
+                    _actionState.value = BillingActionUiState.Error("Lỗi kết nối mạng")
+                }
+                is NetworkResult.UnknownError -> {
+                    _actionState.value = BillingActionUiState.Error("Lỗi không xác định")
+                }
+            }
+        }
+    }
+
+    private fun paymentErrorMessage(code: String?, message: String?, fallback: String): String = when (code) {
+        "INVOICE_NOT_ISSUED" -> "Hóa đơn chưa phát hành hoặc đã thay đổi trạng thái"
+        "INVOICE_PAYMENT_CLOSING" -> "Hóa đơn đang được chốt thanh toán, vui lòng thử lại sau"
+        "IDEMPOTENCY_KEY_REUSED" -> "Yêu cầu đã được gửi trước đó với nội dung khác, vui lòng thử lại"
+        "ACCOUNT_LOCKED" -> "Tài khoản đang bị khóa"
+        "FORBIDDEN" -> "Bạn không có quyền thực hiện thao tác này"
+        "INVOICE_NOT_FOUND" -> "Không tìm thấy hóa đơn"
+        "DEPENDENCY_UNAVAILABLE" -> "Hệ thống thanh toán tạm thời không khả dụng"
+        else -> message ?: fallback
     }
 
     fun saveDetailedMeterReading(

@@ -14,7 +14,6 @@ import com.rentify.app.core.network.dto.invoice.InvoiceIssueResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceOtherFeeItemDto
 import com.rentify.app.core.network.dto.invoice.InvoiceUpdateExtrasRequestDto
-import com.rentify.app.core.network.dto.invoice.PaymentRecordCashRequestDto
 import java.util.UUID
 
 class LandlordInvoiceRepositoryImpl(
@@ -96,14 +95,8 @@ class LandlordInvoiceRepositoryImpl(
         }
     }
 
-    override suspend fun recordCashPayment(
-        request: PaymentRecordCashRequestDto,
-        idempotencyKey: String?
-    ): NetworkResult<ApiSingleResponse<Any>> {
-        val key = idempotencyKey ?: UUID.randomUUID().toString()
-        return safeApiCall {
-            invoiceApiService.recordCashPayment(key, request)
-        }
+    override suspend fun markInvoicePaid(invoiceId: String): NetworkResult<ApiSingleResponse<InvoiceDetailResponseDto>> {
+        return safeApiCall { invoiceApiService.markInvoicePaid(invoiceId) }
     }
 }
 

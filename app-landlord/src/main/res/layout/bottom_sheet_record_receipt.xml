@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/be_vietnam_pro_medium"
-        android:text="Ghi nhận thanh toán tiền mặt"
+        android:text="Ghi nhận khoản thu"
         android:textColor="@color/rentify_text"
         android:textSize="18sp" />
 
@@ -20,51 +20,60 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_xs"
         android:fontFamily="@font/be_vietnam_pro"
-        android:text="Ghi nhận số tiền khách thuê đã thanh toán trực tiếp bằng tiền mặt."
+        android:text="Ghi nhận khoản khách thuê đã trả trực tiếp, ngoài luồng chuyển khoản tự động."
         android:textColor="@color/rentify_text_secondary"
         android:textSize="13sp" />
 
-    <com.rentify.app.core.ui.component.RentifyTextField
-        android:id="@+id/etCashAmount"
+    <com.rentify.app.core.ui.component.RentifyDropdownField
+        android:id="@+id/ddReceiptMethod"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_md"
-        android:imeOptions="actionNext"
-        android:inputType="number"
-        app:hint="Số tiền thanh toán (₫)" />
+        app:hint="Hình thức thu" />
 
     <com.rentify.app.core.ui.component.RentifyTextField
-        android:id="@+id/etCashPayerName"
+        android:id="@+id/etReceiptAmount"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_smd"
         android:imeOptions="actionNext"
-        android:inputType="textCapWords"
-        app:hint="Người nộp tiền" />
+        android:inputType="number"
+        app:hint="Số tiền (₫)" />
 
     <com.rentify.app.core.ui.component.RentifyTextField
-        android:id="@+id/etCashPaymentDate"
+        android:id="@+id/etReceiptDate"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_smd"
         android:imeOptions="actionNext"
         android:inputType="date"
-        app:hint="Ngày thu tiền (YYYY-MM-DD)" />
+        app:hint="Ngày thu (YYYY-MM-DD)" />
 
     <com.rentify.app.core.ui.component.RentifyTextField
-        android:id="@+id/etCashNote"
+        android:id="@+id/etReceiptNote"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_smd"
         android:imeOptions="actionDone"
         android:inputType="textCapSentences"
-        app:hint="Ghi chú (tùy chọn)" />
+        app:hint="Ghi chú (bắt buộc)" />
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/cbAcknowledgeOutsideSepay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:text="Tôi xác nhận khoản chuyển khoản này không đi qua SePay"
+        android:textColor="@color/rentify_text_secondary"
+        android:textSize="13sp"
+        android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnConfirmCash"
+        android:id="@+id/btnConfirmReceipt"
         style="@style/Widget.Rentify.PillButton"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:layout_marginTop="@dimen/spacing_ml"
-        android:text="Xác nhận thu tiền" />
+        android:text="Xác nhận ghi nhận" />
 </LinearLayout>

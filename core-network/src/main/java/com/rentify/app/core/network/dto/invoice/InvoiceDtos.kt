@@ -105,6 +105,7 @@ data class InvoiceDetailResponseDto(
     @field:Json(name = "dueDate") val dueDate: String = "",
     @field:Json(name = "invoiceStatus") val invoiceStatus: String = "issued",
     @field:Json(name = "issuedAt") val issuedAt: String? = null,
+    @field:Json(name = "paidAt") val paidAt: String? = null,
     @field:Json(name = "voidedInvoiceId") val voidedInvoiceId: String? = null,
     @field:Json(name = "voidReason") val voidReason: String? = null,
     @field:Json(name = "note") val note: String? = null,
@@ -243,15 +244,3 @@ data class InvoiceIssueResponseDto(
 data class InvoiceCancelRequestDto(
     @field:Json(name = "reason") val reason: String
 )
-
-@JsonClass(generateAdapter = true)
-data class PaymentRecordCashRequestDto(
-    @field:Json(name = "invoiceId") val invoiceId: String,
-    @field:Json(name = "amount") val amount: Long,
-    @field:Json(name = "paymentDate") val paymentDate: String,
-    @field:Json(name = "payerName") val payerName: String,
-    @field:Json(name = "transactionId") val transactionId: String,
-    @field:Json(name = "receiptMediaId") val receiptMediaId: String? = null,
-    @field:Json(name = "note") val note: String? = null
-)
-
