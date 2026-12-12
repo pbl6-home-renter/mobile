@@ -1,6 +1,7 @@
 package com.rentify.app.core.network.api
 
 import com.rentify.app.core.network.dto.ApiSingleResponse
+import com.rentify.app.core.network.dto.payment.InvoicePaymentQrResponseDto
 import com.rentify.app.core.network.dto.payment.PaymentHistoryPageDto
 import com.rentify.app.core.network.dto.payment.PaymentManualReceiptRequestDto
 import com.rentify.app.core.network.dto.payment.PaymentReceiptResponseDto
@@ -44,4 +45,9 @@ interface PaymentApiService {
         @Query("cursor") cursor: String? = null,
         @Query("limit") limit: Int = 20
     ): Response<ApiSingleResponse<PaymentHistoryPageDto>>
+
+    @GET("payments/invoices/{invoiceId}/qr")
+    suspend fun getInvoicePaymentQr(
+        @Path("invoiceId") invoiceId: String
+    ): Response<ApiSingleResponse<InvoicePaymentQrResponseDto>>
 }

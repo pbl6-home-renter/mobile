@@ -409,8 +409,7 @@ class MyRoomViewModel(
                 totalAmount = 3850000,
                 remainingAmount = 3850000,
                 dueDate = "2026-11-05T23:59:59Z",
-                invoiceStatus = "issued",
-                vietQrPaymentUrl = "https://img.vietqr.io/image/970422-0987654321-compact2.png?amount=3850000&addInfo=INV202610001"
+                invoiceStatus = "issued"
             ),
             roommates = listOf(
                 RoomHubRoommateDto(

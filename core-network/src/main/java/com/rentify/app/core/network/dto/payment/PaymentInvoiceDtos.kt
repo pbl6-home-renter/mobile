@@ -49,3 +49,16 @@ data class PaymentHistoryPageDto(
     @field:Json(name = "items") val items: List<PaymentHistoryItemDto> = emptyList(),
     @field:Json(name = "nextCursor") val nextCursor: String? = null
 )
+
+@JsonClass(generateAdapter = true)
+data class InvoicePaymentQrResponseDto(
+    @field:Json(name = "code") val code: String = "",
+    @field:Json(name = "amount") val amount: String = "0",
+    @field:Json(name = "bankCode") val bankCode: String = "",
+    @field:Json(name = "accountNumber") val accountNumber: String = "",
+    @field:Json(name = "accountName") val accountName: String = "",
+    @field:Json(name = "qrUrl") val qrUrl: String = ""
+) {
+    val amountLong: Long
+        get() = amount.toLongOrNull() ?: 0L
+}

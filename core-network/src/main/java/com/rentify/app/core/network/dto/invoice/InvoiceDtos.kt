@@ -11,11 +11,9 @@ data class InvoiceMyListResponseDto(
     @field:Json(name = "roomName") val roomName: String = "",
     @field:Json(name = "period") val period: String = "",
     @field:Json(name = "totalAmount") val totalAmount: String = "0",
-    @field:Json(name = "paidAmount") val paidAmount: Long = 0L,
-    @field:Json(name = "remainingAmount") val remainingAmount: Long = 0L,
-    @field:Json(name = "dueDate") val dueDate: String = "",
     @field:Json(name = "invoiceStatus") val invoiceStatus: String = "issued",
-    @field:Json(name = "issuedAt") val issuedAt: String? = null
+    @field:Json(name = "issuedAt") val issuedAt: String? = null,
+    @field:Json(name = "paidAt") val paidAt: String? = null
 ) {
     val totalAmountLong: Long
         get() = totalAmount.toDoubleOrNull()?.toLong() ?: 0L
@@ -75,17 +73,6 @@ data class InvoiceOtherFeeItemDto(
 }
 
 @JsonClass(generateAdapter = true)
-data class InvoicePaymentItemDto(
-    @field:Json(name = "id") val id: String = "",
-    @field:Json(name = "paymentMethod") val paymentMethod: String = "",
-    @field:Json(name = "amount") val amount: Long = 0L,
-    @field:Json(name = "paymentStatus") val paymentStatus: String = "",
-    @field:Json(name = "paidAt") val paidAt: String = "",
-    @field:Json(name = "payerName") val payerName: String? = null,
-    @field:Json(name = "transactionId") val transactionId: String? = null
-)
-
-@JsonClass(generateAdapter = true)
 data class InvoiceDetailResponseDto(
     @field:Json(name = "id") val id: String,
     @field:Json(name = "code") val code: String = "",
@@ -100,17 +87,12 @@ data class InvoiceDetailResponseDto(
     @field:Json(name = "services") val services: List<InvoiceServiceItemDto> = emptyList(),
     @field:Json(name = "otherFees") val otherFees: List<InvoiceOtherFeeItemDto> = emptyList(),
     @field:Json(name = "totalAmount") val totalAmount: String = "0",
-    @field:Json(name = "paidAmount") val paidAmount: Long = 0L,
-    @field:Json(name = "remainingAmount") val remainingAmount: Long = 0L,
-    @field:Json(name = "dueDate") val dueDate: String = "",
     @field:Json(name = "invoiceStatus") val invoiceStatus: String = "issued",
     @field:Json(name = "issuedAt") val issuedAt: String? = null,
     @field:Json(name = "paidAt") val paidAt: String? = null,
     @field:Json(name = "voidedInvoiceId") val voidedInvoiceId: String? = null,
     @field:Json(name = "voidReason") val voidReason: String? = null,
-    @field:Json(name = "note") val note: String? = null,
-    @field:Json(name = "vietQrPaymentUrl") val vietQrPaymentUrl: String? = null,
-    @field:Json(name = "payments") val payments: List<InvoicePaymentItemDto> = emptyList()
+    @field:Json(name = "note") val note: String? = null
 ) {
     val totalAmountLong: Long
         get() = totalAmount.toDoubleOrNull()?.toLong() ?: 0L
@@ -134,37 +116,6 @@ data class InvoiceDetailResponseDto(
             services
         }
 }
-
-@JsonClass(generateAdapter = true)
-data class PaymentMyListResponseDto(
-    @field:Json(name = "id") val id: String,
-    @field:Json(name = "invoiceId") val invoiceId: String = "",
-    @field:Json(name = "method") val method: String = "",
-    @field:Json(name = "paymentStatus") val paymentStatus: String = "",
-    @field:Json(name = "amount") val amount: Long = 0L,
-    @field:Json(name = "transactionId") val transactionId: String? = null
-)
-
-@JsonClass(generateAdapter = true)
-data class PaymentCreateIntentRequestDto(
-    @field:Json(name = "invoiceId") val invoiceId: String,
-    @field:Json(name = "method") val method: String = "vietqr"
-)
-
-@JsonClass(generateAdapter = true)
-data class PaymentCreateIntentResponseDto(
-    @field:Json(name = "paymentId") val paymentId: String = "",
-    @field:Json(name = "invoiceCode") val invoiceCode: String = "",
-    @field:Json(name = "method") val method: String = "",
-    @field:Json(name = "amount") val amount: Long = 0L,
-    @field:Json(name = "qrContent") val qrContent: String? = null,
-    @field:Json(name = "bankCode") val bankCode: String? = null,
-    @field:Json(name = "bankName") val bankName: String? = null,
-    @field:Json(name = "accountNumber") val accountNumber: String? = null,
-    @field:Json(name = "accountHolderName") val accountHolderName: String? = null,
-    @field:Json(name = "paymentMemo") val paymentMemo: String? = null,
-    @field:Json(name = "qrCodeUrl") val qrCodeUrl: String? = null
-)
 
 @JsonClass(generateAdapter = true)
 data class InvoiceListResponseDto(

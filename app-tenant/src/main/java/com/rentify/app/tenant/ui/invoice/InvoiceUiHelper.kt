@@ -3,9 +3,6 @@ package com.rentify.app.tenant.ui.invoice
 import android.content.Context
 import androidx.core.content.ContextCompat
 import com.rentify.app.core.ui.R as CoreR
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 object InvoiceUiHelper {
 
@@ -20,81 +17,35 @@ object InvoiceUiHelper {
         }
     }
 
-    fun getInvoiceStatusText(status: String?, remainingAmount: Long, dueDateStr: String?): String {
+    fun getInvoiceStatusText(status: String?): String {
         return when (status?.lowercase()) {
-            "issued" -> {
-                if (remainingAmount <= 0) {
-                    "Đã thanh toán"
-                } else if (isOverdue(dueDateStr)) {
-                    "Quá hạn"
-                } else {
-                    "Chờ thanh toán"
-                }
-            }
-            "pending" -> "Chờ xuất"
+            "issued" -> "Chờ thanh toán"
+            "paid" -> "Đã thanh toán"
             "void" -> "Đã hủy"
             else -> status ?: "Chưa xác định"
         }
     }
 
-    fun getInvoiceStatusColor(context: Context, status: String?, remainingAmount: Long, dueDateStr: String?): Int {
+    fun getInvoiceStatusColor(context: Context, status: String?): Int {
         return when (status?.lowercase()) {
-            "issued" -> {
-                if (remainingAmount <= 0) {
-                    ContextCompat.getColor(context, CoreR.color.rentify_success)
-                } else if (isOverdue(dueDateStr)) {
-                    ContextCompat.getColor(context, CoreR.color.rentify_error)
-                } else {
-                    ContextCompat.getColor(context, CoreR.color.rentify_warning)
-                }
-            }
+            "issued" -> ContextCompat.getColor(context, CoreR.color.rentify_warning)
+            "paid" -> ContextCompat.getColor(context, CoreR.color.rentify_success)
             "void" -> ContextCompat.getColor(context, CoreR.color.rentify_neutral)
             else -> ContextCompat.getColor(context, CoreR.color.rentify_text_secondary)
         }
     }
 
-    fun getPaymentMethodText(method: String?): String {
-        return when (method?.lowercase()) {
-            "vietqr" -> "Chuyển khoản VietQR"
-            "vnpay" -> "Cổng VNPAY"
-            "momo" -> "Ví điện tử MoMo"
-            "cash" -> "Tiền mặt"
-            "mock" -> "Thanh toán giả lập"
-            else -> method ?: "Khác"
-        }
-    }
-
-    fun getPaymentStatusText(status: String?): String {
-        return when (status?.lowercase()) {
-            "success" -> "Thành công"
-            "pending" -> "Đang xử lý"
-            "failed" -> "Thất bại"
-            else -> status ?: "Chưa rõ"
-        }
-    }
-
-    fun getPaymentStatusColor(context: Context, status: String?): Int {
-        return when (status?.lowercase()) {
-            "success" -> ContextCompat.getColor(context, CoreR.color.rentify_success)
-            "failed" -> ContextCompat.getColor(context, CoreR.color.rentify_error)
-            else -> ContextCompat.getColor(context, CoreR.color.rentify_warning)
-        }
-    }
-
-    private fun isOverdue(dueDateStr: String?): Boolean {
-        if (dueDateStr.isNullOrBlank()) return false
-        return try {
-            val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
-            val date = isoFormat.parse(dueDateStr) ?: return false
-            date.before(Date())
-        } catch (_: Exception) {
-            try {
-                val simpleFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-                val date = simpleFormat.parse(dueDateStr) ?: return false
-                date.before(Date())
-            } catch (_: Exception) {
-                false
+    fun getPaymentHistoryText(kind: String?, method: String?): String {
+        return when (kind?.lowercase()) {
+            "receipt" -> when (method?.lowercase()) {
+                "sepay" -> "Chuyển khoản VietQR"
+                "cash" -> "Tiền mặt"
+                "external_transfer" -> "Chuyển khoản trực tiếp"
+                else -> "Khoản thanh toán"
             }
+            "adjustment" -> "Điều chỉnh"
+            "refund" -> "Hoàn tiền"
+            else -> "Khác"
         }
     }
 }

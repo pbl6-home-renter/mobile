@@ -53,8 +53,7 @@ data class RoomHubInvoiceDto(
     @field:Json(name = "totalAmount") val totalAmount: Long,
     @field:Json(name = "remainingAmount") val remainingAmount: Long,
     @field:Json(name = "dueDate") val dueDate: String,
-    @field:Json(name = "invoiceStatus") val invoiceStatus: String,
-    @field:Json(name = "vietQrPaymentUrl") val vietQrPaymentUrl: String? = null
+    @field:Json(name = "invoiceStatus") val invoiceStatus: String
 )
 
 @JsonClass(generateAdapter = true)

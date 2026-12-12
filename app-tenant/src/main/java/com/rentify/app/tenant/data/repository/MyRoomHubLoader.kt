@@ -5,6 +5,7 @@ import com.rentify.app.core.network.adapter.NetworkResult
 import com.rentify.app.core.network.api.ContractApiService
 import com.rentify.app.core.network.api.InvoiceApiService
 import com.rentify.app.core.network.api.IssueApiService
+import com.rentify.app.core.network.api.PaymentApiService
 import com.rentify.app.core.network.client.NetworkClient
 import com.rentify.app.core.network.dto.contract.ContractMyListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceMyListResponseDto
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.first
 class MyRoomHubLoader(
     private val roomRepository: TenantRoomRepository,
     private val invoiceRepository: TenantInvoiceRepository,
+    private val paymentRepository: TenantPaymentRepository,
     private val contractRepository: TenantContractRepository,
     private val issueRepository: TenantIssueRepository,
     private val currentUserId: suspend () -> String?
@@ -121,7 +123,14 @@ class MyRoomHubLoader(
     private suspend fun latestInvoiceOf(contractId: String): RoomHubInvoiceDto? {
         val result = invoiceRepository.getMyInvoices(contractId = contractId, pageSize = INVOICE_PAGE_SIZE)
         if (result !is NetworkResult.Success) return null
-        return result.data.data.maxByOrNull { it.period }?.toHubInvoice()
+        val latest = result.data.data.maxByOrNull { it.period } ?: return null
+        val remaining = if (latest.invoiceStatus.equals("issued", ignoreCase = true)) {
+            val summary = paymentRepository.getInvoicePaymentSummary(latest.id)
+            (summary as? NetworkResult.Success)?.data?.data?.remainingAmount?.toLongOrNull() ?: 0L
+        } else {
+            0L
+        }
+        return latest.toHubInvoice(remaining)
     }
 
     private suspend fun roommatesOf(contractId: String, userId: String?): List<RoomHubRoommateDto> {
@@ -144,14 +153,14 @@ class MyRoomHubLoader(
         return result.data.data.count { it.status in OPEN_ISSUE_STATUSES }
     }
 
-    private fun InvoiceMyListResponseDto.toHubInvoice(): RoomHubInvoiceDto {
+    private fun InvoiceMyListResponseDto.toHubInvoice(remaining: Long): RoomHubInvoiceDto {
         return RoomHubInvoiceDto(
             id = id,
             code = code,
             period = period,
             totalAmount = totalAmountLong,
-            remainingAmount = remainingAmount,
-            dueDate = dueDate,
+            remainingAmount = remaining,
+            dueDate = "",
             invoiceStatus = invoiceStatus
         )
     }
@@ -172,6 +181,9 @@ class MyRoomHubLoader(
                 roomRepository = roomRepository,
                 invoiceRepository = TenantInvoiceRepositoryImpl(
                     NetworkClient.createService<InvoiceApiService>(tokenProvider = tokenProvider)
+                ),
+                paymentRepository = TenantPaymentRepositoryImpl(
+                    NetworkClient.createService<PaymentApiService>(tokenProvider = tokenProvider)
                 ),
                 contractRepository = TenantContractRepositoryImpl(
                     NetworkClient.createService<ContractApiService>(tokenProvider = tokenProvider)

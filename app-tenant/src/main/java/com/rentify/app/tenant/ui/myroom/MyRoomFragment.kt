@@ -428,6 +428,7 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
         } else {
             invoice.period
         }
+        binding.tvInvoiceDueDate.isVisible = invoice.dueDate.isNotBlank()
         binding.tvInvoiceDueDate.text = getString(R.string.my_room_invoice_due, invoice.dueDate.toDisplayDate().take(5))
         binding.tvInvoiceDueDate.setTextColor(
             ContextCompat.getColor(
@@ -438,10 +439,9 @@ class MyRoomFragment : BaseFragment<FragmentMyRoomBinding>(FragmentMyRoomBinding
         binding.tvInvoiceAmount.text = invoice.remainingAmount.toVnd()
         binding.btnPayVietQr.setOnSingleClickListener {
             VietQrBottomSheetDialog.newInstance(
+                invoiceId = invoice.id,
                 invoiceCode = invoice.code,
-                period = invoice.period,
-                amount = invoice.remainingAmount,
-                qrUrl = invoice.vietQrPaymentUrl
+                period = invoice.period
             ).show(childFragmentManager, "VietQrBottomSheet")
         }
     }
