@@ -92,6 +92,17 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
                 }
 
                 binding.tvAvatarLetter.text = (displayName.trim().firstOrNull() ?: 'U').uppercaseChar().toString()
+                val isLocked = profile?.status.equals("locked", ignoreCase = true)
+                binding.layoutAccountLockedBanner.isVisible = isLocked
+                binding.layoutAccountLockedBanner.setOnClickListener {
+                    startActivity(
+                        com.rentify.app.tenant.ui.moderation.TenantAccountLockedActivity.newIntent(
+                            requireContext(),
+                            email = profile?.email,
+                            phone = profile?.phone
+                        )
+                    )
+                }
             } else {
                 binding.layoutLoggedInMode.isVisible = false
             }
@@ -136,7 +147,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
 
         binding.btnNotifications.setOnClickListener {
-            showMessage("Cài đặt thông báo đang được hoàn thiện")
+            com.rentify.app.tenant.ui.notification.TenantNotificationsActivity.start(requireContext())
         }
 
         binding.btnQuickEditProfile.setOnClickListener {

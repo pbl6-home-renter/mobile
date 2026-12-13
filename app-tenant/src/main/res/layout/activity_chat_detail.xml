@@ -97,12 +97,17 @@
                 tools:visibility="visible" />
         </LinearLayout>
 
-        <!-- Phải: Khoảng trống bằng chiều rộng nút quay lại (44dp) để phần giữa luôn đúng tâm -->
-        <View
-            android:id="@+id/viewHeaderRightSpacer"
+        <!-- Phải: Nút báo cáo người dùng (44dp để cân giữa tiêu đề) -->
+        <ImageButton
+            android:id="@+id/btnReportUser"
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:importantForAccessibility="no" />
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Báo cáo người dùng"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_alert_circle"
+            app:tint="@color/rentify_text_muted" />
     </LinearLayout>
 
     <!-- Đường kẻ dưới header 1dp rentify_divider -->
