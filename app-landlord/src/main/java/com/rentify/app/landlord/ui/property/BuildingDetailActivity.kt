@@ -60,6 +60,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
     private var buildingId: String = ""
     private var currentDetail: BuildingMyDetailResponseDto? = null
     private var hasMutated: Boolean = false
+    private var hasLoadedApprovedResources: Boolean = false
 
     private lateinit var roomAdapter: LandlordRoomAdapter
     private var allBuildingRooms: List<RoomMyListResponseDto> = emptyList()
@@ -121,10 +122,12 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
 
         setupRoomsSection()
 
-        binding. swipeRefresh.setOnRefreshListener {
+        binding.swipeRefresh.setOnRefreshListener {
             viewModel.loadBuildingDetail(buildingId)
-            viewModel.loadBuildingPoliciesAndSettings(buildingId)
-            roomViewModel.loadRooms(buildingId = buildingId, status = selectedRoomStatus)
+            if (currentDetail?.status.equals("approved", ignoreCase = true)) {
+                viewModel.loadBuildingPoliciesAndSettings(buildingId)
+                roomViewModel.loadRooms(buildingId = buildingId, status = selectedRoomStatus)
+            }
         }
 
         binding.btnConfigVietQr.setOnClickListener {
@@ -188,8 +191,6 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         }
 
         viewModel.loadBuildingDetail(buildingId)
-        viewModel.loadBuildingPoliciesAndSettings(buildingId)
-        roomViewModel.loadRooms(buildingId = buildingId, status = null)
     }
 
     private fun setupRoomsSection() {
@@ -294,6 +295,9 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
                 is RoomListUiState.Loading -> Unit
                 is RoomListUiState.Success -> {
                     allBuildingRooms = state.rooms
+                    if (state.rooms.isNotEmpty() && currentDetail?.status.equals("approved", ignoreCase = true)) {
+                        binding.layoutBuildingStatusBanner.visibility = View.GONE
+                    }
                     rebuildFloorChips(state.rooms)
                     applyFloorFilter()
                 }
@@ -395,14 +399,37 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         }
         binding.tvDetailFullAddress.text = fullAddr
 
+        val status = building.status.lowercase()
+        val isApproved = status == "approved"
+        val isRejected = status == "rejected"
+        val isPending = !isApproved && !isRejected
+
+        if (isApproved && !hasLoadedApprovedResources) {
+            hasLoadedApprovedResources = true
+            viewModel.loadBuildingPoliciesAndSettings(buildingId)
+            roomViewModel.loadRooms(buildingId = buildingId, status = selectedRoomStatus)
+        }
+
         val floorsCount = building.totalFloors ?: 1
         val totalRooms = if (building.totalRooms > 0) building.totalRooms else allBuildingRooms.size
         val createdDate = if (building.createdAt.length >= 10) building.createdAt.substring(0, 10) else building.createdAt
-        binding.tvDetailSubMeta.text = listOfNotNull(
-            "$floorsCount tầng lầu",
-            "$totalRooms phòng độc lập",
-            createdDate.takeIf { it.isNotBlank() }?.let { "Khởi tạo: $it" }
-        ).joinToString(" • ")
+        binding.tvDetailSubMeta.text = if (isApproved) {
+            listOfNotNull(
+                "$floorsCount tầng lầu",
+                "$totalRooms phòng độc lập",
+                createdDate.takeIf { it.isNotBlank() }?.let { "Khởi tạo: $it" }
+            ).joinToString(" • ")
+        } else {
+            createdDate.takeIf { it.isNotBlank() }?.let { "Ngày gửi hồ sơ: $it" }.orEmpty()
+        }
+        binding.tvDetailSubMeta.visibility = if (binding.tvDetailSubMeta.text.isNullOrBlank()) View.GONE else View.VISIBLE
+
+        binding.layoutOccupancySection.visibility = if (isApproved) View.VISIBLE else View.GONE
+        binding.cardBuildingRates.visibility = if (isApproved) View.VISIBLE else View.GONE
+        binding.cardBuildingBilling.visibility = if (isApproved) View.VISIBLE else View.GONE
+        binding.cardVietQr.visibility = if (isApproved) View.VISIBLE else View.GONE
+        binding.cardBuildingRooms.visibility = if (isApproved) View.VISIBLE else View.GONE
+        binding.btnOpenBuildingChat.visibility = if (isApproved) View.VISIBLE else View.GONE
 
         binding.tvDetailOccupiedRooms.text = "${building.occupiedRooms} / $totalRooms phòng đang thuê"
         binding.tvDetailTotalFloors.text = "Số tầng: $floorsCount"
@@ -411,7 +438,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         val rateNumeric = building.occupancyRate.replace("%", "").trim().toDoubleOrNull()?.roundToInt() ?: 0
         binding.pbOccupancy.progress = rateNumeric.coerceIn(0, 100)
 
-        val (badgeText, textColor, bgColor) = when (building.status.lowercase()) {
+        val (badgeText, textColor, bgColor) = when (status) {
             "approved" -> Triple("Đã duyệt", StatusPalette.successText(this@BuildingDetailActivity), StatusPalette.successBg(this@BuildingDetailActivity))
             "rejected" -> Triple("Bị từ chối", StatusPalette.dangerText(this@BuildingDetailActivity), StatusPalette.dangerBg(this@BuildingDetailActivity))
             else -> Triple("Chờ duyệt", StatusPalette.warningText(this@BuildingDetailActivity), StatusPalette.warningBg(this@BuildingDetailActivity))
@@ -424,7 +451,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             cornerRadius = 16f
         }
 
-        if (building.status.equals("rejected", ignoreCase = true) && !building.reviewNote.isNullOrBlank()) {
+        if (isRejected && !building.reviewNote.isNullOrBlank()) {
             binding.layoutDetailReviewNote.visibility = View.VISIBLE
             binding.tvDetailReviewNote.text = building.reviewNote
             binding.layoutDetailReviewNote.background = GradientDrawable().apply {
@@ -433,6 +460,34 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             }
         } else {
             binding.layoutDetailReviewNote.visibility = View.GONE
+        }
+
+        when {
+            isPending -> {
+                binding.layoutBuildingStatusBanner.visibility = View.VISIBLE
+                binding.tvBuildingStatusBanner.text =
+                    "Hồ sơ đang chờ Admin xác minh. Sau khi được duyệt, bạn có thể thiết lập biểu giá và thêm phòng."
+                binding.tvBuildingStatusBanner.setTextColor(StatusPalette.warningText(this@BuildingDetailActivity))
+                binding.layoutBuildingStatusBanner.background = GradientDrawable().apply {
+                    setColor(StatusPalette.warningBg(this@BuildingDetailActivity))
+                    cornerRadius = 12f
+                }
+            }
+            isApproved && totalRooms == 0 -> {
+                binding.layoutBuildingStatusBanner.visibility = View.VISIBLE
+                binding.tvBuildingStatusBanner.text =
+                    "Tòa nhà đã được duyệt. Hãy thiết lập biểu giá dịch vụ và thêm phòng trọ để bắt đầu vận hành."
+                binding.tvBuildingStatusBanner.setTextColor(
+                    ContextCompat.getColor(this@BuildingDetailActivity, CoreUiR.color.rentify_primary)
+                )
+                binding.layoutBuildingStatusBanner.background = GradientDrawable().apply {
+                    setColor(android.graphics.Color.parseColor("#EFF6FF"))
+                    cornerRadius = 12f
+                }
+            }
+            else -> {
+                binding.layoutBuildingStatusBanner.visibility = View.GONE
+            }
         }
 
         // Building Amenities
