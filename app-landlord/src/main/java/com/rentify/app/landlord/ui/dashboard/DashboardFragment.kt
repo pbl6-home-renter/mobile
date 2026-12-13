@@ -27,7 +27,9 @@ import com.rentify.app.landlord.databinding.FragmentDashboardBinding
 import com.rentify.app.landlord.ui.billing.LandlordInvoiceDetailActivity
 import com.rentify.app.landlord.ui.billing.LandlordInvoicesActivity
 import com.rentify.app.landlord.ui.billing.LandlordMeterReadingsActivity
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import com.rentify.app.landlord.ui.contract.LandlordContractsActivity
+import com.rentify.app.landlord.ui.moderation.LockedAccountBannerHelper
 import com.rentify.app.landlord.ui.notification.LandlordNotificationsActivity
 import com.rentify.app.landlord.ui.operations.LandlordIssueDetailActivity
 import com.rentify.app.landlord.ui.operations.LandlordIssuesActivity
@@ -90,6 +92,10 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         }
 
         binding.btnQuickAddBuilding.setOnSingleClickListener {
+            if (LandlordAccountLockState.isLocked) {
+                showError("Tài khoản đang bị khóa, chỉ có quyền xem")
+                return@setOnSingleClickListener
+            }
             startActivity(Intent(requireContext(), CreateBuildingActivity::class.java))
         }
 
@@ -98,7 +104,19 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         }
 
         binding.btnQuickMeters.setOnSingleClickListener {
+            if (LandlordAccountLockState.isLocked) {
+                showError("Tài khoản đang bị khóa, không thể chốt chỉ số điện nước")
+                return@setOnSingleClickListener
+            }
             startActivity(Intent(requireContext(), LandlordMeterReadingsActivity::class.java))
+        }
+
+        binding.btnPostUnlockInvoices.setOnSingleClickListener {
+            startActivity(Intent(requireContext(), LandlordInvoicesActivity::class.java))
+        }
+
+        binding.btnPostUnlockContracts.setOnSingleClickListener {
+            startActivity(Intent(requireContext(), LandlordContractsActivity::class.java))
         }
 
         binding.btnQuickInvoices.setOnSingleClickListener {
@@ -135,6 +153,13 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
+                    LandlordAccountLockState.state.collect { snapshot ->
+                        LockedAccountBannerHelper.bind(binding.layoutLockedBanner, snapshot, requireContext())
+                        binding.btnQuickAddBuilding.alpha = if (snapshot.isLocked) 0.5f else 1f
+                        binding.btnQuickMeters.alpha = if (snapshot.isLocked) 0.5f else 1f
+                    }
+                }
+                launch {
                     viewModel.hasUnreadNotifications.collect { hasUnread ->
                         binding.viewNotificationBadge.visibility = if (hasUnread) View.VISIBLE else View.GONE
                     }
@@ -158,6 +183,14 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                                 binding.tvPendingBuildingsSubtitle.text = "${metrics.pendingApprovalBuildings} tòa chờ duyệt"
                             } else {
                                 binding.tvPendingBuildingsSubtitle.text = "Tất cả đã duyệt"
+                            }
+
+                            val unlockNotifId = metrics.unreadUnlockNotificationId
+                            binding.cardPostUnlockBanner.isVisible = !unlockNotifId.isNullOrBlank()
+                            if (!unlockNotifId.isNullOrBlank()) {
+                                binding.btnPostUnlockDismiss.setOnSingleClickListener {
+                                    viewModel.dismissPostUnlockBanner(unlockNotifId)
+                                }
                             }
 
                             renderRecentIssues(metrics.recentIssues)

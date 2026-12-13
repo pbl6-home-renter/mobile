@@ -6,6 +6,7 @@ import com.rentify.app.core.network.dto.contract.ContractTenantDetailDto
 import com.rentify.app.core.network.dto.contract.ContractTenantMembershipDto
 import com.rentify.app.core.ui.base.BaseViewModel
 import com.rentify.app.core.ui.state.UiState
+import com.rentify.app.landlord.data.repository.LandlordContractRepository
 import com.rentify.app.landlord.data.repository.LandlordRoomRepository
 import com.rentify.app.landlord.data.repository.LandlordTenantRepository
 import kotlinx.coroutines.async
@@ -24,12 +25,15 @@ data class TenantMembershipItem(
 data class TenantDetailUiModel(
     val detail: ContractTenantDetailDto,
     val phone: String?,
-    val memberships: List<TenantMembershipItem>
+    val memberships: List<TenantMembershipItem>,
+    val reportTargetUserId: String? = null,
+    val reportContextContractId: String? = null
 )
 
 class TenantDetailViewModel(
     private val tenantRepository: LandlordTenantRepository,
-    private val roomRepository: LandlordRoomRepository
+    private val roomRepository: LandlordRoomRepository,
+    private val contractRepository: LandlordContractRepository
 ) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<TenantDetailUiModel>>(UiState.Loading)
@@ -86,6 +90,21 @@ class TenantDetailViewModel(
             )
         }
         val phone = ordered.firstOrNull { !it.tenantPhone.isNullOrBlank() }?.tenantPhone
-        return TenantDetailUiModel(detail, phone, items)
+        var reportUserId: String? = null
+        var reportContractId: String? = null
+        if (detail.isLinked) {
+            val targetMembership = ordered.firstOrNull { it.isCurrent } ?: ordered.firstOrNull()
+            if (targetMembership != null) {
+                val membersRes = contractRepository.getContractMembers(targetMembership.contractId)
+                if (membersRes is NetworkResult.Success) {
+                    val matched = membersRes.data.data.firstOrNull { it.id == targetMembership.contractMemberId }
+                    if (!matched?.tenantId.isNullOrBlank()) {
+                        reportUserId = matched?.tenantId
+                        reportContractId = targetMembership.contractId
+                    }
+                }
+            }
+        }
+        return TenantDetailUiModel(detail, phone, items, reportUserId, reportContractId)
     }
 }

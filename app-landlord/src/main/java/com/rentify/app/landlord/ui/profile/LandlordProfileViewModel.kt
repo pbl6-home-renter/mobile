@@ -11,6 +11,7 @@ import com.rentify.app.core.ui.base.BaseViewModel
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.landlord.data.repository.LandlordMediaRepository
 import com.rentify.app.landlord.data.repository.LandlordPaymentRepository
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -96,6 +97,7 @@ class LandlordProfileViewModel(
                 is NetworkResult.Success -> {
                     val user = result.data.data
                     if (user != null) {
+                        LandlordAccountLockState.updateFromUser(user)
                         _profileState.value = UiState.Success(user)
                     } else {
                         failLoad("Không tìm thấy thông tin tài khoản")

@@ -176,6 +176,21 @@
                                 app:icon="@drawable/ic_copy"
                                 app:iconGravity="textStart" />
                         </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnReportTenant"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:layout_marginTop="@dimen/spacing_sm"
+                            android:fontFamily="@font/be_vietnam_pro"
+                            android:text="Báo cáo vi phạm"
+                            android:textAllCaps="false"
+                            android:textColor="#B91C1C"
+                            android:textSize="13sp"
+                            android:visibility="gone"
+                            app:cornerRadius="22dp"
+                            app:strokeColor="#FECACA" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

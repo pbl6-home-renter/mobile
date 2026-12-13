@@ -112,6 +112,11 @@
         <activity
             android:name=".ui.notification.LandlordNotificationsActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.moderation.AccountLockedActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

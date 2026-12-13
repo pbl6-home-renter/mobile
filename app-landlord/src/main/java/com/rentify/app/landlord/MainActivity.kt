@@ -24,6 +24,7 @@ import com.rentify.app.landlord.databinding.ActivityMainBinding
 import com.rentify.app.core.ui.push.FcmPayload
 import com.rentify.app.core.ui.push.PushIntentReader
 import com.rentify.app.core.ui.push.PushRegistration
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import com.rentify.app.landlord.ui.notification.NotificationNavigator
 import com.rentify.app.landlord.ui.main.LandlordMainFragment
 import com.rentify.app.landlord.ui.onboarding.OnboardingFragment
@@ -204,6 +205,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
             )
             val authRepo = AuthRepositoryImpl(authApi, tokenDataStore)
             authRepo.logout()
+            LandlordAccountLockState.reset()
             showSuccess("Đã đăng xuất thành công")
             showLoginScreen()
         }

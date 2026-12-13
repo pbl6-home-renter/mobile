@@ -224,6 +224,10 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
         }
 
         binding.btnCreateNew.setOnClickListener {
+            if (com.rentify.app.landlord.ui.common.LandlordAccountLockState.isLocked) {
+                showError("Tài khoản đang bị khóa, chỉ có quyền xem")
+                return@setOnClickListener
+            }
             if (currentTabIndex == 0) {
                 val intent = Intent(requireContext(), CreateBuildingActivity::class.java)
                 createBuildingLauncher.launch(intent)

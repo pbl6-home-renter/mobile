@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardLockedAccountBanner"
+    style="@style/Widget.Rentify.CardView"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:visibility="gone"
+    app:cardBackgroundColor="#FEF2F2"
+    app:cardCornerRadius="@dimen/radius_md"
+    app:strokeColor="#FECACA"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_md">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:text="Tài khoản đang bị khóa (Chỉ xem)"
+            android:textColor="#B91C1C"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLockedBannerReason"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:text="Tài khoản của bạn đang bị hạn chế thao tác ghi. Bạn vẫn có thể xem dữ liệu hiện có hoặc gửi khiếu nại."
+            android:textColor="#7F1D1D"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenAccountAppeal"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="0dp"
+            android:text="Xem chi tiết &amp; Khiếu nại"
+            android:textAllCaps="false"
+            android:textColor="#B91C1C"
+            android:textSize="12sp"
+            app:cornerRadius="18dp"
+            app:strokeColor="#FCA5A5" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

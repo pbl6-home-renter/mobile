@@ -5,16 +5,21 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
+import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityLandlordTenantDetailBinding
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import com.rentify.app.landlord.ui.contract.LandlordContractDetailActivity
+import com.rentify.app.landlord.ui.moderation.ReportUserBottomSheetHelper
 
 class LandlordTenantDetailActivity : BaseActivity<ActivityLandlordTenantDetailBinding>(
     ActivityLandlordTenantDetailBinding::inflate
@@ -30,6 +35,23 @@ class LandlordTenantDetailActivity : BaseActivity<ActivityLandlordTenantDetailBi
                 LandlordContractDetailActivity.newIntent(this, item.membership.contractId, roomName)
             )
         }
+    }
+
+    private var pendingReportImagesCallback: ((List<Pair<ByteArray, String>>) -> Unit)? = null
+
+    private val pickReportImagesLauncher = registerForActivityResult(
+        ActivityResultContracts.GetMultipleContents()
+    ) { uris: List<Uri> ->
+        val callback = pendingReportImagesCallback ?: return@registerForActivityResult
+        pendingReportImagesCallback = null
+        val loaded = uris.take(3).mapNotNull { uri ->
+            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@mapNotNull null
+            val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            } ?: "report_${System.currentTimeMillis()}.jpg"
+            bytes to name
+        }
+        callback(loaded)
     }
 
     private val contractMemberId: String by lazy {
@@ -82,6 +104,28 @@ class LandlordTenantDetailActivity : BaseActivity<ActivityLandlordTenantDetailBi
         }
         binding.btnCopyPhone.setOnClickListener {
             phone?.let { copyPhone(it) }
+        }
+
+        val reportUserId = model.reportTargetUserId
+        val reportContractId = model.reportContextContractId
+        binding.btnReportTenant.isVisible = !reportUserId.isNullOrBlank() && !LandlordAccountLockState.isLocked
+        binding.btnReportTenant.setOnClickListener {
+            if (!reportUserId.isNullOrBlank()) {
+                ReportUserBottomSheetHelper.show(
+                    context = this,
+                    lifecycleOwner = this,
+                    reportedUserId = reportUserId,
+                    targetName = name,
+                    contextType = "contract",
+                    contextId = reportContractId,
+                    onPickEvidenceImages = { callback ->
+                        pendingReportImagesCallback = callback
+                        pickReportImagesLauncher.launch("image/*")
+                    },
+                    onSuccess = { showSuccess(it) },
+                    onError = { showError(it) }
+                )
+            }
         }
 
         membershipAdapter.submitList(model.memberships)

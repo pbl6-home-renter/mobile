@@ -44,6 +44,14 @@ class LandlordDashboardRepositoryImpl(
         val occupiedRooms = buildings.sumOf { it.occupiedRooms }
         val occupancyPercent = if (totalRooms > 0) Math.round(occupiedRooms * 100f / totalRooms) else 0
 
+        val unreadNotifications = when (val result = notificationRepository.getNotifications(unreadOnly = true, pageSize = 20)) {
+            is NetworkResult.Success -> result.data.data
+            else -> emptyList()
+        }
+        val unreadUnlockId = unreadNotifications.firstOrNull { item ->
+            (item.data?.get("messageKey") as? String) == "user.unlocked"
+        }?.id
+
         return NetworkResult.Success(
             LandlordDashboardMetrics(
                 totalBuildings = buildings.size,
@@ -53,7 +61,8 @@ class LandlordDashboardRepositoryImpl(
                 activeContracts = activeContracts,
                 recentIssues = recentIssues,
                 recentInvoices = recentInvoices,
-                hasUnreadNotifications = hasUnreadNotifications()
+                hasUnreadNotifications = unreadNotifications.isNotEmpty(),
+                unreadUnlockNotificationId = unreadUnlockId
             )
         )
     }
@@ -63,6 +72,10 @@ class LandlordDashboardRepositoryImpl(
             is NetworkResult.Success -> result.data.data.isNotEmpty()
             else -> false
         }
+    }
+
+    override suspend fun markNotificationRead(notificationId: String): Boolean {
+        return notificationRepository.markNotificationRead(notificationId) is NetworkResult.Success<*>
     }
 
     private companion object {

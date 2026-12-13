@@ -12,10 +12,12 @@ data class LandlordDashboardMetrics(
     val activeContracts: Int,
     val recentIssues: List<IssueReportListResponseDto>?,
     val recentInvoices: List<InvoiceListResponseDto>?,
-    val hasUnreadNotifications: Boolean = false
+    val hasUnreadNotifications: Boolean = false,
+    val unreadUnlockNotificationId: String? = null
 )
 
 interface LandlordDashboardRepository {
     suspend fun getDashboard(): NetworkResult<LandlordDashboardMetrics>
     suspend fun hasUnreadNotifications(): Boolean
+    suspend fun markNotificationRead(notificationId: String): Boolean
 }

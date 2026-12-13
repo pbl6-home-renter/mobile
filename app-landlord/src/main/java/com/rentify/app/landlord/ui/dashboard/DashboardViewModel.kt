@@ -38,6 +38,15 @@ class DashboardViewModel(
         }
     }
 
+    fun dismissPostUnlockBanner(notificationId: String) {
+        val current = (_uiState.value as? DashboardUiState.Success)?.metrics ?: return
+        _uiState.value = DashboardUiState.Success(current.copy(unreadUnlockNotificationId = null))
+        viewModelScope.launch {
+            dashboardRepository.markNotificationRead(notificationId)
+            _hasUnreadNotifications.value = dashboardRepository.hasUnreadNotifications()
+        }
+    }
+
     fun loadDashboard() {
         _uiState.value = DashboardUiState.Loading
         viewModelScope.launch {

@@ -118,6 +118,107 @@
                     android:layout_marginTop="-16dp"
                     android:orientation="vertical">
 
+                    <include
+                        android:id="@+id/layoutLockedBanner"
+                        layout="@layout/view_locked_account_banner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_sm"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardPostUnlockBanner"
+                        style="@style/Widget.Rentify.CardView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_sm"
+                        android:visibility="gone"
+                        app:cardBackgroundColor="#ECFDF5"
+                        app:cardCornerRadius="@dimen/radius_md"
+                        app:strokeColor="#A7F3D0"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/spacing_md">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/be_vietnam_pro"
+                                android:text="Tài khoản đã được mở khóa"
+                                android:textColor="#047857"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:fontFamily="@font/be_vietnam_pro"
+                                android:text="Bạn đã có thể thao tác bình thường. Hãy kiểm tra lại các hóa đơn chưa thanh toán hoặc hợp đồng đang hiệu lực."
+                                android:textColor="#065F46"
+                                android:textSize="12sp" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_sm"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnPostUnlockInvoices"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="34dp"
+                                    android:layout_marginEnd="@dimen/spacing_xs"
+                                    android:fontFamily="@font/be_vietnam_pro"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:minHeight="0dp"
+                                    android:text="Hóa đơn"
+                                    android:textAllCaps="false"
+                                    android:textColor="#047857"
+                                    android:textSize="12sp"
+                                    app:cornerRadius="17dp"
+                                    app:strokeColor="#6EE7B7" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnPostUnlockContracts"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="34dp"
+                                    android:layout_marginEnd="@dimen/spacing_xs"
+                                    android:fontFamily="@font/be_vietnam_pro"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:minHeight="0dp"
+                                    android:text="Hợp đồng"
+                                    android:textAllCaps="false"
+                                    android:textColor="#047857"
+                                    android:textSize="12sp"
+                                    app:cornerRadius="17dp"
+                                    app:strokeColor="#6EE7B7" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnPostUnlockDismiss"
+                                    style="@style/Widget.Material3.Button.TextButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="34dp"
+                                    android:fontFamily="@font/be_vietnam_pro"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:minHeight="0dp"
+                                    android:text="Đã hiểu"
+                                    android:textAllCaps="false"
+                                    android:textColor="#065F46"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
                     <!-- Row 1: Occupancy Rate & Total Buildings -->
                     <LinearLayout
                         android:layout_width="match_parent"
