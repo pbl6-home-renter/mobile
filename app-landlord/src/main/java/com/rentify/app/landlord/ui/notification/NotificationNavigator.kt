@@ -21,10 +21,12 @@ object NotificationNavigator {
         data: Map<String, Any?>
     ): Intent? {
         resolveFromData(context, data)?.let { return it }
-        resolveFromDeepLink(context, deepLink)?.let { return it }
+        resolveFromDeepLink(context, deepLink, data)?.let { return it }
         return when (type.lowercase()) {
             TYPE_INVOICE -> Intent(context, LandlordInvoicesActivity::class.java)
             TYPE_ISSUE -> Intent(context, LandlordIssuesActivity::class.java)
+            TYPE_CONTRACT -> Intent(context, LandlordContractsActivity::class.java)
+            TYPE_BUILDING, TYPE_SYSTEM -> Intent(context, LandlordNotificationsActivity::class.java)
             else -> null
         }
     }
@@ -45,8 +47,7 @@ object NotificationNavigator {
         idOf(data, KEY_BUILDING_ID)?.let { return BuildingDetailActivity.newIntent(context, it) }
         idOf(data, KEY_CONTRACT_ID)?.let { return LandlordContractDetailActivity.newIntent(context, it, "") }
         idOf(data, KEY_CONVERSATION_ID)?.let {
-            return Intent(context, LandlordChatDetailActivity::class.java)
-                .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_ID, it)
+            return chatDetailIntent(context, it, data)
         }
         val contractIds = (data[KEY_CONTRACT_IDS] as? List<*>)?.filterIsInstance<String>().orEmpty()
         return when (contractIds.size) {
@@ -56,7 +57,11 @@ object NotificationNavigator {
         }
     }
 
-    private fun resolveFromDeepLink(context: Context, deepLink: String?): Intent? {
+    private fun resolveFromDeepLink(
+        context: Context,
+        deepLink: String?,
+        data: Map<String, Any?>
+    ): Intent? {
         val segments = deepLink
             ?.substringBefore('?')
             ?.split('/')
@@ -70,7 +75,23 @@ object NotificationNavigator {
                 .putExtra(LandlordIssueDetailActivity.EXTRA_ISSUE_ID, id)
             SEGMENT_BUILDINGS -> BuildingDetailActivity.newIntent(context, id)
             SEGMENT_CONTRACTS -> LandlordContractDetailActivity.newIntent(context, id, "")
+            SEGMENT_CONVERSATIONS -> chatDetailIntent(context, id, data)
             else -> null
+        }
+    }
+
+    private fun chatDetailIntent(
+        context: Context,
+        conversationId: String,
+        data: Map<String, Any?>
+    ): Intent {
+        val chatTitle = (data["senderName"] as? String)?.takeIf { it.isNotBlank() }
+            ?: (data["title"] as? String)?.takeIf { it.isNotBlank() }
+        return Intent(context, LandlordChatDetailActivity::class.java).apply {
+            putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_ID, conversationId)
+            if (chatTitle != null) {
+                putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_TITLE, chatTitle)
+            }
         }
     }
 
@@ -87,6 +108,10 @@ object NotificationNavigator {
     private const val SEGMENT_ISSUES = "issues"
     private const val SEGMENT_BUILDINGS = "buildings"
     private const val SEGMENT_CONTRACTS = "contracts"
+    private const val SEGMENT_CONVERSATIONS = "conversations"
     private const val TYPE_INVOICE = "invoice"
     private const val TYPE_ISSUE = "issue"
+    private const val TYPE_CONTRACT = "contract"
+    private const val TYPE_BUILDING = "building"
+    private const val TYPE_SYSTEM = "system"
 }

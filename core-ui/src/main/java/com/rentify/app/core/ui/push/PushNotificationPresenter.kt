@@ -17,6 +17,23 @@ data class PushText(val title: String, val body: String)
 object PushNotificationPresenter {
 
     const val EXTRA_FROM_PUSH = "rentify_from_push"
+    private const val MAX_DEDUP_IDS = 200
+    private val recentIds = LinkedHashSet<String>()
+
+    private fun isDuplicate(payload: FcmPayload): Boolean {
+        val dedupKey = payload.notificationId?.let { "n:$it" }
+            ?: payload.messageId?.let { "m:$it" }
+            ?: return false
+        synchronized(recentIds) {
+            if (recentIds.contains(dedupKey)) return true
+            if (recentIds.size >= MAX_DEDUP_IDS) {
+                val oldest = recentIds.iterator().next()
+                recentIds.remove(oldest)
+            }
+            recentIds.add(dedupKey)
+            return false
+        }
+    }
 
     fun show(
         context: Context,
@@ -26,6 +43,7 @@ object PushNotificationPresenter {
         text: PushText
     ) {
         if (!canPost(context)) return
+        if (isDuplicate(payload)) return
         val notificationId = (payload.notificationId ?: payload.messageId ?: System.nanoTime().toString()).hashCode()
 
         val tapIntent = Intent(context, launchActivity).apply {
