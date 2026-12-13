@@ -3,10 +3,13 @@ package com.rentify.app.landlord.ui.chat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.chat.ConversationListResponseDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.landlord.databinding.ItemLandlordConversationBinding
 
 class LandlordConversationAdapter(
@@ -83,11 +86,16 @@ class LandlordConversationAdapter(
         }
 
         fun bindUnread(item: ConversationListResponseDto) {
+            val ctx = binding.root.context
             if (item.unreadCount > 0) {
                 binding.tvUnreadBadge.visibility = View.VISIBLE
                 binding.tvUnreadBadge.text = if (item.unreadCount > 99) "99+" else item.unreadCount.toString()
+                binding.tvLastMessage.setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_text))
+                binding.tvLastMessage.typeface = ResourcesCompat.getFont(ctx, CoreUiR.font.be_vietnam_pro_medium)
             } else {
                 binding.tvUnreadBadge.visibility = View.GONE
+                binding.tvLastMessage.setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_text_muted))
+                binding.tvLastMessage.typeface = ResourcesCompat.getFont(ctx, CoreUiR.font.be_vietnam_pro)
             }
 
             binding.root.setOnClickListener {
