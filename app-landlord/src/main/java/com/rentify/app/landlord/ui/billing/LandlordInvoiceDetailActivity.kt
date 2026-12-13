@@ -1,6 +1,7 @@
 package com.rentify.app.landlord.ui.billing
 
 import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
+import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -9,10 +10,15 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.rentify.app.core.data.local.datastore.TokenDataStore
+import com.rentify.app.core.network.adapter.NetworkResult
+import com.rentify.app.core.network.api.RoomApiService
+import com.rentify.app.core.network.client.NetworkClient
 import com.rentify.app.core.network.dto.invoice.InvoiceDetailResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceOtherFeeItemDto
 import com.rentify.app.core.network.dto.payment.PaymentHistoryItemDto
@@ -23,17 +29,21 @@ import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.extension.showMessage
 import com.rentify.app.core.ui.extension.showSuccess
+import com.rentify.app.landlord.data.repository.LandlordRoomRepositoryImpl
 import com.rentify.app.landlord.databinding.ActivityLandlordInvoiceDetailBinding
 import com.rentify.app.landlord.databinding.BottomSheetRecordReceiptBinding
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
+import com.rentify.app.landlord.ui.common.StatusPalette
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
-import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetailBinding>(
     ActivityLandlordInvoiceDetailBinding::inflate
@@ -97,43 +107,143 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
         binding.tvRentAmount.text = "${numberFormat.format(detail.rentAmountLong)} ₫"
         binding.tvTotalAmount.text = "${numberFormat.format(detail.totalAmountLong)} ₫"
 
-        // Render Services
+        val unitRent = detail.rentUnitPrice?.toDoubleOrNull()?.toLong()
+        val rentRatio = detail.rentProrateRatio?.toDoubleOrNull()
+        if (unitRent != null && rentRatio != null && rentRatio < 1.0) {
+            val pct = Math.round(rentRatio * 100.0)
+            binding.tvRentProrateInfo.isVisible = true
+            binding.tvRentProrateInfo.text = "Đơn giá ${numberFormat.format(unitRent)} ₫ × $pct% thời gian ở"
+        } else {
+            binding.tvRentProrateInfo.isVisible = false
+        }
+
+        // Render Services / Breakdown
         binding.layoutServicesContainer.removeAllViews()
-        detail.effectiveServices.forEach { service ->
-            val row = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    topMargin = 16
+        if (detail.breakdown.isNotEmpty()) {
+            detail.breakdown.forEach { item ->
+                val itemBox = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = 16 }
                 }
-            }
 
-            val tvName = TextView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                text = if (!service.usage.isNullOrBlank() && service.unit.isNotBlank()) {
-                    "${service.name} (${service.usage} ${service.unit})"
-                } else {
-                    service.name
+                val topRow = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
                 }
-                setTextColor(getColor(com.rentify.app.core.ui.R.color.rentify_text_secondary))
-                textSize = 14f
-            }
+                val tvName = TextView(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    text = if (item.unit.isNotBlank()) "${item.name} (${item.quantity} ${item.unit})" else item.name
+                    setTextColor(getColor(com.rentify.app.core.ui.R.color.rentify_text_secondary))
+                    textSize = 14f
+                }
+                val tvAmount = TextView(context).apply {
+                    text = "${numberFormat.format(item.amountLong)} ₫"
+                    setTextColor(getColor(com.rentify.app.core.ui.R.color.rentify_text_primary))
+                    textSize = 14f
+                }
+                topRow.addView(tvName)
+                topRow.addView(tvAmount)
+                itemBox.addView(topRow)
 
-            val tvAmount = TextView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-                text = "${numberFormat.format(service.amount)} ₫"
-                setTextColor(getColor(com.rentify.app.core.ui.R.color.rentify_text_primary))
-                textSize = 14f
-            }
+                val metaParts = buildList {
+                    if (!item.previousReading.isNullOrBlank() && !item.currentReading.isNullOrBlank()) {
+                        add("Chỉ số: ${item.previousReading} → ${item.currentReading}")
+                    }
+                    if (!item.serviceStart.isNullOrBlank() && !item.serviceEnd.isNullOrBlank()) {
+                        add("${item.serviceStart} ~ ${item.serviceEnd}")
+                    }
+                    val ratioVal = item.prorateRatio?.toDoubleOrNull()
+                    if (ratioVal != null && ratioVal < 1.0) {
+                        add("Tỷ lệ: ${Math.round(ratioVal * 100)}%")
+                    }
+                }
+                if (metaParts.isNotEmpty()) {
+                    val tvMeta = TextView(context).apply {
+                        text = metaParts.joinToString(" · ")
+                        setTextColor(getColor(com.rentify.app.core.ui.R.color.rentify_text_muted))
+                        textSize = 12f
+                    }
+                    itemBox.addView(tvMeta)
+                }
 
-            row.addView(tvName)
-            row.addView(tvAmount)
-            binding.layoutServicesContainer.addView(row)
+                if (item.tierDetail.isNotEmpty()) {
+                    val tierText = item.tierDetail.joinToString("\n") { tier ->
+                        val range = if (tier.to != null) "${tier.from}-${tier.to}" else "${tier.from}+"
+                        val price = tier.price.toDoubleOrNull()?.toLong() ?: 0L
+                        val amt = tier.amount.toDoubleOrNull()?.toLong() ?: 0L
+                        "• Bậc ${tier.step} ($range): ${tier.quantity} × ${numberFormat.format(price)} ₫ = ${numberFormat.format(amt)} ₫"
+                    }
+                    val tvTier = TextView(context).apply {
+                        text = tierText
+                        setTextColor(getColor(com.rentify.app.core.ui.R.color.rentify_text_muted))
+                        textSize = 11f
+                        setPadding(0, 4, 0, 0)
+                    }
+                    itemBox.addView(tvTier)
+                }
+
+                if (item.evidenceMediaIds.isNotEmpty()) {
+                    val btnEvidence = TextView(context).apply {
+                        text = "Xem ảnh công tơ (${item.evidenceMediaIds.size})"
+                        setTextColor(getColor(com.rentify.app.core.ui.R.color.rentify_primary))
+                        textSize = 12f
+                        setPadding(0, 6, 0, 0)
+                        setOnClickListener {
+                            billingViewModel.resolveMediaUrls(item.evidenceMediaIds) { urls ->
+                                if (urls.isEmpty()) {
+                                    showError("Không tải được ảnh công tơ")
+                                } else {
+                                    InvoiceDialogsHelper.showEvidenceImagesDialog(context, urls)
+                                }
+                            }
+                        }
+                    }
+                    itemBox.addView(btnEvidence)
+                }
+
+                binding.layoutServicesContainer.addView(itemBox)
+            }
+        } else {
+            detail.effectiveServices.forEach { service ->
+                val row = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = 16 }
+                }
+
+                val tvName = TextView(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    text = if (!service.usage.isNullOrBlank() && service.unit.isNotBlank()) {
+                        "${service.name} (${service.usage} ${service.unit})"
+                    } else {
+                        service.name
+                    }
+                    setTextColor(getColor(com.rentify.app.core.ui.R.color.rentify_text_secondary))
+                    textSize = 14f
+                }
+
+                val tvAmount = TextView(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    text = "${numberFormat.format(service.amount)} ₫"
+                    setTextColor(getColor(com.rentify.app.core.ui.R.color.rentify_text_primary))
+                    textSize = 14f
+                }
+
+                row.addView(tvName)
+                row.addView(tvAmount)
+                binding.layoutServicesContainer.addView(row)
+            }
         }
 
         // Render Other Fees
@@ -171,16 +281,34 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
             binding.layoutOtherFeesContainer.addView(row)
         }
 
-        // Void Reason
+        val isLocked = LandlordAccountLockState.isLocked
+
+        // Void Reason & Replacement Reference
+        val voidedId = detail.voidedInvoiceId
+        binding.cardVoidedReference.isVisible = !voidedId.isNullOrBlank()
+        if (!voidedId.isNullOrBlank()) {
+            binding.cardVoidedReference.setOnClickListener {
+                startActivity(Intent(this, LandlordInvoiceDetailActivity::class.java).putExtra(EXTRA_INVOICE_ID, voidedId))
+            }
+        }
+
         if (detail.invoiceStatus == "void") {
             binding.cardVoidReason.visibility = View.VISIBLE
             binding.tvVoidReason.text = detail.voidReason ?: "Không có lý do chi tiết"
+            binding.btnRegenerateInvoice.isVisible = !isLocked
+            binding.btnRegenerateInvoice.setOnClickListener {
+                regenerateVoidedInvoice(detail)
+            }
         } else {
             binding.cardVoidReason.visibility = View.GONE
+            binding.btnRegenerateInvoice.isVisible = false
         }
 
         // Bottom Actions Setup
-        when (detail.invoiceStatus) {
+        if (isLocked) {
+            binding.cardBottomActions.visibility = View.GONE
+            binding.btnEditPendingExtras.visibility = View.GONE
+        } else when (detail.invoiceStatus) {
             "pending" -> {
                 binding.cardBottomActions.visibility = View.VISIBLE
                 binding.btnIssueInvoice.visibility = View.VISIBLE
@@ -221,18 +349,50 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
         }
     }
 
+    private fun regenerateVoidedInvoice(detail: InvoiceDetailResponseDto) {
+        lifecycleScope.launch {
+            val tokenDataStore = TokenDataStore(applicationContext)
+            val roomApi = NetworkClient.createService<RoomApiService>(
+                tokenProvider = { runBlocking { tokenDataStore.accessToken.first() } }
+            )
+            val roomResult = LandlordRoomRepositoryImpl(roomApi).getRoomDetail(detail.roomId)
+            val buildingId = (roomResult as? NetworkResult.Success)?.data?.data?.buildingId
+            if (buildingId.isNullOrBlank()) {
+                showError("Không xác định được tòa nhà của phòng này")
+                return@launch
+            }
+            billingViewModel.regenerateVoidedInvoice(buildingId, detail.roomId, detail.contractId, detail.period)
+        }
+    }
+
     private fun renderPaymentSummary(summary: PaymentSummaryDto) {
         val numberFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
         fun money(value: String) = "${numberFormat.format(value.toLongOrNull() ?: 0L)} ₫"
         binding.tvPaidAmount.text = money(summary.collectedAmount)
         binding.tvRemainingAmount.text = money(summary.remainingAmount)
 
+        val excessLong = summary.excessAmount.toLongOrNull() ?: 0L
+        val remainingLong = summary.remainingAmount.toLongOrNull() ?: 0L
         val extras = buildList {
-            if ((summary.excessAmount.toLongOrNull() ?: 0L) > 0L) add("Thu thừa: ${money(summary.excessAmount)}")
+            if (excessLong > 0L) add("Thu thừa: ${money(summary.excessAmount)}")
             if ((summary.refundedAmount.toLongOrNull() ?: 0L) > 0L) add("Đã hoàn: ${money(summary.refundedAmount)}")
         }
         binding.tvPaymentExtra.visibility = if (extras.isEmpty()) View.GONE else View.VISIBLE
         binding.tvPaymentExtra.text = extras.joinToString(" · ")
+
+        val isLocked = LandlordAccountLockState.isLocked
+        val status = currentInvoiceDetail?.invoiceStatus
+        binding.btnShowQr.isVisible = !isLocked && status == "issued" && remainingLong > 0L
+        binding.btnShowQr.setOnClickListener {
+            invoiceId?.let { billingViewModel.loadInvoiceQr(it) }
+        }
+
+        binding.btnRecordRefund.isVisible = !isLocked && excessLong > 0L
+        binding.btnRecordRefund.setOnClickListener {
+            InvoiceDialogsHelper.showRefundDialog(this, summary.excessAmount) { amount, occurredAt, reason ->
+                invoiceId?.let { billingViewModel.recordRefund(it, amount, occurredAt, reason) }
+            }
+        }
     }
 
     private fun renderPaymentHistory(items: List<PaymentHistoryItemDto>, hasMore: Boolean) {
@@ -273,6 +433,23 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
             }
             row.addView(tvLabel)
             row.addView(tvAmount)
+            val receiptId = item.receiptId ?: item.id.takeIf { item.kind == "receipt" }
+            if (!LandlordAccountLockState.isLocked && item.kind == "receipt" && item.method != "sepay" && !receiptId.isNullOrBlank()) {
+                val btnAdjust = TextView(this).apply {
+                    text = "Điều chỉnh"
+                    setTextColor(getColor(com.rentify.app.core.ui.R.color.rentify_primary))
+                    textSize = 12f
+                    setPadding(16, 0, 0, 0)
+                    setOnClickListener {
+                        InvoiceDialogsHelper.showAdjustReceiptDialog(this@LandlordInvoiceDetailActivity) { delta, reason ->
+                            invoiceId?.let { invId ->
+                                billingViewModel.adjustManualReceipt(invId, receiptId, delta, reason)
+                            }
+                        }
+                    }
+                }
+                row.addView(btnAdjust)
+            }
             binding.layoutPaymentsContainer.addView(row)
         }
     }
@@ -468,6 +645,28 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
                         billingViewModel.historyNextCursor
                     ) { items, cursor -> items to (cursor != null) }
                         .collect { (items, hasMore) -> renderPaymentHistory(items, hasMore) }
+                }
+
+                launch {
+                    billingViewModel.invoiceQr.collect { qr ->
+                        if (qr != null) {
+                            InvoiceDialogsHelper.showQrBottomSheet(this@LandlordInvoiceDetailActivity, qr)
+                            billingViewModel.clearInvoiceQr()
+                        }
+                    }
+                }
+
+                launch {
+                    billingViewModel.regeneratedInvoiceId.collect { newId ->
+                        if (!newId.isNullOrBlank()) {
+                            billingViewModel.clearRegeneratedInvoiceId()
+                            startActivity(
+                                Intent(this@LandlordInvoiceDetailActivity, LandlordInvoiceDetailActivity::class.java)
+                                    .putExtra(EXTRA_INVOICE_ID, newId)
+                            )
+                            finish()
+                        }
+                    }
                 }
 
                 launch {

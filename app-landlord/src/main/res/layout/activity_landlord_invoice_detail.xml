@@ -221,6 +221,16 @@
                                 tools:text="3.500.000 ₫" />
                         </LinearLayout>
 
+                        <TextView
+                            android:id="@+id/tvRentProrateInfo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/be_vietnam_pro"
+                            android:textColor="@color/rentify_text_muted"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
+
                         <!-- Services Container -->
                         <LinearLayout
                             android:id="@+id/layoutServicesContainer"
@@ -353,6 +363,49 @@
                             android:visibility="gone"
                             tools:text="Thu thừa: 50.000 ₫" />
 
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_sm"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnShowQr"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_marginEnd="@dimen/spacing_xs"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/be_vietnam_pro"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minHeight="0dp"
+                                android:text="Mã QR thanh toán"
+                                android:textAllCaps="false"
+                                android:textSize="12sp"
+                                android:visibility="gone"
+                                app:cornerRadius="20dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnRecordRefund"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="@dimen/spacing_xs"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/be_vietnam_pro"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minHeight="0dp"
+                                android:text="Ghi nhận hoàn tiền"
+                                android:textAllCaps="false"
+                                android:textColor="@color/rentify_warning"
+                                android:textSize="12sp"
+                                android:visibility="gone"
+                                app:cornerRadius="20dp"
+                                app:strokeColor="@color/rentify_warning" />
+                        </LinearLayout>
+
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -439,7 +492,46 @@
                             android:textColor="@color/rentify_text_primary"
                             android:textSize="13sp"
                             tools:text="Hóa đơn bị hủy do tính sai chỉ số nước" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRegenerateInvoice"
+                            style="@style/Widget.Rentify.PillButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:layout_marginTop="@dimen/spacing_sm"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="@dimen/spacing_md"
+                            android:text="Lập lại hóa đơn kỳ này"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            app:cornerRadius="19dp" />
                     </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardVoidedReference"
+                    style="@style/Widget.Rentify.CardView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_md"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="#EFF6FF"
+                    app:cardCornerRadius="@dimen/radius_md"
+                    app:strokeColor="#BFDBFE"
+                    app:strokeWidth="1dp">
+
+                    <TextView
+                        android:id="@+id/tvVoidedReference"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:padding="@dimen/spacing_md"
+                        android:text="Hóa đơn này thay thế cho một hóa đơn đã hủy trước đó. Nhấn để xem."
+                        android:textColor="#1D4ED8"
+                        android:textSize="13sp" />
                 </com.google.android.material.card.MaterialCardView>
 
             </LinearLayout>

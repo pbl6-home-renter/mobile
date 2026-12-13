@@ -3,17 +3,20 @@ package com.rentify.app.landlord.ui.billing
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
 import com.rentify.app.landlord.databinding.ItemLandlordInvoiceBinding
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import java.text.NumberFormat
 import java.util.Locale
 import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordInvoiceAdapter(
-    private val onItemClick: (InvoiceListResponseDto) -> Unit
+    private val onItemClick: (InvoiceListResponseDto) -> Unit,
+    private val onQuickMarkPaidClick: ((InvoiceListResponseDto) -> Unit)? = null
 ) : ListAdapter<InvoiceListResponseDto, LandlordInvoiceAdapter.ViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -58,6 +61,14 @@ class LandlordInvoiceAdapter(
             binding.tvInvoiceStatusBadge.background = GradientDrawable().apply {
                 setColor(bgColor)
                 cornerRadius = 16f
+            }
+
+            binding.btnQuickMarkPaid.isVisible =
+                onQuickMarkPaidClick != null &&
+                    !LandlordAccountLockState.isLocked &&
+                    item.invoiceStatus.equals("issued", ignoreCase = true)
+            binding.btnQuickMarkPaid.setOnClickListener {
+                onQuickMarkPaidClick?.invoke(item)
             }
 
             binding.root.setOnClickListener {

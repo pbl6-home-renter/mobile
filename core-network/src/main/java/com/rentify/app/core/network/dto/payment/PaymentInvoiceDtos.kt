@@ -62,3 +62,48 @@ data class InvoicePaymentQrResponseDto(
     val amountLong: Long
         get() = amount.toLongOrNull() ?: 0L
 }
+
+@JsonClass(generateAdapter = true)
+data class PaymentManualReceiptAdjustmentRequestDto(
+    @field:Json(name = "delta") val delta: String,
+    @field:Json(name = "reason") val reason: String
+)
+
+@JsonClass(generateAdapter = true)
+data class PaymentRefundRequestDto(
+    @field:Json(name = "amount") val amount: String,
+    @field:Json(name = "occurredAt") val occurredAt: String,
+    @field:Json(name = "reason") val reason: String
+)
+
+@JsonClass(generateAdapter = true)
+data class PaymentReviewItemDto(
+    @field:Json(name = "id") val id: String,
+    @field:Json(name = "amount") val amount: String = "0",
+    @field:Json(name = "occurredAt") val occurredAt: String = "",
+    @field:Json(name = "bankCode") val bankCode: String = "",
+    @field:Json(name = "content") val content: String? = null
+) {
+    val amountLong: Long
+        get() = amount.toDoubleOrNull()?.toLong() ?: 0L
+}
+
+@JsonClass(generateAdapter = true)
+data class PaymentReviewPageDto(
+    @field:Json(name = "items") val items: List<PaymentReviewItemDto> = emptyList(),
+    @field:Json(name = "nextCursor") val nextCursor: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class PaymentReceiptAllocationRequestDto(
+    @field:Json(name = "invoiceId") val invoiceId: String,
+    @field:Json(name = "reason") val reason: String
+)
+
+@JsonClass(generateAdapter = true)
+data class PaymentCancelOperationDto(
+    @field:Json(name = "requestId") val requestId: String,
+    @field:Json(name = "status") val status: String = "pending",
+    @field:Json(name = "invoiceStatus") val invoiceStatus: String = "issued",
+    @field:Json(name = "failureCode") val failureCode: String? = null
+)

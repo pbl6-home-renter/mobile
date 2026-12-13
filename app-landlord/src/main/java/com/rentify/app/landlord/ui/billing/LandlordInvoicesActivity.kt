@@ -23,6 +23,7 @@ import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityLandlordInvoicesBinding
 import com.rentify.app.landlord.databinding.DialogGenerateInvoicesBinding
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import com.rentify.app.landlord.ui.property.BuildingListUiState
 import com.rentify.app.landlord.ui.property.BuildingViewModel
 import com.rentify.app.landlord.ui.property.BuildingViewModelFactory
@@ -62,21 +63,38 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
             finish()
         }
 
-        adapter = LandlordInvoiceAdapter { invoice ->
-            val intent = Intent(this, LandlordInvoiceDetailActivity::class.java).apply {
-                putExtra(LandlordInvoiceDetailActivity.EXTRA_INVOICE_ID, invoice.id)
+        adapter = LandlordInvoiceAdapter(
+            onItemClick = { invoice ->
+                val intent = Intent(this, LandlordInvoiceDetailActivity::class.java).apply {
+                    putExtra(LandlordInvoiceDetailActivity.EXTRA_INVOICE_ID, invoice.id)
+                }
+                startActivity(intent)
+            },
+            onQuickMarkPaidClick = { invoice ->
+                AlertDialog.Builder(this)
+                    .setTitle("Xác nhận thu đủ")
+                    .setMessage("Đánh dấu hóa đơn ${invoice.code.ifBlank { invoice.roomName }} đã thanh toán đủ?")
+                    .setPositiveButton("Xác nhận") { _, _ ->
+                        billingViewModel.markInvoicePaid(invoice.id, reloadListAfter = true)
+                    }
+                    .setNegativeButton("Hủy", null)
+                    .show()
             }
-            startActivity(intent)
-        }
+        )
 
         binding.rvInvoices.layoutManager = LinearLayoutManager(this)
         binding.rvInvoices.adapter = adapter
 
         binding.swipeRefresh.setOnRefreshListener {
             loadInvoices()
+            billingViewModel.loadReceiptsForReview()
         }
 
         setupFilterChips()
+
+        val isLocked = LandlordAccountLockState.isLocked
+        binding.btnGenerateInvoices.isVisible = !isLocked
+        binding.btnIssueAll.isVisible = !isLocked
 
         binding.btnGenerateInvoices.setOnClickListener {
             showGenerateInvoicesDialog()
@@ -86,8 +104,23 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
             issueAllPendingInvoices()
         }
 
+        binding.btnReviewReceipts.setOnClickListener {
+            val reviewItems = billingViewModel.reviewReceipts.value
+            val targetInvoices = allLoadedInvoices.filter { it.invoiceStatus.equals("issued", ignoreCase = true) }
+            InvoiceDialogsHelper.showReviewReceiptsBottomSheet(
+                context = this,
+                reviewItems = reviewItems,
+                targetInvoices = targetInvoices
+            ) { receiptId, invoiceId, reason ->
+                billingViewModel.allocateReceipt(receiptId, invoiceId, reason)
+            }
+        }
+
         buildingViewModel.loadBuildings(status = "approved")
         loadInvoices()
+        if (!isLocked) {
+            billingViewModel.loadReceiptsForReview()
+        }
     }
 
     private fun setupFilterChips() {
@@ -244,6 +277,13 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
                                 binding.progressBar.visibility = View.VISIBLE
                             }
                         }
+                    }
+                }
+
+                launch {
+                    billingViewModel.reviewReceipts.collect { items ->
+                        binding.btnReviewReceipts.isVisible = !LandlordAccountLockState.isLocked && items.isNotEmpty()
+                        binding.btnReviewReceipts.text = "Tra soát (${items.size})"
                     }
                 }
 

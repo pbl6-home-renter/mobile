@@ -3,6 +3,7 @@ package com.rentify.app.landlord.ui.billing
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.meter.MeterReadingListResponseDto
@@ -17,11 +18,18 @@ data class RoomMeterEntry(
     var prevElectricityReading: String = "0",
     var prevWaterReading: String = "0",
     var electricityReading: String = "",
-    var waterReading: String = ""
+    var waterReading: String = "",
+    var electricityReadingId: String? = null,
+    var waterReadingId: String? = null,
+    var initialElectricityReading: String = "",
+    var initialWaterReading: String = "",
+    var electricityEvidenceUrls: List<String> = emptyList(),
+    var waterEvidenceUrls: List<String> = emptyList()
 )
 
 class BulkMeterAdapter(
-    private val onDetailedEntryClick: (RoomMeterEntry) -> Unit
+    private val onDetailedEntryClick: (RoomMeterEntry) -> Unit,
+    private val onViewPhotosClick: ((RoomMeterEntry) -> Unit)? = null
 ) : RecyclerView.Adapter<BulkMeterAdapter.ViewHolder>() {
 
     private val items = mutableListOf<RoomMeterEntry>()
@@ -47,14 +55,26 @@ class BulkMeterAdapter(
             if (elec != null) {
                 entry.prevElectricityReading = elec.previousReading.ifBlank { "0" }
                 entry.electricityReading = elec.currentReading
+                entry.initialElectricityReading = elec.currentReading
+                entry.electricityReadingId = elec.id
+                entry.electricityEvidenceUrls = elec.evidenceMediaUrls
             } else {
                 entry.prevElectricityReading = "0"
+                entry.electricityReadingId = null
+                entry.initialElectricityReading = ""
+                entry.electricityEvidenceUrls = emptyList()
             }
             if (water != null) {
                 entry.prevWaterReading = water.previousReading.ifBlank { "0" }
                 entry.waterReading = water.currentReading
+                entry.initialWaterReading = water.currentReading
+                entry.waterReadingId = water.id
+                entry.waterEvidenceUrls = water.evidenceMediaUrls
             } else {
                 entry.prevWaterReading = "0"
+                entry.waterReadingId = null
+                entry.initialWaterReading = ""
+                entry.waterEvidenceUrls = emptyList()
             }
         }
         notifyDataSetChanged()
@@ -126,6 +146,11 @@ class BulkMeterAdapter(
 
             binding.btnDetailedEntry.setOnClickListener {
                 onDetailedEntryClick(entry)
+            }
+            val allPhotos = entry.electricityEvidenceUrls + entry.waterEvidenceUrls
+            binding.btnViewMeterPhotos.isVisible = allPhotos.isNotEmpty() && onViewPhotosClick != null
+            binding.btnViewMeterPhotos.setOnClickListener {
+                onViewPhotosClick?.invoke(entry)
             }
         }
     }

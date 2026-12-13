@@ -159,5 +159,16 @@
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/btnViewMeterPhotos"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:text="Xem ảnh công tơ"
+            android:textColor="@color/rentify_primary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

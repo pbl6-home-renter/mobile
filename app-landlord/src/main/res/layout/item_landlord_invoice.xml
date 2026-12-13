@@ -113,6 +113,23 @@
                 tools:text="4.500.000 ₫" />
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnQuickMarkPaid"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_gravity="end"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="0dp"
+            android:text="Xác nhận thu đủ"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:visibility="gone"
+            app:cornerRadius="17dp" />
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
 

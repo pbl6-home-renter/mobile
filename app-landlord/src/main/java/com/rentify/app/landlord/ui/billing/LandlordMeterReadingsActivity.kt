@@ -117,9 +117,19 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
             reloadBuildingMeters()
         }
 
-        adapter = BulkMeterAdapter { entry ->
-            showDetailedMeterBottomSheet(entry)
-        }
+        adapter = BulkMeterAdapter(
+            onDetailedEntryClick = { entry ->
+                showDetailedMeterBottomSheet(entry)
+            },
+            onViewPhotosClick = { entry ->
+                val urls = entry.electricityEvidenceUrls + entry.waterEvidenceUrls
+                InvoiceDialogsHelper.showEvidenceImagesDialog(
+                    this,
+                    urls,
+                    title = "Ảnh công tơ - ${entry.roomName}"
+                )
+            }
+        )
         binding.rvMeterEntries.layoutManager = LinearLayoutManager(this)
         binding.rvMeterEntries.adapter = adapter
 
@@ -254,6 +264,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
             }
             adapter.notifyDataSetChanged()
 
+            val existingId = if (selectedType == "electricity") entry.electricityReadingId else entry.waterReadingId
             billingViewModel.saveDetailedMeterReading(
                 roomId = entry.roomId,
                 type = selectedType,
@@ -263,7 +274,9 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
                 isBaseline = cbBaseline.isChecked,
                 photoBytes = pendingPhotoBytes,
                 photoFileName = pendingPhotoFileName,
-                photoContentType = pendingPhotoContentType
+                photoContentType = pendingPhotoContentType,
+                existingReadingId = existingId,
+                buildingId = selectedBuildingId
             )
             onPhotoPickedCallback = null
             dialog.dismiss()
@@ -285,46 +298,78 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         }
 
         val entries = adapter.getEntries()
-        val readings = mutableListOf<BulkMeterReadingItemDto>()
+        val newReadings = mutableListOf<BulkMeterReadingItemDto>()
+        val updates = mutableListOf<Pair<String, String>>()
 
         entries.forEach { entry ->
             if (entry.electricityReading.isNotBlank()) {
-                readings.add(
-                    BulkMeterReadingItemDto(
-                        roomId = entry.roomId,
-                        type = "electricity",
-                        currentReading = entry.electricityReading
+                val existingElecId = entry.electricityReadingId
+                if (existingElecId == null) {
+                    newReadings.add(
+                        BulkMeterReadingItemDto(
+                            roomId = entry.roomId,
+                            type = "electricity",
+                            currentReading = entry.electricityReading
+                        )
                     )
-                )
+                } else if (entry.electricityReading != entry.initialElectricityReading) {
+                    updates.add(existingElecId to entry.electricityReading)
+                }
             }
             if (entry.waterReading.isNotBlank()) {
-                readings.add(
-                    BulkMeterReadingItemDto(
-                        roomId = entry.roomId,
-                        type = "water",
-                        currentReading = entry.waterReading
+                val existingWaterId = entry.waterReadingId
+                if (existingWaterId == null) {
+                    newReadings.add(
+                        BulkMeterReadingItemDto(
+                            roomId = entry.roomId,
+                            type = "water",
+                            currentReading = entry.waterReading
+                        )
                     )
-                )
+                } else if (entry.waterReading != entry.initialWaterReading) {
+                    updates.add(existingWaterId to entry.waterReading)
+                }
             }
         }
 
-        if (readings.isEmpty()) {
-            showMessage("Vui lòng nhập ít nhất một chỉ số điện hoặc nước")
+        if (newReadings.isEmpty() && updates.isEmpty()) {
+            showMessage("Không có chỉ số mới hoặc thay đổi nào cần lưu")
             return
         }
 
-        billingViewModel.bulkRecordMeters(
-            BulkMeterReadingCreateRequestDto(
-                buildingId = buildingId,
-                recordedMonth = currentPeriod,
-                readings = readings
+        if (newReadings.isNotEmpty()) {
+            billingViewModel.bulkRecordMeters(
+                BulkMeterReadingCreateRequestDto(
+                    buildingId = buildingId,
+                    recordedMonth = currentPeriod,
+                    readings = newReadings
+                )
             )
-        )
+        }
+        if (updates.isNotEmpty()) {
+            billingViewModel.updateExistingReadings(updates, buildingId, currentPeriod)
+        }
     }
 
     override fun observeData() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    billingViewModel.hasPendingDraftInvoiceWarning.collect { hasWarning ->
+                        if (hasWarning) {
+                            billingViewModel.clearPendingDraftInvoiceWarning()
+                            androidx.appcompat.app.AlertDialog.Builder(this@LandlordMeterReadingsActivity)
+                                .setTitle("Cần tính lại hóa đơn nháp")
+                                .setMessage("Kỳ $currentPeriod đã có hóa đơn chờ phát hành. Bạn nên mở Danh sách Hóa đơn và lập lại hóa đơn để cập nhật số điện nước mới.")
+                                .setPositiveButton("Mở Hóa đơn") { _, _ ->
+                                    startActivity(android.content.Intent(this@LandlordMeterReadingsActivity, LandlordInvoicesActivity::class.java))
+                                }
+                                .setNegativeButton("Đóng", null)
+                                .show()
+                        }
+                    }
+                }
+
                 launch {
                     buildingViewModel.buildingListState.collect { state ->
                         when (state) {

@@ -76,4 +76,10 @@ interface InvoiceApiService {
     suspend fun markInvoicePaid(
         @Path("invoiceId") invoiceId: String
     ): Response<ApiSingleResponse<InvoiceDetailResponseDto>>
+
+    @GET("invoices/{invoiceId}/cancel-requests/{requestId}")
+    suspend fun getCancelRequestStatus(
+        @Path("invoiceId") invoiceId: String,
+        @Path("requestId") requestId: String
+    ): Response<ApiSingleResponse<com.rentify.app.core.network.dto.payment.PaymentCancelOperationDto>>
 }

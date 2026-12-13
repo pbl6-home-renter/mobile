@@ -202,6 +202,23 @@
             android:textSize="13sp" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReviewReceipts"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="@dimen/spacing_xs"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="@dimen/spacing_sm"
+            android:text="Tra soát (0)"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:visibility="gone"
+            app:cornerRadius="8dp" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnIssueAll"
             android:layout_width="wrap_content"
             android:layout_height="36dp"

@@ -11,14 +11,17 @@ import com.rentify.app.core.network.dto.meter.BulkMeterReadingCreateRequestDto
 import com.rentify.app.core.network.dto.meter.BulkMeterReadingResponseDto
 import com.rentify.app.core.network.dto.meter.MeterReadingCreateRequestDto
 import com.rentify.app.core.network.dto.meter.MeterReadingListResponseDto
+import com.rentify.app.core.network.dto.payment.InvoicePaymentQrResponseDto
 import com.rentify.app.core.network.dto.payment.PaymentHistoryItemDto
 import com.rentify.app.core.network.dto.payment.PaymentManualReceiptRequestDto
+import com.rentify.app.core.network.dto.payment.PaymentReviewItemDto
 import com.rentify.app.core.network.dto.payment.PaymentSummaryDto
 import com.rentify.app.core.ui.base.BaseViewModel
 import com.rentify.app.landlord.data.repository.LandlordInvoiceRepository
 import com.rentify.app.landlord.data.repository.LandlordMediaRepository
 import com.rentify.app.landlord.data.repository.LandlordMeterRepository
 import com.rentify.app.landlord.data.repository.LandlordPaymentRepository
+import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -86,6 +89,18 @@ class BillingViewModel(
 
     private val _historyNextCursor = MutableStateFlow<String?>(null)
     val historyNextCursor: StateFlow<String?> = _historyNextCursor.asStateFlow()
+
+    private val _invoiceQr = MutableStateFlow<InvoicePaymentQrResponseDto?>(null)
+    val invoiceQr: StateFlow<InvoicePaymentQrResponseDto?> = _invoiceQr.asStateFlow()
+
+    private val _reviewReceipts = MutableStateFlow<List<PaymentReviewItemDto>>(emptyList())
+    val reviewReceipts: StateFlow<List<PaymentReviewItemDto>> = _reviewReceipts.asStateFlow()
+
+    private val _regeneratedInvoiceId = MutableStateFlow<String?>(null)
+    val regeneratedInvoiceId: StateFlow<String?> = _regeneratedInvoiceId.asStateFlow()
+
+    private val _hasPendingDraftInvoiceWarning = MutableStateFlow(false)
+    val hasPendingDraftInvoiceWarning: StateFlow<Boolean> = _hasPendingDraftInvoiceWarning.asStateFlow()
 
     fun loadMeterReadings(
         roomId: String? = null,
@@ -343,14 +358,16 @@ class BillingViewModel(
         }
     }
 
-    fun markInvoicePaid(invoiceId: String) {
+    fun markInvoicePaid(invoiceId: String, reloadListAfter: Boolean = false) {
         _actionState.value = BillingActionUiState.Loading
         viewModelScope.launch {
             when (val result = invoiceRepository.markInvoicePaid(invoiceId)) {
                 is NetworkResult.Success -> {
                     _actionState.value = BillingActionUiState.Success("Đã xác nhận thu đủ hóa đơn")
-                    loadInvoiceDetail(invoiceId)
-                    loadPaymentInfo(invoiceId)
+                    if (!reloadListAfter) {
+                        loadInvoiceDetail(invoiceId)
+                        loadPaymentInfo(invoiceId)
+                    }
                 }
                 is NetworkResult.ApiError -> {
                     _actionState.value = BillingActionUiState.Error(
@@ -367,6 +384,146 @@ class BillingViewModel(
         }
     }
 
+    fun loadInvoiceQr(invoiceId: String) {
+        _actionState.value = BillingActionUiState.Loading
+        viewModelScope.launch {
+            when (val result = paymentRepository.getInvoicePaymentQr(invoiceId)) {
+                is NetworkResult.Success -> {
+                    _invoiceQr.value = result.data.data
+                    _actionState.value = BillingActionUiState.Idle
+                }
+                is NetworkResult.ApiError -> {
+                    _actionState.value = BillingActionUiState.Error(
+                        paymentErrorMessage(result.error?.code, result.error?.message, "Không thể tạo mã QR thanh toán")
+                    )
+                }
+                is NetworkResult.NetworkError -> _actionState.value = BillingActionUiState.Error("Lỗi kết nối mạng")
+                is NetworkResult.UnknownError -> _actionState.value = BillingActionUiState.Error("Lỗi không xác định")
+            }
+        }
+    }
+
+    fun clearInvoiceQr() {
+        _invoiceQr.value = null
+    }
+
+    fun adjustManualReceipt(
+        invoiceId: String,
+        receiptId: String,
+        delta: String,
+        reason: String
+    ) {
+        _actionState.value = BillingActionUiState.Loading
+        viewModelScope.launch {
+            val key = UUID.randomUUID().toString()
+            when (val result = paymentRepository.adjustManualReceipt(receiptId, delta, reason, key)) {
+                is NetworkResult.Success -> {
+                    _actionState.value = BillingActionUiState.Success("Đã điều chỉnh phiếu thu")
+                    loadPaymentInfo(invoiceId)
+                }
+                is NetworkResult.ApiError -> {
+                    _actionState.value = BillingActionUiState.Error(
+                        paymentErrorMessage(result.error?.code, result.error?.message, "Lỗi điều chỉnh phiếu thu")
+                    )
+                }
+                is NetworkResult.NetworkError -> _actionState.value = BillingActionUiState.Error("Lỗi kết nối mạng")
+                is NetworkResult.UnknownError -> _actionState.value = BillingActionUiState.Error("Lỗi không xác định")
+            }
+        }
+    }
+
+    fun recordRefund(
+        invoiceId: String,
+        amount: String,
+        occurredAt: String,
+        reason: String
+    ) {
+        _actionState.value = BillingActionUiState.Loading
+        viewModelScope.launch {
+            val key = UUID.randomUUID().toString()
+            when (val result = paymentRepository.recordRefund(invoiceId, amount, occurredAt, reason, key)) {
+                is NetworkResult.Success -> {
+                    _actionState.value = BillingActionUiState.Success("Đã ghi nhận hoàn tiền")
+                    loadPaymentInfo(invoiceId)
+                }
+                is NetworkResult.ApiError -> {
+                    _actionState.value = BillingActionUiState.Error(
+                        paymentErrorMessage(result.error?.code, result.error?.message, "Lỗi ghi nhận hoàn tiền")
+                    )
+                }
+                is NetworkResult.NetworkError -> _actionState.value = BillingActionUiState.Error("Lỗi kết nối mạng")
+                is NetworkResult.UnknownError -> _actionState.value = BillingActionUiState.Error("Lỗi không xác định")
+            }
+        }
+    }
+
+    fun loadReceiptsForReview() {
+        viewModelScope.launch {
+            val result = paymentRepository.getReceiptsForReview()
+            if (result is NetworkResult.Success) {
+                _reviewReceipts.value = result.data.data?.items.orEmpty()
+            }
+        }
+    }
+
+    fun allocateReceipt(receiptId: String, invoiceId: String, reason: String) {
+        _actionState.value = BillingActionUiState.Loading
+        viewModelScope.launch {
+            when (val result = paymentRepository.allocateReceipt(receiptId, invoiceId, reason)) {
+                is NetworkResult.Success -> {
+                    _actionState.value = BillingActionUiState.Success("Đã phân bổ giao dịch vào hóa đơn")
+                    loadReceiptsForReview()
+                }
+                is NetworkResult.ApiError -> {
+                    _actionState.value = BillingActionUiState.Error(
+                        paymentErrorMessage(result.error?.code, result.error?.message, "Không thể phân bổ giao dịch")
+                    )
+                }
+                is NetworkResult.NetworkError -> _actionState.value = BillingActionUiState.Error("Lỗi kết nối mạng")
+                is NetworkResult.UnknownError -> _actionState.value = BillingActionUiState.Error("Lỗi không xác định")
+            }
+        }
+    }
+
+    fun regenerateVoidedInvoice(buildingId: String, roomId: String, contractId: String, period: String) {
+        _actionState.value = BillingActionUiState.Loading
+        viewModelScope.launch {
+            when (val result = invoiceRepository.generateInvoices(InvoiceGenerateRequestDto(buildingId, period))) {
+                is NetworkResult.Success -> {
+                    val created = result.data.data?.generated.orEmpty() + result.data.data?.recalculated.orEmpty()
+                    val matched = created.firstOrNull { it.roomId == roomId || it.contractId == contractId }
+                    if (matched != null) {
+                        _regeneratedInvoiceId.value = matched.invoiceId
+                        _actionState.value = BillingActionUiState.Success("Đã lập lại hóa đơn mới")
+                    } else {
+                        _actionState.value = BillingActionUiState.Error("Không có hóa đơn mới nào được tạo cho phòng này")
+                    }
+                }
+                is NetworkResult.ApiError -> {
+                    _actionState.value = BillingActionUiState.Error(
+                        paymentErrorMessage(result.error?.code, result.error?.message, "Không thể lập lại hóa đơn")
+                    )
+                }
+                is NetworkResult.NetworkError -> _actionState.value = BillingActionUiState.Error("Lỗi kết nối mạng")
+                is NetworkResult.UnknownError -> _actionState.value = BillingActionUiState.Error("Lỗi không xác định")
+            }
+        }
+    }
+
+    fun clearRegeneratedInvoiceId() {
+        _regeneratedInvoiceId.value = null
+    }
+
+    fun resolveMediaUrls(mediaIds: List<String>, onResult: (List<String>) -> Unit) {
+        val repo = mediaRepository ?: return onResult(emptyList())
+        viewModelScope.launch {
+            val urls = mediaIds.mapNotNull { id ->
+                (repo.getMediaDownloadUrl(id) as? NetworkResult.Success)?.data
+            }
+            onResult(urls)
+        }
+    }
+
     private fun paymentErrorMessage(code: String?, message: String?, fallback: String): String = when (code) {
         "INVOICE_NOT_ISSUED" -> "Hóa đơn chưa phát hành hoặc đã thay đổi trạng thái"
         "INVOICE_PAYMENT_CLOSING" -> "Hóa đơn đang được chốt thanh toán, vui lòng thử lại sau"
@@ -378,6 +535,51 @@ class BillingViewModel(
         else -> message ?: fallback
     }
 
+    fun clearPendingDraftInvoiceWarning() {
+        _hasPendingDraftInvoiceWarning.value = false
+    }
+
+    private suspend fun checkPendingDraftInvoices(buildingId: String?, period: String) {
+        if (buildingId.isNullOrBlank()) return
+        val res = invoiceRepository.getInvoices(
+            buildingId = buildingId,
+            period = period,
+            status = "pending",
+            pageSize = 1
+        )
+        if (res is NetworkResult.Success && res.data.data.isNotEmpty()) {
+            _hasPendingDraftInvoiceWarning.value = true
+        }
+    }
+
+    fun updateExistingReadings(
+        updates: List<Pair<String, String>>,
+        buildingId: String?,
+        period: String
+    ) {
+        if (updates.isEmpty()) return
+        _actionState.value = BillingActionUiState.Loading
+        viewModelScope.launch {
+            var successCount = 0
+            var lastError: String? = null
+            for ((readingId, currentReading) in updates) {
+                when (val res = meterRepository.updateMeterReading(readingId, currentReading = currentReading)) {
+                    is NetworkResult.Success -> successCount++
+                    is NetworkResult.ApiError -> lastError = res.error?.message ?: "Cập nhật chỉ số thất bại"
+                    is NetworkResult.NetworkError -> lastError = "Lỗi kết nối mạng"
+                    is NetworkResult.UnknownError -> lastError = "Đã xảy ra lỗi khi cập nhật chỉ số"
+                }
+            }
+            if (successCount > 0) {
+                checkPendingDraftInvoices(buildingId, period)
+                loadMeterReadings(period = period)
+                _actionState.value = BillingActionUiState.Success("Đã cập nhật $successCount chỉ số!")
+            } else {
+                _actionState.value = BillingActionUiState.Error(lastError ?: "Không thể cập nhật chỉ số")
+            }
+        }
+    }
+
     fun saveDetailedMeterReading(
         roomId: String,
         type: String,
@@ -387,10 +589,54 @@ class BillingViewModel(
         isBaseline: Boolean,
         photoBytes: ByteArray?,
         photoFileName: String?,
-        photoContentType: String?
+        photoContentType: String?,
+        existingReadingId: String? = null,
+        buildingId: String? = null
     ) {
         _actionState.value = BillingActionUiState.Loading
         viewModelScope.launch {
+            if (!existingReadingId.isNullOrBlank() && !isBaseline) {
+                var uploadedMediaId: String? = null
+                if (photoBytes != null && photoBytes.isNotEmpty() && mediaRepository != null) {
+                    val uploadRes = mediaRepository.uploadMedia(
+                        ownerType = "meter_reading",
+                        ownerId = existingReadingId,
+                        purpose = "meter_reading_evidence",
+                        fileBytes = photoBytes,
+                        fileName = photoFileName ?: "meter_${System.currentTimeMillis()}.jpg",
+                        contentType = photoContentType ?: "image/jpeg"
+                    )
+                    if (uploadRes is NetworkResult.Success) {
+                        uploadedMediaId = uploadRes.data.id
+                    }
+                }
+                when (val result = meterRepository.updateMeterReading(
+                    meterReadingId = existingReadingId,
+                    currentReading = currentReading,
+                    evidenceMediaId = uploadedMediaId
+                )) {
+                    is NetworkResult.Success -> {
+                        checkPendingDraftInvoices(buildingId, period)
+                        _actionState.value = BillingActionUiState.Success(
+                            "Đã cập nhật chỉ số ${if (type == "electricity") "điện" else "nước"} thành công!"
+                        )
+                        loadMeterReadings(period = period)
+                    }
+                    is NetworkResult.ApiError -> {
+                        _actionState.value = BillingActionUiState.Error(
+                            result.error?.message ?: "Cập nhật chỉ số thất bại"
+                        )
+                    }
+                    is NetworkResult.NetworkError -> {
+                        _actionState.value = BillingActionUiState.Error("Lỗi kết nối mạng")
+                    }
+                    is NetworkResult.UnknownError -> {
+                        _actionState.value = BillingActionUiState.Error("Đã xảy ra lỗi khi cập nhật chỉ số")
+                    }
+                }
+                return@launch
+            }
+
             val createReq = MeterReadingCreateRequestDto(
                 roomId = roomId,
                 type = type,
@@ -406,7 +652,7 @@ class BillingViewModel(
                         val uploadRes = mediaRepository.uploadMedia(
                             ownerType = "meter_reading",
                             ownerId = reading.id,
-                            purpose = "meter_photo",
+                            purpose = "meter_reading_evidence",
                             fileBytes = photoBytes,
                             fileName = photoFileName ?: "meter_${System.currentTimeMillis()}.jpg",
                             contentType = photoContentType ?: "image/jpeg"

@@ -74,3 +74,9 @@ data class BulkMeterReadingResponseDto(
 data class MeterReadingEvidenceAttachRequestDto(
     @field:Json(name = "evidenceMediaIds") val evidenceMediaIds: List<String>
 )
+
+@JsonClass(generateAdapter = true)
+data class MeterReadingUpdateRequestDto(
+    @field:Json(name = "currentReading") val currentReading: String? = null,
+    @field:Json(name = "evidenceMediaId") val evidenceMediaId: String? = null
+)

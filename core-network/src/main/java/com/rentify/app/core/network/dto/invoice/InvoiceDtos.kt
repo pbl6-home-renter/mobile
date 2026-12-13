@@ -41,7 +41,10 @@ data class InvoiceBreakdownItemDto(
     @field:Json(name = "serviceEnd") val serviceEnd: String? = null,
     @field:Json(name = "prorateRatio") val prorateRatio: String? = null,
     @field:Json(name = "amount") val amount: String = "0",
-    @field:Json(name = "tierDetail") val tierDetail: List<InvoiceTierDetailDto> = emptyList()
+    @field:Json(name = "tierDetail") val tierDetail: List<InvoiceTierDetailDto> = emptyList(),
+    @field:Json(name = "previousReading") val previousReading: String? = null,
+    @field:Json(name = "currentReading") val currentReading: String? = null,
+    @field:Json(name = "evidenceMediaIds") val evidenceMediaIds: List<String> = emptyList()
 ) {
     val amountLong: Long
         get() = amount.toDoubleOrNull()?.toLong() ?: 0L
@@ -82,6 +85,8 @@ data class InvoiceDetailResponseDto(
     @field:Json(name = "tenantName") val tenantName: String? = null,
     @field:Json(name = "tenantPhone") val tenantPhone: String? = null,
     @field:Json(name = "period") val period: String = "",
+    @field:Json(name = "rentUnitPrice") val rentUnitPrice: String? = null,
+    @field:Json(name = "rentProrateRatio") val rentProrateRatio: String? = null,
     @field:Json(name = "rentAmount") val rentAmount: String = "0",
     @field:Json(name = "breakdown") val breakdown: List<InvoiceBreakdownItemDto> = emptyList(),
     @field:Json(name = "services") val services: List<InvoiceServiceItemDto> = emptyList(),
