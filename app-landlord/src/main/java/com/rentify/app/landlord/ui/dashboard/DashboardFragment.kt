@@ -7,6 +7,8 @@ import android.net.Network
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AlphaAnimation
+import android.view.animation.Animation
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -47,6 +49,15 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
 
     private var listener: DashboardListener? = null
     private var wasOffline = false
+    private var hasLoadedMetrics = false
+
+    private val skeletonPulseAnimation by lazy {
+        AlphaAnimation(0.45f, 1.0f).apply {
+            duration = 750L
+            repeatMode = Animation.REVERSE
+            repeatCount = Animation.INFINITE
+        }
+    }
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -167,9 +178,13 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                 viewModel.uiState.collect { state ->
                     when (state) {
                         is DashboardUiState.Loading -> {
-                            binding.swipeRefresh.isRefreshing = true
+                            if (!hasLoadedMetrics) {
+                                startKpiSkeleton()
+                            }
                         }
                         is DashboardUiState.Success -> {
+                            hasLoadedMetrics = true
+                            stopKpiSkeleton()
                             binding.swipeRefresh.isRefreshing = false
                             binding.layoutErrorState.root.isVisible = false
                             setContentVisible(true)
@@ -197,6 +212,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                             renderRecentInvoices(metrics.recentInvoices)
                         }
                         is DashboardUiState.Error -> {
+                            stopKpiSkeleton()
                             binding.swipeRefresh.isRefreshing = false
                             if (state.hasData) {
                                 showError(state.message)
@@ -390,6 +406,46 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                 binding.layoutRecentInvoicesList.addView(divider)
             }
         }
+    }
+
+    private fun startKpiSkeleton() {
+        val pairs = listOf(
+            binding.layoutKpi1Content to binding.layoutKpi1Skeleton,
+            binding.layoutKpi2Content to binding.layoutKpi2Skeleton,
+            binding.layoutKpi3Content to binding.layoutKpi3Skeleton,
+            binding.layoutKpi4Content to binding.layoutKpi4Skeleton
+        )
+        pairs.forEach { (content, skeleton) ->
+            content.isVisible = false
+            if (!skeleton.isVisible) {
+                skeleton.isVisible = true
+                skeleton.startAnimation(skeletonPulseAnimation)
+            }
+        }
+    }
+
+    private fun stopKpiSkeleton() {
+        val pairs = listOf(
+            binding.layoutKpi1Content to binding.layoutKpi1Skeleton,
+            binding.layoutKpi2Content to binding.layoutKpi2Skeleton,
+            binding.layoutKpi3Content to binding.layoutKpi3Skeleton,
+            binding.layoutKpi4Content to binding.layoutKpi4Skeleton
+        )
+        pairs.forEach { (content, skeleton) ->
+            if (skeleton.isVisible) {
+                skeleton.clearAnimation()
+                skeleton.isVisible = false
+            }
+            content.isVisible = true
+        }
+    }
+
+    override fun onDestroyView() {
+        binding.layoutKpi1Skeleton.clearAnimation()
+        binding.layoutKpi2Skeleton.clearAnimation()
+        binding.layoutKpi3Skeleton.clearAnimation()
+        binding.layoutKpi4Skeleton.clearAnimation()
+        super.onDestroyView()
     }
 
     private fun dpToPx(dp: Int): Int {
