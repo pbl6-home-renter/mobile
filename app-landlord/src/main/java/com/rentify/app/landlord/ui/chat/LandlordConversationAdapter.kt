@@ -43,7 +43,15 @@ class LandlordConversationAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: ConversationListResponseDto) {
-            val title = item.displayName ?: item.title ?: "Cuộc trò chuyện"
+            val contractFallback = if (item.contextType.equals("contract", ignoreCase = true) && !item.contextId.isNullOrBlank()) {
+                "HD-${item.contextId!!.take(6).uppercase()}"
+            } else {
+                null
+            }
+            val title = item.displayName?.takeIf { it.isNotBlank() }
+                ?: item.title?.takeIf { it.isNotBlank() }
+                ?: contractFallback
+                ?: "Cuộc trò chuyện"
             binding.tvConversationTitle.text = title
 
             if (item.kind.equals("group", ignoreCase = true)) {

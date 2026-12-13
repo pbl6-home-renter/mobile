@@ -12,11 +12,13 @@ import com.rentify.app.core.network.dto.chat.ConversationDetailResponseDto
 import com.rentify.app.core.network.dto.chat.ConversationListResponseDto
 import com.rentify.app.core.network.dto.chat.ConversationMemberAddRequestDto
 import com.rentify.app.core.network.dto.chat.ConversationMemberDto
+import com.rentify.app.core.network.dto.chat.ConversationMemberRoleUpdateRequestDto
 import com.rentify.app.core.network.dto.chat.ConversationMetadataUpdateRequestDto
 import com.rentify.app.core.network.dto.chat.ConversationMetadataUpdateResponseDto
 import com.rentify.app.core.network.dto.chat.MessageListResponseDto
 import com.rentify.app.core.network.dto.chat.MessageMarkReadRequestDto
 import com.rentify.app.core.network.dto.chat.MessageMarkReadResponseDto
+import com.rentify.app.core.network.dto.chat.MessageSearchResponseDto
 import com.rentify.app.core.network.dto.chat.MessageSendRequestDto
 import com.rentify.app.core.network.dto.chat.MessageSendResponseDto
 import com.rentify.app.core.network.dto.user.UserDirectoryResponseDto
@@ -116,6 +118,20 @@ class LandlordChatRepositoryImpl(
         }
     }
 
+    override suspend fun updateMemberRole(
+        conversationId: String,
+        userId: String,
+        role: String
+    ): NetworkResult<ApiSingleResponse<Any?>> {
+        return safeApiCall {
+            chatApiService.updateMemberRole(
+                conversationId = conversationId,
+                userId = userId,
+                request = ConversationMemberRoleUpdateRequestDto(role = role)
+            )
+        }
+    }
+
     override suspend fun leaveConversation(
         conversationId: String
     ): NetworkResult<ApiSingleResponse<Any?>> {
@@ -131,7 +147,7 @@ class LandlordChatRepositoryImpl(
     ): NetworkResult<ApiListResponse<UserDirectoryResponseDto>> {
         val service = userApiService ?: return NetworkResult.UnknownError(Exception("UserApiService not available"))
         return safeApiCall {
-            service.getUsersDirectory(q = q, pageNo = pageNo, pageSize = pageSize)
+            service.getUsersContacts(q = q, pageNo = pageNo, pageSize = pageSize)
         }
     }
 
@@ -147,6 +163,22 @@ class LandlordChatRepositoryImpl(
                 cursor = cursor,
                 pageSize = pageSize,
                 maxSequence = maxSequence
+            )
+        }
+    }
+
+    override suspend fun searchMessages(
+        conversationId: String,
+        q: String,
+        cursor: String?,
+        pageSize: Int
+    ): NetworkResult<ApiListResponse<MessageSearchResponseDto>> {
+        return safeApiCall {
+            chatApiService.searchMessages(
+                conversationId = conversationId,
+                query = q,
+                cursor = cursor,
+                pageSize = pageSize
             )
         }
     }

@@ -74,6 +74,10 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
         }
 
         binding.btnNewChat.setOnClickListener {
+            if (com.rentify.app.landlord.ui.common.LandlordAccountLockState.isLocked) {
+                showError("Tài khoản đang bị khóa, không thể tạo cuộc trò chuyện mới")
+                return@setOnClickListener
+            }
             showNewChatBottomSheet()
         }
 

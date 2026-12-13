@@ -2,11 +2,13 @@ package com.rentify.app.landlord.ui.chat
 
 import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,6 +35,8 @@ import com.rentify.app.core.ui.view.RentifyAvatarView
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityLandlordChatDetailBinding
 import com.rentify.app.landlord.databinding.DialogSendBotReminderBinding
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
+import com.rentify.app.landlord.ui.moderation.ReportUserBottomSheetHelper
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -49,6 +53,8 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
     private var replyTargetMessage: MessageListResponseDto? = null
     private lateinit var adapter: LandlordMessageAdapter
 
+    private var pendingReportImagesCallback: ((List<Pair<ByteArray, String>>) -> Unit)? = null
+
     private val pickChatImageLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -56,6 +62,33 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
         if (uri != null && !convId.isNullOrBlank()) {
             sendSelectedImage(convId, uri)
         }
+    }
+
+    private val pickGroupAvatarLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        val convId = conversationId
+        if (uri != null && !convId.isNullOrBlank()) {
+            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@registerForActivityResult
+            val mime = contentResolver.getType(uri) ?: "image/jpeg"
+            val name = "group_avatar_${System.currentTimeMillis()}.jpg"
+            viewModel.updateGroupAvatar(convId, bytes, name, mime)
+        }
+    }
+
+    private val pickReportImagesLauncher = registerForActivityResult(
+        ActivityResultContracts.GetMultipleContents()
+    ) { uris: List<Uri> ->
+        val callback = pendingReportImagesCallback ?: return@registerForActivityResult
+        pendingReportImagesCallback = null
+        val loaded = uris.take(3).mapNotNull { uri ->
+            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@mapNotNull null
+            val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            } ?: "report_${System.currentTimeMillis()}.jpg"
+            bytes to name
+        }
+        callback(loaded)
     }
 
     override fun initView() {
@@ -80,11 +113,13 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
         }
 
         binding.layoutHeaderTitleClick.setOnClickListener {
-            val detail = viewModel.conversationDetailState.value
-            val isGroup = detail?.kind?.equals("group", ignoreCase = true) == true ||
+            val detail = viewModel.conversationDetailState.value ?: return@setOnClickListener
+            val isGroup = detail.kind.equals("group", ignoreCase = true) ||
                 conversationKind?.equals("group", ignoreCase = true) == true
-            if (isGroup && detail != null) {
+            if (isGroup) {
                 showGroupInfoBottomSheet(detail)
+            } else {
+                showDirectChatActionsDialog(detail)
             }
         }
 
@@ -116,6 +151,14 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
                 clearReplyTarget()
                 viewModel.sendMessage(conversationId!!, content, replyToMessageId = replyId)
             }
+        }
+
+        if (LandlordAccountLockState.isLocked) {
+            binding.etMessage.isEnabled = false
+            binding.etMessage.hint = "Tài khoản bị khóa, chỉ xem tin nhắn"
+            binding.btnSend.isEnabled = false
+            binding.btnAttachImage.isEnabled = false
+            binding.btnBotReminder.isEnabled = false
         }
 
         binding.btnBotReminder.setOnClickListener {
@@ -251,7 +294,8 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
                     marginStart = (10f * density).roundToInt()
                 }
                 val roleBadge = if (member.role.equals("admin", ignoreCase = true)) " (Quản trị)" else ""
-                text = "${member.displayName}$roleBadge"
+                val lockBadge = if (member.isLocked) " • Tài khoản bị khóa" else ""
+                text = "${member.displayName}$roleBadge$lockBadge"
                 setTextColor(ContextCompat.getColor(this@LandlordChatDetailActivity, CoreUiR.color.rentify_text_primary))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 typeface = fontRegular
@@ -263,6 +307,21 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
 
             val mUserId = member.userId
             if (!mUserId.isNullOrBlank() && mUserId != myId) {
+                val nextRole = if (member.role.equals("admin", ignoreCase = true)) "member" else "admin"
+                val roleBtn = MaterialButton(
+                    this,
+                    null,
+                    android.R.attr.borderlessButtonStyle
+                ).apply {
+                    text = if (nextRole == "admin") "Cấp quyền" else "Hạ quyền"
+                    textSize = 11f
+                    setOnClickListener {
+                        viewModel.updateMemberRole(detail.id, mUserId, nextRole)
+                        dialog.dismiss()
+                    }
+                }
+                row.addView(roleBtn)
+
                 val removeBtn = MaterialButton(
                     this,
                     null,
@@ -288,6 +347,43 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
                 viewModel.updateGroupTitle(detail.id, newTitle)
                 dialog.dismiss()
             }
+        }
+
+        val extraActionsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8f * density).roundToInt() }
+        }
+        val btnChangeAvatar = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = (6f * density).roundToInt()
+            }
+            text = "Đổi ảnh nhóm"
+            textSize = 12f
+            isEnabled = !LandlordAccountLockState.isLocked
+            setOnClickListener {
+                dialog.dismiss()
+                pickGroupAvatarLauncher.launch("image/*")
+            }
+        }
+        val btnSearchInGroup = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = (6f * density).roundToInt()
+            }
+            text = "Tìm tin nhắn"
+            textSize = 12f
+            setOnClickListener {
+                dialog.dismiss()
+                showSearchMessagesDialog(detail.id)
+            }
+        }
+        extraActionsRow.addView(btnChangeAvatar)
+        extraActionsRow.addView(btnSearchInGroup)
+        (btnSaveName.parent as? android.view.ViewGroup)?.let { parentGroup ->
+            val idx = parentGroup.indexOfChild(btnSaveName)
+            if (idx >= 0) parentGroup.addView(extraActionsRow, idx + 1)
         }
 
         btnLeave.setOnClickListener {
@@ -402,7 +498,41 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
                 launch {
                     viewModel.conversationDetailState.collect { detail ->
                         if (detail != null) {
-                            bindHeaderAvatar(detail, conversationTitle ?: "Cuộc trò chuyện")
+                            val contractFallback = if (detail.contextType.equals("contract", ignoreCase = true) && !detail.contextId.isNullOrBlank()) {
+                                "HD-${detail.contextId!!.take(6).uppercase()}"
+                            } else {
+                                null
+                            }
+                            val resolvedTitle = detail.displayName?.takeIf { it.isNotBlank() }
+                                ?: detail.title?.takeIf { it.isNotBlank() }
+                                ?: contractFallback
+                                ?: conversationTitle
+                                ?: "Cuộc trò chuyện"
+                            binding.tvConversationTitle.text = resolvedTitle
+                            bindHeaderAvatar(detail, resolvedTitle)
+                            adapter.setLockedUserIds(
+                                detail.members.filter { it.isLocked }.mapNotNull { it.userId }.toSet()
+                            )
+                        }
+                    }
+                }
+
+                launch {
+                    viewModel.searchResults.collect { results ->
+                        if (results != null) {
+                            viewModel.clearSearchResults()
+                            if (results.isEmpty()) {
+                                showMessage("Không tìm thấy tin nhắn phù hợp")
+                            } else {
+                                val summary = results.joinToString("\n\n") { item ->
+                                    "${item.senderName}: ${item.contentPreview ?: "[Đính kèm]"}"
+                                }
+                                AlertDialog.Builder(this@LandlordChatDetailActivity)
+                                    .setTitle("Kết quả tìm kiếm (${results.size})")
+                                    .setMessage(summary)
+                                    .setPositiveButton("Đóng", null)
+                                    .show()
+                            }
                         }
                     }
                 }
@@ -465,6 +595,60 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
                 }
             }
         }
+    }
+
+    private fun showDirectChatActionsDialog(detail: ConversationDetailResponseDto) {
+        val myId = viewModel.currentUserId.value
+        val otherMember = detail.members.firstOrNull { !it.userId.isNullOrBlank() && it.userId != myId }
+        val options = mutableListOf("Tìm kiếm tin nhắn")
+        val canReport = !LandlordAccountLockState.isLocked && otherMember?.userId != null
+        if (canReport) {
+            options.add("Báo cáo vi phạm")
+        }
+        AlertDialog.Builder(this)
+            .setTitle(binding.tvConversationTitle.text)
+            .setItems(options.toTypedArray()) { _, which ->
+                when (which) {
+                    0 -> showSearchMessagesDialog(detail.id)
+                    1 -> if (canReport && otherMember?.userId != null) {
+                        ReportUserBottomSheetHelper.show(
+                            context = this,
+                            lifecycleOwner = this,
+                            reportedUserId = otherMember.userId!!,
+                            targetName = otherMember.displayName,
+                            contextType = "conversation",
+                            contextId = detail.id,
+                            onPickEvidenceImages = { callback ->
+                                pendingReportImagesCallback = callback
+                                pickReportImagesLauncher.launch("image/*")
+                            },
+                            onSuccess = { showSuccess(it) },
+                            onError = { showError(it) }
+                        )
+                    }
+                }
+            }
+            .show()
+    }
+
+    private fun showSearchMessagesDialog(convId: String) {
+        val input = EditText(this).apply {
+            hint = "Nhập từ khóa (ít nhất 2 ký tự)"
+            setPadding(48, 32, 48, 32)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Tìm kiếm trong hội thoại")
+            .setView(input)
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Tìm") { _, _ ->
+                val q = input.text?.toString()?.trim().orEmpty()
+                if (q.length < 2) {
+                    showMessage("Vui lòng nhập ít nhất 2 ký tự")
+                } else {
+                    viewModel.searchMessages(convId, q)
+                }
+            }
+            .show()
     }
 
     companion object {

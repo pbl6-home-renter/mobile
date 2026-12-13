@@ -65,4 +65,5 @@ sealed interface CommunitySocketEvent {
     data class ConversationTyping(val payload: SocketTypingDto) : CommunitySocketEvent
     data class ConversationAccessRevoked(val conversationId: String) : CommunitySocketEvent
     data class ConversationAvailable(val conversationId: String) : CommunitySocketEvent
+    data class ConversationMemberLockUpdated(val conversationId: String) : CommunitySocketEvent
 }

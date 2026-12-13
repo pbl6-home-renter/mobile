@@ -311,6 +311,12 @@ object CommunitySocketClient {
                     _events.emit(CommunitySocketEvent.ConversationAvailable(dto.conversationId))
                 }
             }
+            "conversation:member-lock-updated" -> {
+                val dto = runCatching { conversationIdAdapter.fromJson(dataStr) }.getOrNull() ?: return
+                scope.launch {
+                    _events.emit(CommunitySocketEvent.ConversationMemberLockUpdated(dto.conversationId))
+                }
+            }
         }
     }
 
