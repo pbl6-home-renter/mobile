@@ -4,101 +4,152 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_rounded_surface"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical"
-    android:padding="@dimen/spacing_ml">
+    android:paddingStart="20dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="28dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/be_vietnam_pro_medium"
-        android:text="Chỉnh sửa Tòa nhà"
+        android:fontFamily="@font/be_vietnam_pro_semibold"
+        android:text="Chỉnh sửa tòa nhà"
         android:textColor="@color/rentify_text"
         android:textSize="18sp" />
 
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardLegalNotice"
+    <TextView
+        android:id="@+id/tvEditAreaFixed"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_sm"
-        android:layout_marginBottom="@dimen/spacing_md"
-        app:cardBackgroundColor="@color/rentify_card_near_bg"
-        app:cardCornerRadius="@dimen/radius_md"
+        android:layout_marginTop="4dp"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:textColor="@color/rentify_text_muted"
+        android:textSize="13sp" />
+
+    <!-- Tên tòa nhà -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:fontFamily="@font/be_vietnam_pro_medium"
+        android:text="Tên tòa nhà"
+        android:textColor="@color/rentify_text_secondary"
+        android:textSize="13sp" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:cardBackgroundColor="@color/rentify_background"
+        app:cardCornerRadius="12dp"
         app:cardElevation="0dp"
-        app:strokeColor="@color/rentify_button_border_start"
+        app:strokeColor="@color/rentify_border"
         app:strokeWidth="1dp">
 
-        <TextView
+        <EditText
+            android:id="@+id/etEditBuildingName"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="50dp"
+            android:background="@null"
             android:fontFamily="@font/be_vietnam_pro"
-            android:padding="@dimen/spacing_smd"
-            android:text="Tỉnh/Thành phố và Phường/Xã được cố định theo hồ sơ pháp lý của tòa nhà."
-            android:textColor="@color/rentify_text_secondary"
-            android:textSize="12sp" />
+            android:hint="Nhập tên tòa nhà"
+            android:imeOptions="actionNext"
+            android:importantForAutofill="no"
+            android:inputType="textCapWords"
+            android:paddingHorizontal="16dp"
+            android:textColor="@color/rentify_text_primary"
+            android:textColorHint="@color/rentify_text_muted"
+            android:textSize="14sp" />
     </com.google.android.material.card.MaterialCardView>
 
-    <com.rentify.app.core.ui.component.RentifyTextField
-        android:id="@+id/etEditBuildingName"
+    <!-- Địa chỉ -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/be_vietnam_pro_medium"
+        android:text="Địa chỉ"
+        android:textColor="@color/rentify_text_secondary"
+        android:textSize="13sp" />
+
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:imeOptions="actionNext"
-        android:inputType="textCapWords"
-        app:hint="Tên Tòa nhà / Dãy trọ *" />
+        android:layout_marginTop="8dp"
+        app:cardBackgroundColor="@color/rentify_background"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/rentify_border"
+        app:strokeWidth="1dp">
 
+        <EditText
+            android:id="@+id/etEditBuildingAddress"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="@null"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:hint="Số nhà, tên đường"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="textCapWords"
+            android:paddingHorizontal="16dp"
+            android:textColor="@color/rentify_text_primary"
+            android:textColorHint="@color/rentify_text_muted"
+            android:textSize="14sp" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/tvEditBuildingError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:textColor="@color/rentify_error"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <!-- Actions -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_smd"
-        android:orientation="horizontal">
+        android:layout_marginTop="22dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingBottom="10dp">
 
-        <com.rentify.app.core.ui.component.RentifyTextField
-            android:id="@+id/etEditProvinceFixed"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelEditBuilding"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Hủy"
+            android:textColor="@color/rentify_text_secondary"
+            android:textSize="13sp"
+            app:cornerRadius="25dp"
+            app:strokeColor="@color/rentify_border" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveEditBuilding"
+            style="@style/Widget.Rentify.PillButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/spacing_sm"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:enabled="false"
-            android:imeOptions="actionNext"
-            android:inputType="text"
-            app:hint="Tỉnh / Thành phố" />
-
-        <com.rentify.app.core.ui.component.RentifyTextField
-            android:id="@+id/etEditWardFixed"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/spacing_sm"
-            android:layout_weight="1"
-            android:enabled="false"
-            android:imeOptions="actionNext"
-            android:inputType="text"
-            app:hint="Phường / Xã" />
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="50dp"
+            android:text="Lưu thay đổi"
+            android:textSize="13sp" />
     </LinearLayout>
-
-    <com.rentify.app.core.ui.component.RentifyTextField
-        android:id="@+id/etEditBuildingAddress"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_smd"
-        android:imeOptions="actionDone"
-        android:inputType="textCapWords"
-        app:hint="Địa chỉ chi tiết (số nhà, tên đường...) *" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSaveEditBuilding"
-        style="@style/Widget.Rentify.PillButton"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginTop="@dimen/spacing_ml"
-        android:text="Lưu thay đổi" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnCancelEditBuilding"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="@dimen/spacing_sm"
-        android:fontFamily="@font/be_vietnam_pro"
-        android:text="Hủy"
-        android:textColor="@color/rentify_text_secondary"
-        android:textSize="14sp" />
 </LinearLayout>

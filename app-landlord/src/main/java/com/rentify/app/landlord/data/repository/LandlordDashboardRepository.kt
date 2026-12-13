@@ -17,6 +17,7 @@ data class LandlordDashboardMetrics(
 )
 
 interface LandlordDashboardRepository {
+    suspend fun getCachedDashboard(): LandlordDashboardMetrics?
     suspend fun getDashboard(): NetworkResult<LandlordDashboardMetrics>
     suspend fun hasUnreadNotifications(): Boolean
     suspend fun markNotificationRead(notificationId: String): Boolean

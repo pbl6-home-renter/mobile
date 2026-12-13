@@ -24,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import coil.load
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -64,6 +65,9 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
     private var currentDetail: BuildingMyDetailResponseDto? = null
     private var hasMutated: Boolean = false
     private var hasLoadedApprovedResources: Boolean = false
+    private var editBuildingDialog: BottomSheetDialog? = null
+    private var editBuildingErrorView: TextView? = null
+    private var editBuildingSaveBtn: MaterialButton? = null
 
     private lateinit var roomAdapter: LandlordRoomAdapter
     private var allBuildingRooms: List<RoomMyListResponseDto> = emptyList()
@@ -279,10 +283,18 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         viewModel.actionState.collectWhenStarted { state ->
             when (state) {
                 is BuildingActionUiState.Loading -> {
-                    binding.detailProgressBar.visibility = View.VISIBLE
+                    if (editBuildingDialog?.isShowing == true) {
+                        editBuildingErrorView?.visibility = View.GONE
+                        editBuildingSaveBtn?.isEnabled = false
+                        editBuildingSaveBtn?.text = "Đang lưu..."
+                    } else {
+                        binding.detailProgressBar.visibility = View.VISIBLE
+                    }
                 }
                 is BuildingActionUiState.Success -> {
                     binding.detailProgressBar.visibility = View.GONE
+                    editBuildingSaveBtn?.text = "Lưu thay đổi"
+                    editBuildingDialog?.dismiss()
                     hasMutated = true
                     setResult(RESULT_OK)
                     showSuccess(state.message)
@@ -293,7 +305,14 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
                 }
                 is BuildingActionUiState.Error -> {
                     binding.detailProgressBar.visibility = View.GONE
-                    showError(state.message)
+                    if (editBuildingDialog?.isShowing == true) {
+                        editBuildingSaveBtn?.text = "Lưu thay đổi"
+                        editBuildingSaveBtn?.isEnabled = false
+                        editBuildingErrorView?.text = state.message
+                        editBuildingErrorView?.visibility = View.VISIBLE
+                    } else {
+                        showError(state.message)
+                    }
                     viewModel.resetActionState()
                 }
                 is BuildingActionUiState.Idle -> {
@@ -401,7 +420,6 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
     }
 
     private fun bindBuildingDetail(building: BuildingMyDetailResponseDto) {
-        binding.toolbar.title = building.name.ifBlank { "Chi tiết Tòa nhà" }
         binding.tvDetailName.text = building.name
 
         val fullAddr = buildString {
@@ -860,40 +878,74 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_edit_building, null)
         dialog.setContentView(sheetView)
 
-        val etName = sheetView.findViewById<RentifyTextField>(R.id.etEditBuildingName)
-        val etProvinceFixed = sheetView.findViewById<RentifyTextField>(R.id.etEditProvinceFixed)
-        val etWardFixed = sheetView.findViewById<RentifyTextField>(R.id.etEditWardFixed)
-        val etAddress = sheetView.findViewById<RentifyTextField>(R.id.etEditBuildingAddress)
+        val tvAreaFixed = sheetView.findViewById<TextView>(R.id.tvEditAreaFixed)
+        val etName = sheetView.findViewById<android.widget.EditText>(R.id.etEditBuildingName)
+        val etAddress = sheetView.findViewById<android.widget.EditText>(R.id.etEditBuildingAddress)
+        val tvError = sheetView.findViewById<TextView>(R.id.tvEditBuildingError)
         val btnCancel = sheetView.findViewById<MaterialButton>(R.id.btnCancelEditBuilding)
         val btnSave = sheetView.findViewById<MaterialButton>(R.id.btnSaveEditBuilding)
 
-        etName.text = current.name
-        etProvinceFixed.text = current.province.ifBlank { "---" }
-        etWardFixed.text = current.ward.ifBlank { "---" }
-        etAddress.text = current.address
+        editBuildingDialog = dialog
+        editBuildingErrorView = tvError
+        editBuildingSaveBtn = btnSave
+
+        dialog.setOnDismissListener {
+            editBuildingDialog = null
+            editBuildingErrorView = null
+            editBuildingSaveBtn = null
+        }
+
+        val areaText = listOf(current.ward, current.province)
+            .filter { it.isNotBlank() }
+            .joinToString(", ")
+        tvAreaFixed.visibility = if (areaText.isNotEmpty()) View.VISIBLE else View.GONE
+        tvAreaFixed.text = areaText
+        etName.setText(current.name)
+        etAddress.setText(current.address)
+
+        val isApproved = current.status.equals("approved", ignoreCase = true)
+        if (isApproved) {
+            etAddress.isEnabled = false
+            etAddress.alpha = 0.6f
+        }
+
+        fun clearErrorAndEnableSave() {
+            tvError.visibility = View.GONE
+            btnSave.isEnabled = true
+        }
+        etName.doAfterTextChanged { clearErrorAndEnableSave() }
+        etAddress.doAfterTextChanged { clearErrorAndEnableSave() }
 
         btnCancel.setOnClickListener {
             dialog.dismiss()
         }
 
         btnSave.setOnClickListener {
-            val newName = etName.text.trim()
-            val newAddress = etAddress.text.trim()
+            val newName = etName.text?.toString()?.trim().orEmpty()
+            val newAddress = etAddress.text?.toString()?.trim().orEmpty()
 
             if (newName.isEmpty()) {
-                etName.setError("Vui lòng nhập tên tòa nhà")
+                etName.error = "Vui lòng nhập tên tòa nhà"
                 return@setOnClickListener
             }
-            etName.setError(null)
+            etName.error = null
 
-            if (newAddress.isEmpty()) {
-                etAddress.setError("Vui lòng nhập địa chỉ chi tiết")
+            if (!isApproved && newAddress.isEmpty()) {
+                etAddress.error = "Vui lòng nhập địa chỉ"
                 return@setOnClickListener
             }
-            etAddress.setError(null)
+            etAddress.error = null
 
-            viewModel.updateBuilding(buildingId, newName, newAddress)
-            dialog.dismiss()
+            if (newName == current.name && (isApproved || newAddress == current.address)) {
+                dialog.dismiss()
+                return@setOnClickListener
+            }
+
+            viewModel.updateBuilding(
+                buildingId = buildingId,
+                name = newName,
+                address = if (isApproved) null else newAddress
+            )
         }
 
         dialog.show()

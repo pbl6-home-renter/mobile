@@ -50,6 +50,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
     private var listener: DashboardListener? = null
     private var wasOffline = false
     private var hasLoadedMetrics = false
+    private var isFirstResume = true
 
     private val skeletonPulseAnimation by lazy {
         AlphaAnimation(0.45f, 1.0f).apply {
@@ -91,11 +92,11 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         binding.layoutHeader.applySystemBarsPadding(top = true, bottom = false)
 
         binding.swipeRefresh.setOnRefreshListener {
-            viewModel.loadDashboard()
+            viewModel.loadDashboard(userInitiated = true)
         }
 
         binding.layoutErrorState.btnRetry.setOnSingleClickListener {
-            viewModel.loadDashboard()
+            viewModel.loadDashboard(userInitiated = true)
         }
 
         binding.btnNotifications.setOnSingleClickListener {
@@ -157,7 +158,11 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
 
     override fun onResume() {
         super.onResume()
-        viewModel.refreshUnreadBadge()
+        if (isFirstResume) {
+            isFirstResume = false
+        } else {
+            viewModel.refreshUnreadBadge()
+        }
     }
 
     override fun observeData() {

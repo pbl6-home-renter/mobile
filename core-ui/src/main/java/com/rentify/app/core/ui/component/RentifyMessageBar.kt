@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AccelerateInterpolator
 import android.widget.FrameLayout
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
@@ -14,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.widget.ImageViewCompat
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.rentify.app.core.ui.R
 import com.rentify.app.core.ui.databinding.ViewRentifyMessageBarBinding
 import java.lang.ref.WeakReference
@@ -55,8 +57,8 @@ class RentifyMessageBar private constructor(
     }
 
     enum class Duration(val millis: Long) {
-        SHORT(2000L),
-        LONG(4000L),
+        SHORT(3000L),
+        LONG(5000L),
         INDEFINITE(-1L)
     }
 
@@ -89,11 +91,16 @@ class RentifyMessageBar private constructor(
         enableSwipeToDismiss(root)
         host.addView(root, params)
         root.doOnLayout {
-            root.translationY = -hiddenOffset(root)
+            root.translationY = -hiddenOffset(root) * 0.5f
+            root.scaleX = 0.96f
+            root.scaleY = 0.96f
             root.animate()
                 .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
                 .alpha(1f)
-                .setDuration(ANIM_MS)
+                .setInterpolator(FastOutSlowInInterpolator())
+                .setDuration(ANIM_ENTER_MS)
                 .start()
             scheduleAutoDismiss(root)
         }
@@ -105,9 +112,9 @@ class RentifyMessageBar private constructor(
         dismissing = true
         root.removeCallbacks(autoDismiss)
         root.animate()
-            .translationY(-hiddenOffset(root))
             .alpha(0f)
-            .setDuration(ANIM_MS)
+            .setInterpolator(AccelerateInterpolator())
+            .setDuration(ANIM_EXIT_MS)
             .withEndAction { removeNow() }
             .start()
     }
@@ -167,7 +174,11 @@ class RentifyMessageBar private constructor(
                     if (view.translationY < -view.height / 3f) {
                         dismiss()
                     } else {
-                        view.animate().translationY(0f).setDuration(ANIM_MS).start()
+                        view.animate()
+                            .translationY(0f)
+                            .setInterpolator(FastOutSlowInInterpolator())
+                            .setDuration(ANIM_ENTER_MS)
+                            .start()
                         scheduleAutoDismiss(view)
                     }
                     true
@@ -188,7 +199,8 @@ class RentifyMessageBar private constructor(
     }
 
     companion object {
-        private const val ANIM_MS = 250L
+        private const val ANIM_ENTER_MS = 320L
+        private const val ANIM_EXIT_MS = 260L
         private var current: WeakReference<RentifyMessageBar>? = null
 
         fun make(

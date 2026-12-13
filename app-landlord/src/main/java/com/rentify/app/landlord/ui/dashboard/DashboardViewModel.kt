@@ -29,7 +29,7 @@ class DashboardViewModel(
     val hasUnreadNotifications: StateFlow<Boolean> = _hasUnreadNotifications.asStateFlow()
 
     init {
-        loadDashboard()
+        loadInitialDashboard()
     }
 
     fun refreshUnreadBadge() {
@@ -47,23 +47,53 @@ class DashboardViewModel(
         }
     }
 
-    fun loadDashboard() {
-        _uiState.value = DashboardUiState.Loading
+    private fun loadInitialDashboard() {
         viewModelScope.launch {
-            when (val result = dashboardRepository.getDashboard()) {
-                is NetworkResult.Success -> {
-                    _hasUnreadNotifications.value = result.data.hasUnreadNotifications
-                    hasLoadedData = true
-                    _uiState.value = DashboardUiState.Success(result.data)
+            val cached = dashboardRepository.getCachedDashboard()
+            if (cached != null) {
+                _hasUnreadNotifications.value = cached.hasUnreadNotifications
+                hasLoadedData = true
+                _uiState.value = DashboardUiState.Success(cached)
+            }
+            fetchDashboard(userInitiated = false)
+        }
+    }
+
+    fun loadDashboard(userInitiated: Boolean = false) {
+        if (!hasLoadedData) {
+            _uiState.value = DashboardUiState.Loading
+        }
+        viewModelScope.launch {
+            fetchDashboard(userInitiated = userInitiated)
+        }
+    }
+
+    private suspend fun fetchDashboard(userInitiated: Boolean) {
+        when (val result = dashboardRepository.getDashboard()) {
+            is NetworkResult.Success -> {
+                _hasUnreadNotifications.value = result.data.hasUnreadNotifications
+                hasLoadedData = true
+                _uiState.value = DashboardUiState.Success(result.data)
+            }
+            is NetworkResult.ApiError -> {
+                if (userInitiated || !hasLoadedData) {
+                    _uiState.value = DashboardUiState.Error(
+                        result.error?.message ?: "Lỗi tải số liệu tổng quan",
+                        hasLoadedData
+                    )
                 }
-                is NetworkResult.ApiError -> {
-                    _uiState.value = DashboardUiState.Error(result.error?.message ?: "Lỗi tải số liệu tổng quan", hasLoadedData)
-                }
-                is NetworkResult.NetworkError -> {
+            }
+            is NetworkResult.NetworkError -> {
+                if (userInitiated || !hasLoadedData) {
                     _uiState.value = DashboardUiState.Error("Lỗi kết nối mạng", hasLoadedData)
                 }
-                is NetworkResult.UnknownError -> {
-                    _uiState.value = DashboardUiState.Error("Không thể tải thông tin bảng điều khiển", hasLoadedData)
+            }
+            is NetworkResult.UnknownError -> {
+                if (userInitiated || !hasLoadedData) {
+                    _uiState.value = DashboardUiState.Error(
+                        "Không thể tải thông tin bảng điều khiển",
+                        hasLoadedData
+                    )
                 }
             }
         }

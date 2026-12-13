@@ -3,6 +3,7 @@ package com.rentify.app.landlord.ui.dashboard
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.rentify.app.core.data.local.cache.LocalCacheStore
 import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.core.network.api.BuildingApiService
 import com.rentify.app.core.network.api.ContractApiService
@@ -41,12 +42,15 @@ class DashboardViewModelFactory(private val context: Context) : ViewModelProvide
             val notificationRepository = LandlordNotificationRepositoryImpl(
                 NetworkClient.createService<NotificationApiService>(tokenProvider = tokenProvider)
             )
+            val cacheStore = LocalCacheStore(context.applicationContext)
             val repository = LandlordDashboardRepositoryImpl(
                 buildingRepository = buildingRepository,
                 contractRepository = contractRepository,
                 issueRepository = issueRepository,
                 invoiceRepository = invoiceRepository,
-                notificationRepository = notificationRepository
+                notificationRepository = notificationRepository,
+                cacheStore = cacheStore,
+                userIdProvider = { tokenDataStore.userId.first() }
             )
             return DashboardViewModel(repository) as T
         }
