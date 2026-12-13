@@ -2,7 +2,10 @@ package com.rentify.app.tenant.ui.invoice.detail
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
@@ -11,6 +14,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.rentify.app.core.data.local.datastore.TokenDataStore
+import com.rentify.app.core.network.client.NetworkConfig
 import com.rentify.app.core.network.dto.invoice.InvoiceDetailResponseDto
 import com.rentify.app.core.network.dto.payment.PaymentHistoryItemDto
 import com.rentify.app.core.network.dto.payment.PaymentSummaryDto
@@ -23,9 +28,13 @@ import com.rentify.app.core.ui.extension.toVnd
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.core.ui.R as CoreR
 import com.rentify.app.tenant.databinding.ActivityInvoiceDetailBinding
+import com.rentify.app.tenant.ui.chat.detail.PhotoViewerDialogFragment
 import com.rentify.app.tenant.ui.invoice.InvoiceUiHelper
 import com.rentify.app.tenant.ui.myroom.VietQrBottomSheetDialog
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlin.math.roundToInt
 
 class InvoiceDetailActivity : BaseActivity<ActivityInvoiceDetailBinding>(ActivityInvoiceDetailBinding::inflate) {
 
@@ -121,8 +130,11 @@ class InvoiceDetailActivity : BaseActivity<ActivityInvoiceDetailBinding>(Activit
         // 2. Services list
         serviceAdapter.submitList(detail.effectiveServices)
 
-        // 3. Other fees
-        if (detail.otherFees.isNotEmpty()) {
+        // 3. Other fees & meter evidence
+        val evidenceEntries = detail.breakdown.flatMap { b ->
+            b.evidenceMediaIds.map { mediaId -> b.name.ifBlank { "Công tơ" } to mediaId }
+        }
+        if (detail.otherFees.isNotEmpty() || evidenceEntries.isNotEmpty()) {
             binding.layoutOtherFees.isVisible = true
             binding.layoutOtherFeesContainer.removeAllViews()
             detail.otherFees.forEach { fee ->
@@ -134,6 +146,41 @@ class InvoiceDetailActivity : BaseActivity<ActivityInvoiceDetailBinding>(Activit
                     setPadding(0, 4, 0, 4)
                 }
                 binding.layoutOtherFeesContainer.addView(feeTextView)
+            }
+            if (evidenceEntries.isNotEmpty()) {
+                val density = resources.displayMetrics.density
+                val baseUrl = NetworkConfig().baseUrl
+                val authToken by lazy { runBlocking { TokenDataStore(applicationContext).accessToken.first() } }
+                val chipRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(0, (6f * density).roundToInt(), 0, (4f * density).roundToInt())
+                }
+                evidenceEntries.forEachIndexed { idx, (serviceName, mediaId) ->
+                    val btn = TextView(this).apply {
+                        text = if (evidenceEntries.size == 1) "Xem ảnh $serviceName" else "Ảnh $serviceName (${idx + 1})"
+                        textSize = 12f
+                        setTextColor(ContextCompat.getColor(this@InvoiceDetailActivity, CoreR.color.rentify_primary))
+                        setPadding((10f * density).roundToInt(), (5f * density).roundToInt(), (10f * density).roundToInt(), (5f * density).roundToInt())
+                        background = GradientDrawable().apply {
+                            shape = GradientDrawable.RECTANGLE
+                            cornerRadius = 999f
+                            setColor(Color.parseColor("#EFF6FF"))
+                        }
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { marginEnd = (6f * density).roundToInt() }
+                        isClickable = true
+                        isFocusable = true
+                        setOnSingleClickListener {
+                            val mediaUrl = "${baseUrl}media/$mediaId"
+                            PhotoViewerDialogFragment.newInstance(mediaUrl, authToken)
+                                .show(supportFragmentManager, "EvidencePhotoViewer")
+                        }
+                    }
+                    chipRow.addView(btn)
+                }
+                binding.layoutOtherFeesContainer.addView(chipRow)
             }
         } else {
             binding.layoutOtherFees.isVisible = false
