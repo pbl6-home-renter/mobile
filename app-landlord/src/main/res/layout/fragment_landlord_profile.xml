@@ -11,21 +11,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/rentify_surface"
-        android:elevation="2dp"
         android:gravity="center_vertical"
+        android:minHeight="56dp"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/spacing_md"
-        android:paddingVertical="@dimen/spacing_md">
+        android:paddingVertical="10dp">
 
         <TextView
+            style="@style/Widget.Rentify.TabHeaderTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/be_vietnam_pro"
-            android:text="Tài khoản Chủ trọ"
-            android:textColor="@color/rentify_text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:text="Tài khoản Chủ trọ" />
 
         <ImageButton
             android:id="@+id/btnEditProfileTop"
@@ -36,6 +33,11 @@
             android:src="@drawable/ic_edit_pencil"
             app:tint="@color/rentify_primary" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/rentify_divider" />
 
     <ScrollView
         android:layout_width="match_parent"

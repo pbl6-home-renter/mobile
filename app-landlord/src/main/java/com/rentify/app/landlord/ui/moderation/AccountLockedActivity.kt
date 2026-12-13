@@ -52,7 +52,7 @@ class AccountLockedActivity : BaseActivity<ActivityAccountLockedBinding>(
 
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
-        binding.btnBack.setOnSingleClickListener { finish() }
+        binding.toolbar.setNavigationOnClickListener { finish() }
         binding.layoutErrorState.btnRetry.setOnSingleClickListener { viewModel.loadCurrentAppeal() }
 
         val snapshot = LandlordAccountLockState.state.value

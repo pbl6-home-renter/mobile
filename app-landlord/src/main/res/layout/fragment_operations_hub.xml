@@ -10,19 +10,22 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/rentify_surface"
-        android:elevation="2dp"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
         android:paddingHorizontal="@dimen/spacing_md"
-        android:paddingVertical="@dimen/spacing_md">
+        android:paddingVertical="10dp">
 
         <TextView
+            style="@style/Widget.Rentify.TabHeaderTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/be_vietnam_pro"
-            android:text="Trung tâm Vận hành"
-            android:textColor="@color/rentify_text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:text="Trung tâm Vận hành" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/rentify_divider" />
 
     <ScrollView
         android:layout_width="match_parent"

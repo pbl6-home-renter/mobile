@@ -10,14 +10,15 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.Rentify.Toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/rentify_surface"
-        android:elevation="2dp"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="@color/rentify_text_primary"
-        app:title="Chi tiết Tòa nhà"
-        app:titleTextColor="@color/rentify_text_primary" />
+        android:layout_height="wrap_content"
+        app:title="Chi tiết Tòa nhà" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/rentify_divider" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
@@ -746,6 +747,7 @@
                                 android:id="@+id/chipGroupBuildingRoomStatus"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                app:chipSpacingHorizontal="6dp"
                                 app:selectionRequired="true"
                                 app:singleLine="true"
                                 app:singleSelection="true">
@@ -757,8 +759,12 @@
                                     android:layout_height="wrap_content"
                                     android:checked="true"
                                     android:fontFamily="@font/be_vietnam_pro"
-                                    android:text="Tất cả trạng thái"
-                                    android:textSize="12sp" />
+                                    android:text="Tất cả"
+                                    android:textSize="12sp"
+                                    app:chipCornerRadius="16dp"
+                                    app:chipIconVisible="false"
+                                    app:chipMinHeight="32dp"
+                                    app:ensureMinTouchTargetSize="false" />
 
                                 <com.google.android.material.chip.Chip
                                     android:id="@+id/chipBldRoomAvailable"
@@ -767,7 +773,11 @@
                                     android:layout_height="wrap_content"
                                     android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Phòng trống"
-                                    android:textSize="12sp" />
+                                    android:textSize="12sp"
+                                    app:chipCornerRadius="16dp"
+                                    app:chipIconVisible="false"
+                                    app:chipMinHeight="32dp"
+                                    app:ensureMinTouchTargetSize="false" />
 
                                 <com.google.android.material.chip.Chip
                                     android:id="@+id/chipBldRoomOccupied"
@@ -776,7 +786,11 @@
                                     android:layout_height="wrap_content"
                                     android:fontFamily="@font/be_vietnam_pro"
                                     android:text="Đang thuê"
-                                    android:textSize="12sp" />
+                                    android:textSize="12sp"
+                                    app:chipCornerRadius="16dp"
+                                    app:chipIconVisible="false"
+                                    app:chipMinHeight="32dp"
+                                    app:ensureMinTouchTargetSize="false" />
 
                                 <com.google.android.material.chip.Chip
                                     android:id="@+id/chipBldRoomMaintenance"
@@ -784,8 +798,12 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="@font/be_vietnam_pro"
-                                    android:text="Đang bảo trì"
-                                    android:textSize="12sp" />
+                                    android:text="Bảo trì"
+                                    android:textSize="12sp"
+                                    app:chipCornerRadius="16dp"
+                                    app:chipIconVisible="false"
+                                    app:chipMinHeight="32dp"
+                                    app:ensureMinTouchTargetSize="false" />
                             </com.google.android.material.chip.ChipGroup>
                         </HorizontalScrollView>
 
@@ -794,6 +812,7 @@
                             android:id="@+id/scrollBuildingRoomFloors"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
                             android:scrollbars="none"
                             android:visibility="gone">
 
@@ -801,6 +820,7 @@
                                 android:id="@+id/chipGroupBuildingRoomFloor"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                app:chipSpacingHorizontal="6dp"
                                 app:selectionRequired="true"
                                 app:singleLine="true"
                                 app:singleSelection="true" />

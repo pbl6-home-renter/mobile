@@ -7,61 +7,51 @@
     android:background="@color/rentify_background"
     android:orientation="vertical">
 
-    <!-- Top App Bar -->
-    <LinearLayout
-        android:id="@+id/layoutToolbar"
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Rentify.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/rentify_surface"
-        android:elevation="2dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/spacing_sm"
-        android:paddingVertical="@dimen/spacing_sm">
+        app:title="Thông báo">
 
-        <ImageButton
-            android:id="@+id/btnBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Quay lại"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/rentify_text_primary" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/spacing_xs"
-            android:layout_weight="1"
-            android:fontFamily="@font/be_vietnam_pro"
-            android:text="Thông báo"
-            android:textColor="@color/rentify_text_primary"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnMarkAllRead"
-            style="@style/Widget.Material3.Button.TextButton"
+        <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:fontFamily="@font/be_vietnam_pro"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:paddingHorizontal="@dimen/spacing_sm"
-            android:text="Đọc tất cả"
-            android:textColor="@color/rentify_primary"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginEnd="@dimen/spacing_sm"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <ImageButton
-            android:id="@+id/btnNotificationSettings"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Cài đặt thông báo"
-            android:src="@drawable/ic_wrench_tool"
-            app:tint="@color/rentify_text_secondary" />
-    </LinearLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMarkAllRead"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/spacing_sm"
+                android:text="Đọc tất cả"
+                android:textColor="@color/rentify_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnNotificationSettings"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Cài đặt thông báo"
+                android:src="@drawable/ic_wrench_tool"
+                app:tint="@color/rentify_text_secondary" />
+        </LinearLayout>
+    </com.google.android.material.appbar.MaterialToolbar>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/rentify_divider" />
 
     <!-- Filter Chips Bar -->
     <LinearLayout

@@ -60,7 +60,7 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
         binding.layoutEmptyState.tvEmptyMessage.isVisible = false
         binding.layoutErrorState.btnRetry.setOnClickListener { loadIssues() }
 
-        binding.btnBack.setOnClickListener {
+        binding.toolbar.setNavigationOnClickListener {
             finish()
         }
 

@@ -48,7 +48,7 @@ class LandlordNotificationsActivity : BaseActivity<ActivityLandlordNotifications
             }
         })
 
-        binding.btnBack.setOnSingleClickListener {
+        binding.toolbar.setNavigationOnClickListener {
             finish()
         }
 

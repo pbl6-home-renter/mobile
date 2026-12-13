@@ -10,14 +10,15 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.Rentify.Toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/rentify_surface"
-        android:elevation="2dp"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="@color/rentify_text_primary"
-        app:title="Chi tiết Hợp đồng"
-        app:titleTextColor="@color/rentify_text_primary" />
+        android:layout_height="wrap_content"
+        app:title="Chi tiết Hợp đồng" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/rentify_divider" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"

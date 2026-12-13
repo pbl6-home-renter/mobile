@@ -60,7 +60,7 @@ class LandlordTenantDetailActivity : BaseActivity<ActivityLandlordTenantDetailBi
 
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
-        binding.btnBack.setOnClickListener { finish() }
+        binding.toolbar.setNavigationOnClickListener { finish() }
 
         binding.rvMemberships.layoutManager = LinearLayoutManager(this)
         binding.rvMemberships.adapter = membershipAdapter

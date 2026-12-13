@@ -56,7 +56,7 @@ class LandlordContractsActivity : BaseActivity<ActivityLandlordContractsBinding>
         binding.layoutEmptyState.tvEmptyMessage.setText(R.string.contract_empty_message)
         binding.layoutErrorState.btnRetry.setOnClickListener { reloadContracts() }
 
-        binding.btnBack.setOnClickListener {
+        binding.toolbar.setNavigationOnClickListener {
             finish()
         }
 

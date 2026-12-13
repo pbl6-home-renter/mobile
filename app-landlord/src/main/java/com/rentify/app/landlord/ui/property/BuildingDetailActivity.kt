@@ -341,24 +341,27 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         binding.chipGroupBuildingRoomFloor.setOnCheckedStateChangeListener(null)
         binding.chipGroupBuildingRoomFloor.removeAllViews()
 
-        val allChip = Chip(this).apply {
-            id = View.generateViewId()
-            text = "Tất cả tầng"
-            isCheckable = true
-            isChecked = (selectedFloorFilter == null)
-            textSize = 12f
+        val density = resources.displayMetrics.density
+        val buildCompactChip: (String, Boolean) -> Chip = { label, checked ->
+            Chip(this).apply {
+                id = View.generateViewId()
+                text = label
+                isCheckable = true
+                isChecked = checked
+                isChipIconVisible = false
+                chipMinHeight = 32f * density
+                chipCornerRadius = 16f * density
+                setEnsureMinTouchTargetSize(false)
+                textSize = 12f
+            }
         }
+
+        val allChip = buildCompactChip("Tất cả tầng", selectedFloorFilter == null)
         binding.chipGroupBuildingRoomFloor.addView(allChip)
 
         val floorIdMap = mutableMapOf<Int, Int>()
         for (floor in floors) {
-            val chip = Chip(this).apply {
-                id = View.generateViewId()
-                text = "Tầng $floor"
-                isCheckable = true
-                isChecked = (selectedFloorFilter == floor)
-                textSize = 12f
-            }
+            val chip = buildCompactChip("Tầng $floor", selectedFloorFilter == floor)
             floorIdMap[chip.id] = floor
             binding.chipGroupBuildingRoomFloor.addView(chip)
         }

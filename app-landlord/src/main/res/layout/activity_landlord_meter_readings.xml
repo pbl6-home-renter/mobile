@@ -15,14 +15,10 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.Rentify.Toolbar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="@color/rentify_surface"
-            android:elevation="2dp"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/rentify_text_primary"
-            app:title="Chỉ số điện nước"
-            app:titleTextColor="@color/rentify_text_primary" />
+            android:layout_height="wrap_content"
+            app:title="Chỉ số điện nước" />
 
         <!-- Select Building and Period -->
         <LinearLayout

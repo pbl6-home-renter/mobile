@@ -59,7 +59,7 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
         binding.layoutEmptyState.tvEmptyMessage.isVisible = false
         binding.layoutErrorState.btnRetry.setOnClickListener { loadInvoices() }
 
-        binding.btnBack.setOnClickListener {
+        binding.toolbar.setNavigationOnClickListener {
             finish()
         }
 
