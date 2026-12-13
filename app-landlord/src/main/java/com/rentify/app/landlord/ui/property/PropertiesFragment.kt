@@ -31,6 +31,8 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
     private var buildingSearchQuery: String? = null
     private var buildingStatusFilter: String? = null
     private var searchDebounceJob: Job? = null
+    private var hasLoadedOnce = false
+    private var shouldScrollToTop = false
 
     private val createBuildingLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -95,6 +97,7 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
                 checkedIds.contains(R.id.chipBuildingRejected) -> "rejected"
                 else -> null
             }
+            shouldScrollToTop = true
             reloadBuildings()
         }
     }
@@ -149,15 +152,26 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
             binding.swipeRefresh.isRefreshing = false
             when (state) {
                 is BuildingListUiState.Loading -> {
-                    if (!binding.swipeRefresh.isRefreshing) {
+                    if (!hasLoadedOnce && !binding.swipeRefresh.isRefreshing) {
                         binding.progressBar.visibility = View.VISIBLE
                     }
                 }
                 is BuildingListUiState.Success -> {
+                    hasLoadedOnce = true
                     binding.progressBar.visibility = View.GONE
-                    buildingAdapter.submitList(state.buildings)
+                    val scrollToTop = shouldScrollToTop
+                    shouldScrollToTop = false
+                    buildingAdapter.submitList(state.buildings) {
+                        if (scrollToTop && view != null) {
+                            binding.rvPropertyItems.scrollToPosition(0)
+                        }
+                    }
                     if (state.buildings.isEmpty()) {
-                        showEmptyState("Chưa có tòa nhà nào", "Nhấn '+ Thêm tòa nhà' để gửi yêu cầu phê duyệt tòa nhà")
+                        if (!buildingSearchQuery.isNullOrBlank()) {
+                            showEmptyState("Không tìm thấy tòa nhà", "Thử tìm kiếm với tên hoặc địa chỉ khác")
+                        } else {
+                            showEmptyState("Chưa có tòa nhà nào", "Nhấn '+' bên dưới để gửi yêu cầu phê duyệt tòa nhà")
+                        }
                     } else {
                         hideStateViews()
                     }

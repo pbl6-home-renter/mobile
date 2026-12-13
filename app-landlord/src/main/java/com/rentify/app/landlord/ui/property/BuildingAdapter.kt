@@ -1,15 +1,19 @@
 package com.rentify.app.landlord.ui.property
 
+import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.ui.common.StatusPalette
 
@@ -33,9 +37,11 @@ class BuildingAdapter(
     ) : RecyclerView.ViewHolder(itemView) {
         private val tvName: TextView = itemView.findViewById(R.id.tvBuildingName)
         private val tvAddress: TextView = itemView.findViewById(R.id.tvBuildingAddress)
-        private val tvStatusBadge: TextView = itemView.findViewById(R.id.tvStatusBadge)
+        private val layoutStatusBadge: FrameLayout = itemView.findViewById(R.id.layoutStatusBadge)
+        private val ivStatusBadgeIcon: ImageView = itemView.findViewById(R.id.ivStatusBadgeIcon)
         private val tvOccupiedRooms: TextView = itemView.findViewById(R.id.tvOccupiedRooms)
-        private val tvOccupancyRate: TextView = itemView.findViewById(R.id.tvOccupancyRate)
+        private val layoutOccupiedRoomsRow: LinearLayout = itemView.findViewById(R.id.layoutOccupiedRoomsRow)
+        private val tvStatusNote: TextView = itemView.findViewById(R.id.tvStatusNote)
         private val tvCreatedAt: TextView = itemView.findViewById(R.id.tvCreatedAt)
         private val layoutRejection: LinearLayout = itemView.findViewById(R.id.layoutRejection)
         private val tvRejectionReason: TextView = itemView.findViewById(R.id.tvRejectionReason)
@@ -43,45 +49,83 @@ class BuildingAdapter(
         fun bind(item: BuildingMyListResponseDto) {
             tvName.text = item.name
             tvAddress.text = item.address
-            tvOccupiedRooms.text = "${item.occupiedRooms} phòng đang thuê"
-            tvOccupancyRate.text = "Tỷ lệ lấp đầy: ${item.occupancyRate}"
+            tvCreatedAt.text = formatDateVi(item.createdAt)
 
-            if (item.createdAt.length >= 10) {
-                tvCreatedAt.text = item.createdAt.substring(0, 10)
-            } else {
-                tvCreatedAt.text = item.createdAt
+            val ctx = itemView.context
+            val (textColor, bgColor, iconRes) = when (item.status.lowercase()) {
+                "approved" -> Triple(
+                    StatusPalette.successText(ctx),
+                    StatusPalette.successBg(ctx),
+                    CoreUiR.drawable.ic_check_circle
+                )
+                "rejected" -> Triple(
+                    StatusPalette.dangerText(ctx),
+                    StatusPalette.dangerBg(ctx),
+                    CoreUiR.drawable.ic_message_error
+                )
+                else -> Triple(
+                    StatusPalette.warningText(ctx),
+                    StatusPalette.warningBg(ctx),
+                    CoreUiR.drawable.ic_clock
+                )
             }
 
-            // Status Badge configuration
-            val (badgeText, textColor, bgColor) = when (item.status.lowercase()) {
-                "approved" -> Triple("Đã duyệt", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
-                "rejected" -> Triple("Bị từ chối", StatusPalette.dangerText(itemView.context), StatusPalette.dangerBg(itemView.context))
-                else -> Triple("Chờ duyệt", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
-            }
-
-            tvStatusBadge.text = badgeText
-            tvStatusBadge.setTextColor(textColor)
-            val badgeBg = GradientDrawable().apply {
+            ivStatusBadgeIcon.setImageResource(iconRes)
+            ivStatusBadgeIcon.imageTintList = ColorStateList.valueOf(textColor)
+            val strokePx = (1f * itemView.resources.displayMetrics.density).toInt()
+            layoutStatusBadge.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
                 setColor(bgColor)
-                cornerRadius = 16f
+                setStroke(strokePx, android.graphics.Color.WHITE)
             }
-            tvStatusBadge.background = badgeBg
 
-            if (item.status.equals("rejected", ignoreCase = true) && !item.rejectionReason.isNullOrBlank()) {
-                layoutRejection.visibility = View.VISIBLE
-                tvRejectionReason.text = item.rejectionReason
-                val rejectionBg = GradientDrawable().apply {
-                    setColor(StatusPalette.dangerBg(itemView.context))
-                    cornerRadius = 12f
+            when (item.status.lowercase()) {
+                "approved" -> {
+                    layoutOccupiedRoomsRow.visibility = View.VISIBLE
+                    tvOccupiedRooms.text = if (item.totalRooms > 0) {
+                        "${item.occupiedRooms}/${item.totalRooms} phòng đang thuê"
+                    } else {
+                        "${item.occupiedRooms} phòng đang thuê"
+                    }
+                    tvStatusNote.visibility = View.GONE
+                    layoutRejection.visibility = View.GONE
                 }
-                layoutRejection.background = rejectionBg
-            } else {
-                layoutRejection.visibility = View.GONE
+                "rejected" -> {
+                    layoutOccupiedRoomsRow.visibility = View.GONE
+                    tvStatusNote.visibility = View.VISIBLE
+                    tvStatusNote.text = "Chạm để xem lý do & gửi lại"
+                    tvStatusNote.setTextColor(StatusPalette.dangerText(ctx))
+
+                    if (!item.rejectionReason.isNullOrBlank()) {
+                        layoutRejection.visibility = View.VISIBLE
+                        tvRejectionReason.text = item.rejectionReason
+                        layoutRejection.background = GradientDrawable().apply {
+                            setColor(StatusPalette.dangerBg(ctx))
+                            cornerRadius = 12f
+                        }
+                    } else {
+                        layoutRejection.visibility = View.GONE
+                    }
+                }
+                else -> {
+                    layoutOccupiedRoomsRow.visibility = View.GONE
+                    tvStatusNote.visibility = View.VISIBLE
+                    tvStatusNote.text = "Đang chờ Admin duyệt"
+                    tvStatusNote.setTextColor(StatusPalette.warningText(ctx))
+                    layoutRejection.visibility = View.GONE
+                }
             }
 
             itemView.setOnClickListener {
                 onItemClick(item)
             }
+        }
+
+        private fun formatDateVi(raw: String): String {
+            if (raw.length < 10) return raw
+            val datePart = raw.substring(0, 10)
+            val parts = datePart.split("-")
+            return if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else datePart
         }
     }
 
