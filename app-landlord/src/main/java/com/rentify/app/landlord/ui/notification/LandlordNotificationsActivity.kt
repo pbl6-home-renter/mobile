@@ -93,16 +93,19 @@ class LandlordNotificationsActivity : BaseActivity<ActivityLandlordNotifications
         val chatPref = currentPrefs.firstOrNull { it.type.equals("chat", ignoreCase = true) }?.pushEnabled ?: true
         val invoicePref = currentPrefs.firstOrNull { it.type.equals("invoice", ignoreCase = true) }?.pushEnabled ?: true
         val issuePref = currentPrefs.firstOrNull { it.type.equals("issue", ignoreCase = true) }?.pushEnabled ?: true
+        val systemPref = currentPrefs.firstOrNull { it.type.equals("system", ignoreCase = true) }?.pushEnabled ?: true
 
         sheetBinding.switchPrefChat.isChecked = chatPref
         sheetBinding.switchPrefInvoice.isChecked = invoicePref
         sheetBinding.switchPrefIssue.isChecked = issuePref
+        sheetBinding.switchPrefSystem.isChecked = systemPref
 
         sheetBinding.btnSavePreferences.setOnSingleClickListener {
             viewModel.updatePreferences(
                 chatEnabled = sheetBinding.switchPrefChat.isChecked,
                 invoiceEnabled = sheetBinding.switchPrefInvoice.isChecked,
-                issueEnabled = sheetBinding.switchPrefIssue.isChecked
+                issueEnabled = sheetBinding.switchPrefIssue.isChecked,
+                systemEnabled = sheetBinding.switchPrefSystem.isChecked
             )
             dialog.dismiss()
         }

@@ -146,14 +146,20 @@ class NotificationViewModel(
         }
     }
 
-    fun updatePreferences(chatEnabled: Boolean, invoiceEnabled: Boolean, issueEnabled: Boolean) {
+    fun updatePreferences(
+        chatEnabled: Boolean,
+        invoiceEnabled: Boolean,
+        issueEnabled: Boolean,
+        systemEnabled: Boolean = true
+    ) {
         _actionState.value = NotificationActionState.Loading
         viewModelScope.launch {
             val req = NotificationPreferenceUpdateRequestDto(
                 preferences = listOf(
                     NotificationPreferenceItemRequestDto(type = "chat", pushEnabled = chatEnabled),
                     NotificationPreferenceItemRequestDto(type = "invoice", pushEnabled = invoiceEnabled),
-                    NotificationPreferenceItemRequestDto(type = "issue", pushEnabled = issueEnabled)
+                    NotificationPreferenceItemRequestDto(type = "issue", pushEnabled = issueEnabled),
+                    NotificationPreferenceItemRequestDto(type = "system", pushEnabled = systemEnabled)
                 )
             )
             when (val res = repository.updateNotificationPreferences(req)) {

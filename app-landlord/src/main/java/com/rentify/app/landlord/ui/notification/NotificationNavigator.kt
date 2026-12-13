@@ -7,6 +7,7 @@ import com.rentify.app.landlord.ui.billing.LandlordInvoicesActivity
 import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
 import com.rentify.app.landlord.ui.contract.LandlordContractDetailActivity
 import com.rentify.app.landlord.ui.contract.LandlordContractsActivity
+import com.rentify.app.landlord.ui.moderation.AccountLockedActivity
 import com.rentify.app.landlord.ui.operations.LandlordIssueDetailActivity
 import com.rentify.app.landlord.ui.operations.LandlordIssuesActivity
 import com.rentify.app.landlord.ui.property.BuildingDetailActivity
@@ -29,6 +30,10 @@ object NotificationNavigator {
     }
 
     private fun resolveFromData(context: Context, data: Map<String, Any?>): Intent? {
+        val messageKey = data["messageKey"] as? String
+        if (messageKey == "appeal.rejected" || messageKey == "user.locked") {
+            return AccountLockedActivity.newIntent(context)
+        }
         idOf(data, KEY_ISSUE_ID)?.let {
             return Intent(context, LandlordIssueDetailActivity::class.java)
                 .putExtra(LandlordIssueDetailActivity.EXTRA_ISSUE_ID, it)

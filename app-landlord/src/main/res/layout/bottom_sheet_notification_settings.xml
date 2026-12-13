@@ -79,6 +79,18 @@
         android:textColor="@color/rentify_text_primary"
         android:textSize="14sp" />
 
+    <!-- System Preference -->
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchPrefSystem"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:paddingVertical="@dimen/spacing_xs"
+        android:text="Hệ thống &amp; Tài khoản (System)"
+        android:textColor="@color/rentify_text_primary"
+        android:textSize="14sp" />
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSavePreferences"
         style="@style/Widget.Rentify.PillButton"
