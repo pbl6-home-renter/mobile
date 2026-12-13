@@ -30,6 +30,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
+import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.core.network.client.NetworkConfig
 import com.rentify.app.core.network.dto.billing.BillingSettingResponseDto
 import com.rentify.app.core.network.dto.billing.RateItemDto
@@ -45,6 +46,8 @@ import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityBuildingDetailBinding
 import kotlin.math.roundToInt
 import com.rentify.app.landlord.ui.common.StatusPalette
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
     ActivityBuildingDetailBinding::inflate
@@ -130,11 +133,11 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             }
         }
 
-        binding.btnConfigVietQr.setOnClickListener {
+        binding.rowBuildingVietQr.setOnClickListener {
             showVietQrConfigBottomSheet()
         }
 
-        binding.btnConfigBuildingRates.setOnClickListener {
+        binding.rowBuildingRates.setOnClickListener {
             val activeRates = viewModel.ratePolicyState.value?.rates.orEmpty()
             val initialRates = if (activeRates.isNotEmpty()) {
                 activeRates
@@ -158,7 +161,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             }
         }
 
-        binding.btnConfigBuildingBilling.setOnClickListener {
+        binding.rowBuildingBilling.setOnClickListener {
             PolicySettingBottomSheetHelper.showBillingSettingsSheet(
                 context = this,
                 currentSetting = viewModel.billingSettingState.value,
@@ -171,12 +174,21 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         binding.btnEditBuilding.setOnClickListener {
             showEditBuildingBottomSheet()
         }
+        binding.btnPendingEdit.setOnClickListener {
+            showEditBuildingBottomSheet()
+        }
 
         binding.btnDeleteBuilding.setOnClickListener {
             showDeleteConfirmDialog()
         }
+        binding.btnPendingDelete.setOnClickListener {
+            showDeleteConfirmDialog()
+        }
 
-        binding.btnUploadOwnershipDoc.setOnClickListener {
+        binding.rowOwnershipDocs.setOnClickListener {
+            showOwnershipDocsBottomSheet()
+        }
+        binding.btnPendingUploadDoc.setOnClickListener {
             pickOwnershipDocLauncher.launch("image/*")
         }
 
@@ -404,6 +416,22 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         val isRejected = status == "rejected"
         val isPending = !isApproved && !isRejected
 
+        val surfaceColor = ContextCompat.getColor(this, CoreUiR.color.rentify_surface)
+        binding.swipeRefresh.setBackgroundColor(surfaceColor)
+        binding.scrollDetailContent.setBackgroundColor(surfaceColor)
+
+        if (isPending) {
+            binding.layoutPendingDetailContainer.visibility = View.VISIBLE
+            binding.layoutPendingFooter.visibility = View.VISIBLE
+            binding.layoutApprovedDetailContainer.visibility = View.GONE
+            bindPendingDetail(building, fullAddr)
+            return
+        }
+
+        binding.layoutPendingDetailContainer.visibility = View.GONE
+        binding.layoutPendingFooter.visibility = View.GONE
+        binding.layoutApprovedDetailContainer.visibility = View.VISIBLE
+
         if (isApproved && !hasLoadedApprovedResources) {
             hasLoadedApprovedResources = true
             viewModel.loadBuildingPoliciesAndSettings(buildingId)
@@ -424,12 +452,16 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         }
         binding.tvDetailSubMeta.visibility = if (binding.tvDetailSubMeta.text.isNullOrBlank()) View.GONE else View.VISIBLE
 
-        binding.layoutOccupancySection.visibility = if (isApproved) View.VISIBLE else View.GONE
-        binding.cardBuildingRates.visibility = if (isApproved) View.VISIBLE else View.GONE
-        binding.cardBuildingBilling.visibility = if (isApproved) View.VISIBLE else View.GONE
-        binding.cardVietQr.visibility = if (isApproved) View.VISIBLE else View.GONE
-        binding.cardBuildingRooms.visibility = if (isApproved) View.VISIBLE else View.GONE
-        binding.btnOpenBuildingChat.visibility = if (isApproved) View.VISIBLE else View.GONE
+        val approvedVis = if (isApproved) View.VISIBLE else View.GONE
+        binding.layoutOccupancySection.visibility = approvedVis
+        binding.rowBuildingRates.visibility = approvedVis
+        binding.dividerBuildingRates.visibility = approvedVis
+        binding.rowBuildingBilling.visibility = approvedVis
+        binding.dividerBuildingBilling.visibility = approvedVis
+        binding.rowBuildingVietQr.visibility = approvedVis
+        binding.dividerBuildingVietQr.visibility = approvedVis
+        binding.cardBuildingRooms.visibility = approvedVis
+        binding.btnOpenBuildingChat.visibility = approvedVis
 
         binding.tvDetailOccupiedRooms.text = "${building.occupiedRooms} / $totalRooms phòng đang thuê"
         binding.tvDetailTotalFloors.text = "Số tầng: $floorsCount"
@@ -523,13 +555,11 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
 
         // VietQR
         if (building.vietQrConfigured) {
-            binding.tvVietQrStatus.text = "Đã cấu hình tài khoản nhận tiền VietQR"
+            binding.tvVietQrStatus.text = "Đã cấu hình tài khoản nhận tiền"
             binding.tvVietQrStatus.setTextColor(StatusPalette.successText(this@BuildingDetailActivity))
-            binding.btnConfigVietQr.text = "Cập nhật tài khoản VietQR"
         } else {
-            binding.tvVietQrStatus.text = "Chưa cấu hình tài khoản nhận tiền VietQR"
+            binding.tvVietQrStatus.text = "Chưa cấu hình tài khoản nhận tiền"
             binding.tvVietQrStatus.setTextColor(StatusPalette.secondaryText(this@BuildingDetailActivity))
-            binding.btnConfigVietQr.text = "Cấu hình tài khoản nhận tiền"
         }
     }
 
@@ -538,30 +568,17 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         val hasWater = rates.any { it.type.equals("water", ignoreCase = true) }
 
         if (rates.isEmpty() || !hasElectricity || !hasWater) {
-            binding.layoutRatePolicyWarning.visibility = View.VISIBLE
+            binding.tvBuildingRatesSummary.text = "Chưa đủ đơn giá điện/nước • Chạm để thiết lập"
+            binding.tvBuildingRatesSummary.setTextColor(
+                ContextCompat.getColor(this, CoreUiR.color.rentify_warning_text)
+            )
         } else {
-            binding.layoutRatePolicyWarning.visibility = View.GONE
-        }
-
-        binding.layoutBuildingRatesList.removeAllViews()
-        if (rates.isEmpty()) {
-            binding.layoutBuildingRatesList.visibility = View.GONE
-            return
-        }
-        binding.layoutBuildingRatesList.visibility = View.VISIBLE
-        val density = resources.displayMetrics.density
-        val padV = (4f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
-
-        for (rate in rates) {
-            val tv = TextView(this).apply {
-                text = "• ${PolicySettingBottomSheetHelper.formatRateSummary(rate)}"
-                setTextColor(ContextCompat.getColor(this@BuildingDetailActivity, CoreUiR.color.rentify_text_primary))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                typeface = fontRegular
-                setPadding(0, padV, 0, padV)
+            binding.tvBuildingRatesSummary.text = rates.joinToString(" • ") {
+                PolicySettingBottomSheetHelper.formatRateSummary(it)
             }
-            binding.layoutBuildingRatesList.addView(tv)
+            binding.tvBuildingRatesSummary.setTextColor(
+                ContextCompat.getColor(this, CoreUiR.color.rentify_text_secondary)
+            )
         }
     }
 
@@ -569,57 +586,228 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         val dueDay = setting?.paymentDueDay ?: 5
         val remindDay = setting?.remindDay
         val botOn = setting?.botEnabled ?: true
-
-        binding.tvBuildingDueDay.text = "Ngày $dueDay hàng tháng"
-        binding.tvBuildingRemindDay.text = if (remindDay != null) "Ngày $remindDay" else "Không nhắc"
-        binding.tvBuildingBotStatus.text = if (botOn) "Đang bật" else "Đang tắt"
-        binding.tvBuildingBotStatus.setTextColor(
-            ContextCompat.getColor(
-                this,
-                if (botOn) CoreUiR.color.rentify_success else CoreUiR.color.rentify_text_muted
-            )
-        )
+        val remindText = if (remindDay != null) "Nhắc ngày $remindDay" else "Không nhắc"
+        val botText = if (botOn) "Bot đang bật" else "Bot đang tắt"
+        binding.tvBuildingBillingSummary.text = "Ngày thu: $dueDay hàng tháng • $remindText • $botText"
     }
 
     private fun bindOwnershipCertificates(urls: List<String>) {
         binding.tvOwnershipDocsCount.text = "${urls.size} tệp đính kèm"
-        binding.layoutOwnershipContainer.removeAllViews()
+    }
+
+    private fun showOwnershipDocsBottomSheet() {
+        val urls = currentDetail?.ownershipCertificateUrls.orEmpty()
+        val dialog = BottomSheetDialog(this)
+        val density = resources.displayMetrics.density
+        val pad = (20f * density).roundToInt()
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+
+        val tvTitle = TextView(this).apply {
+            text = "Hồ sơ giấy tờ sở hữu"
+            setTextColor(ContextCompat.getColor(this@BuildingDetailActivity, CoreUiR.color.rentify_text_primary))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            typeface = ResourcesCompat.getFont(this@BuildingDetailActivity, CoreUiR.font.be_vietnam_pro_semibold)
+        }
+
+        val tvCount = TextView(this).apply {
+            text = "${urls.size} tệp đính kèm"
+            setTextColor(ContextCompat.getColor(this@BuildingDetailActivity, CoreUiR.color.rentify_text_muted))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            typeface = ResourcesCompat.getFont(this@BuildingDetailActivity, CoreUiR.font.be_vietnam_pro)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (2f * density).roundToInt() }
+        }
+
+        val docsContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (14f * density).roundToInt() }
+        }
+        renderOwnershipDocRows(docsContainer, urls)
+
+        val btnUpload = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = "Đăng ảnh minh chứng"
+            setTextColor(ContextCompat.getColor(this@BuildingDetailActivity, CoreUiR.color.rentify_primary))
+            strokeColor = android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(this@BuildingDetailActivity, CoreUiR.color.rentify_primary)
+            )
+            strokeWidth = (1f * density).roundToInt()
+            cornerRadius = (23f * density).roundToInt()
+            typeface = ResourcesCompat.getFont(this@BuildingDetailActivity, CoreUiR.font.be_vietnam_pro_semibold)
+            textSize = 13f
+            isAllCaps = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (46f * density).roundToInt()
+            ).apply { topMargin = (14f * density).roundToInt() }
+            setOnClickListener {
+                dialog.dismiss()
+                pickOwnershipDocLauncher.launch("image/*")
+            }
+        }
+
+        root.addView(tvTitle)
+        root.addView(tvCount)
+        root.addView(docsContainer)
+        root.addView(btnUpload)
+        dialog.setContentView(root)
+        dialog.show()
+    }
+
+    private fun bindPendingDetail(building: BuildingMyDetailResponseDto, fullAddr: String) {
+        binding.tvPendingBuildingName.text = building.name
+        binding.tvPendingAddress.text = fullAddr.ifBlank { "---" }
+
+        val rawDate = if (building.createdAt.length >= 10) building.createdAt.substring(0, 10) else building.createdAt
+        val parts = rawDate.split("-")
+        binding.tvPendingCreatedAt.text = if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else rawDate.ifBlank { "---" }
+
+        binding.tvPendingStatus.text = "Chờ duyệt"
+        binding.tvPendingStatus.setTextColor(StatusPalette.warningText(this))
+
+        binding.tvPendingBanner.setTextColor(StatusPalette.warningText(this))
+        binding.layoutPendingBanner.background = GradientDrawable().apply {
+            setColor(StatusPalette.warningBg(this@BuildingDetailActivity))
+            cornerRadius = 12f * resources.displayMetrics.density
+        }
+
+        bindPendingOwnershipDocs(building.ownershipCertificateUrls)
+    }
+
+    private fun bindPendingOwnershipDocs(urls: List<String>) {
+        binding.tvPendingDocsCount.text = "${urls.size} tệp đính kèm"
+        renderOwnershipDocRows(binding.layoutPendingDocsList, urls)
+    }
+
+    private fun renderOwnershipDocRows(container: LinearLayout, urls: List<String>) {
+        container.removeAllViews()
         if (urls.isEmpty()) {
-            binding.scrollOwnershipPreviews.visibility = View.GONE
+            container.visibility = View.GONE
             return
         }
-        binding.scrollOwnershipPreviews.visibility = View.VISIBLE
-        val density = resources.displayMetrics.density
-        val sizePx = (88f * density).roundToInt()
-        val marginPx = (8f * density).roundToInt()
-        val radiusPx = 12f * density
-        val gatewayOrigin = NetworkConfig.DEFAULT_BASE_URL.substringBefore("/api/")
+        container.visibility = View.VISIBLE
 
-        for (rawUrl in urls) {
-            val resolvedUrl = if (rawUrl.startsWith("http")) rawUrl else "$gatewayOrigin/${rawUrl.trimStart('/')}"
-            val card = MaterialCardView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(sizePx, sizePx).apply {
-                    marginEnd = marginPx
-                }
-                radius = radiusPx
-                cardElevation = 0f
-                strokeWidth = (1f * density).roundToInt()
-                strokeColor = ContextCompat.getColor(this@BuildingDetailActivity, CoreUiR.color.rentify_divider)
+        val density = resources.displayMetrics.density
+        val gatewayOrigin = NetworkConfig.DEFAULT_BASE_URL.substringBefore("/api/")
+        val authToken = runBlocking { TokenDataStore(applicationContext).accessToken.first() }
+        val padPx = (12f * density).roundToInt()
+        val thumbSizePx = (48f * density).roundToInt()
+        val thumbMarginPx = (12f * density).roundToInt()
+        val strokeColor = android.graphics.Color.parseColor("#E2E8F0")
+        val cardBgColor = android.graphics.Color.parseColor("#F8FAFC")
+        val textColor = ContextCompat.getColor(this, CoreUiR.color.rentify_text_primary)
+        val mutedColor = ContextCompat.getColor(this, CoreUiR.color.rentify_text_muted)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
+        val fontMedium = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro_medium)
+
+        urls.forEachIndexed { index, rawUrl ->
+            val resolvedUrl = when {
+                rawUrl.startsWith("http", ignoreCase = true) -> rawUrl
+                rawUrl.contains("/") -> "$gatewayOrigin/${rawUrl.trimStart('/')}"
+                else -> "${NetworkConfig.DEFAULT_BASE_URL}media/$rawUrl"
             }
-            val iv = ImageView(this).apply {
+            val fileName = resolvedUrl.substringBefore("?").substringAfterLast("/").ifBlank { "Tệp ${index + 1}" }
+            val isPdf = fileName.endsWith(".pdf", ignoreCase = true)
+
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(padPx, padPx, padPx, padPx)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.MATCH_PARENT
-                )
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                load(resolvedUrl) {
-                    crossfade(true)
-                    placeholder(CoreUiR.drawable.ic_file_text)
-                    error(CoreUiR.drawable.ic_file_text)
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    if (index < urls.lastIndex) bottomMargin = (8f * density).roundToInt()
+                }
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    setColor(cardBgColor)
+                    setStroke((1f * density).roundToInt(), strokeColor)
+                    cornerRadius = 12f * density
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    runCatching {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(resolvedUrl)))
+                    }
                 }
             }
-            card.addView(iv)
-            binding.layoutOwnershipContainer.addView(card)
+
+            val previewView: View = if (isPdf) {
+                TextView(this).apply {
+                    text = "PDF"
+                    textSize = 11f
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    gravity = android.view.Gravity.CENTER
+                    setTextColor(android.graphics.Color.parseColor("#DC2626"))
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 8f * density
+                        setColor(android.graphics.Color.parseColor("#FEF2F2"))
+                        setStroke((1f * density).roundToInt(), android.graphics.Color.parseColor("#FECACA"))
+                    }
+                    layoutParams = LinearLayout.LayoutParams(thumbSizePx, thumbSizePx).apply {
+                        marginEnd = thumbMarginPx
+                    }
+                }
+            } else {
+                ImageView(this).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    clipToOutline = true
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 8f * density
+                        setColor(strokeColor)
+                    }
+                    layoutParams = LinearLayout.LayoutParams(thumbSizePx, thumbSizePx).apply {
+                        marginEnd = thumbMarginPx
+                    }
+                    load(resolvedUrl) {
+                        crossfade(true)
+                        if (!authToken.isNullOrBlank()) {
+                            addHeader("Authorization", "Bearer $authToken")
+                        }
+                        placeholder(CoreUiR.drawable.ic_file_text)
+                        error(CoreUiR.drawable.ic_file_text)
+                    }
+                }
+            }
+
+            val textCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+
+            val tvName = TextView(this).apply {
+                text = fileName
+                textSize = 13f
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+                setTextColor(textColor)
+                typeface = fontMedium
+            }
+
+            val tvSub = TextView(this).apply {
+                text = if (isPdf) "Tài liệu PDF" else "Hình ảnh"
+                textSize = 11f
+                setTextColor(mutedColor)
+                typeface = fontRegular
+            }
+
+            textCol.addView(tvName)
+            textCol.addView(tvSub)
+            card.addView(previewView)
+            card.addView(textCol)
+            container.addView(card)
         }
     }
 
