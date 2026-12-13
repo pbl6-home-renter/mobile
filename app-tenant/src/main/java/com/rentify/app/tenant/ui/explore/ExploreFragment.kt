@@ -345,7 +345,7 @@ class ExploreFragment : BaseFragment<FragmentExploreBinding>(FragmentExploreBind
         binding.viewHeaderContainer.setOnLongClickListener(openTweaksAction)
 
         binding.btnNotification.setOnClickListener {
-            showMessage("Chưa có thông báo mới")
+            com.rentify.app.tenant.ui.notification.TenantNotificationsActivity.start(requireContext())
         }
 
         binding.btnExploreFilter.setOnClickListener {
