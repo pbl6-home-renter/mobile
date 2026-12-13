@@ -138,12 +138,39 @@ class RoomViewModel(
         }
     }
 
-    fun createRoom(request: RoomCreateRequestDto) {
+    fun createRoom(
+        request: RoomCreateRequestDto,
+        photos: List<Triple<ByteArray, String, String>> = emptyList()
+    ) {
         _actionState.value = RoomActionUiState.Loading
         viewModelScope.launch {
             when (val result = roomRepository.createRoom(request)) {
                 is NetworkResult.Success -> {
-                    _actionState.value = RoomActionUiState.Success("Tạo phòng mới thành công!", result.data.data)
+                    val created = result.data.data
+                    val repo = mediaRepository
+                    if (created != null && photos.isNotEmpty() && repo != null) {
+                        val uploadedIds = mutableListOf<String>()
+                        for ((bytes, fileName, contentType) in photos) {
+                            val upRes = repo.uploadMedia(
+                                ownerType = "room",
+                                ownerId = created.id,
+                                purpose = "gallery_photo",
+                                fileBytes = bytes,
+                                fileName = fileName,
+                                contentType = contentType
+                            )
+                            if (upRes is NetworkResult.Success) {
+                                uploadedIds.add(upRes.data.id)
+                            }
+                        }
+                        if (uploadedIds.isNotEmpty()) {
+                            roomRepository.updateRoom(
+                                created.id,
+                                RoomUpdateRequestDto(photoMediaIds = uploadedIds)
+                            )
+                        }
+                    }
+                    _actionState.value = RoomActionUiState.Success("Tạo phòng mới thành công!", created)
                 }
                 is NetworkResult.ApiError -> {
                     _actionState.value = RoomActionUiState.Error(result.error?.message ?: "Tạo phòng thất bại")

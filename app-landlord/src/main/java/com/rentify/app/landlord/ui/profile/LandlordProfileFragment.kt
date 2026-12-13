@@ -26,6 +26,8 @@ import com.rentify.app.landlord.databinding.BottomSheetEditLandlordProfileBindin
 import com.rentify.app.landlord.databinding.BottomSheetReceivingAccountBinding
 import com.rentify.app.landlord.databinding.DialogChangePasswordBinding
 import com.rentify.app.landlord.databinding.FragmentLandlordProfileBinding
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
+import com.rentify.app.landlord.ui.moderation.LockedAccountBannerHelper
 import com.rentify.app.landlord.ui.notification.LandlordNotificationsActivity
 import kotlinx.coroutines.launch
 
@@ -71,6 +73,10 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
         binding.btnEditProfileTop.setOnSingleClickListener { showEditProfileBottomSheet() }
         binding.btnEditProfile.setOnSingleClickListener { showEditProfileBottomSheet() }
         binding.cardPayoutAccount.setOnSingleClickListener {
+            if (LandlordAccountLockState.isLocked) {
+                showError("Tài khoản đang bị khóa, không thể thay đổi tài khoản nhận tiền")
+                return@setOnSingleClickListener
+            }
             if (viewModel.receivingAccountState.value is UiState.Error) {
                 viewModel.loadReceivingAccount()
             } else {
@@ -103,6 +109,11 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
     override fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    LandlordAccountLockState.state.collect { snapshot ->
+                        LockedAccountBannerHelper.bind(binding.layoutLockedBanner, snapshot, requireContext())
+                    }
+                }
                 launch {
                     viewModel.profileState.collect { state ->
                         if (state is UiState.Success) {
@@ -137,6 +148,7 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
             is LandlordProfileEvent.PasswordChanged -> {
                 changePasswordDialog?.dismiss()
                 changePasswordDialog = null
+                listener?.onLandlordLogoutRequested()
             }
         }
     }
@@ -227,13 +239,16 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
         sheetBinding.btnSaveReceivingAccount.setOnSingleClickListener {
             val bankCode = sheetBinding.etReceivingBankCode.text.trim().uppercase()
             val accountNumber = sheetBinding.etReceivingAccountNumber.text.trim()
-            sheetBinding.etReceivingBankCode.setError(
-                if (bankCode.isBlank()) getString(R.string.profile_receiving_bank_required) else null
-            )
+            val bankCodeError = when {
+                bankCode.isBlank() -> getString(R.string.profile_receiving_bank_required)
+                bankCode.length !in 2..20 -> "Mã ngân hàng phải từ 2 đến 20 ký tự"
+                else -> null
+            }
+            sheetBinding.etReceivingBankCode.setError(bankCodeError)
             sheetBinding.etReceivingAccountNumber.setError(
                 if (!ACCOUNT_NUMBER_REGEX.matches(accountNumber)) getString(R.string.profile_receiving_number_invalid) else null
             )
-            if (bankCode.isBlank() || !ACCOUNT_NUMBER_REGEX.matches(accountNumber)) {
+            if (bankCodeError != null || !ACCOUNT_NUMBER_REGEX.matches(accountNumber)) {
                 return@setOnSingleClickListener
             }
             viewModel.saveReceivingAccount(bankCode, accountNumber)
@@ -257,9 +272,18 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
         dialog.show()
         dialog.enableClearFocusOnTouchOutside()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val newPwd = dialogBinding.etNewPassword.text
+            if (newPwd.length < 8 ||
+                !newPwd.any { it.isUpperCase() } ||
+                !newPwd.any { it.isLowerCase() } ||
+                !newPwd.any { it.isDigit() }
+            ) {
+                showError("Mật khẩu mới phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường và chữ số")
+                return@setOnClickListener
+            }
             viewModel.changePassword(
                 currentPassword = dialogBinding.etCurrentPassword.text,
-                newPassword = dialogBinding.etNewPassword.text,
+                newPassword = newPwd,
                 confirmPassword = dialogBinding.etConfirmPassword.text
             )
         }

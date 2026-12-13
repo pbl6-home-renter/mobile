@@ -196,6 +196,28 @@
                 android:inputType="textCapWords"
                 app:hint="Địa chỉ chi tiết (số nhà, ngõ ngách, tên đường) *" />
 
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardFormError"
+                style="@style/Widget.Rentify.CardView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_md"
+                android:visibility="gone"
+                app:cardBackgroundColor="#FEF2F2"
+                app:cardCornerRadius="@dimen/radius_md"
+                app:strokeColor="#FECACA"
+                app:strokeWidth="1dp">
+
+                <TextView
+                    android:id="@+id/tvFormError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:padding="@dimen/spacing_md"
+                    android:textColor="#B91C1C"
+                    android:textSize="13sp" />
+            </com.google.android.material.card.MaterialCardView>
+
             <com.rentify.app.landlord.ui.component.LandlordLoadingView
                 android:id="@+id/progressBar"
                 android:layout_width="wrap_content"

@@ -3,8 +3,11 @@ package com.rentify.app.landlord.ui.property
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.view.View
 import android.widget.ArrayAdapter
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.activity.viewModels
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
@@ -35,6 +38,27 @@ class CreateRoomActivity : BaseActivity<ActivityCreateRoomBinding>(
         "Nữ" to "female"
     )
     private var selectedGenderPolicy: String = "any"
+    private var selectedRoomPhotos: List<Triple<ByteArray, String, String>> = emptyList()
+
+    private val pickRoomPhotosLauncher = registerForActivityResult(
+        ActivityResultContracts.GetMultipleContents()
+    ) { uris: List<Uri> ->
+        if (uris.isEmpty()) return@registerForActivityResult
+        val loaded = uris.mapNotNull { uri ->
+            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@mapNotNull null
+            val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            } ?: "room_${System.currentTimeMillis()}.jpg"
+            val mime = contentResolver.getType(uri) ?: "image/jpeg"
+            Triple(bytes, name, mime)
+        }
+        selectedRoomPhotos = loaded
+        binding.tvRoomPhotosCount.text = if (loaded.isEmpty()) {
+            "Chưa chọn ảnh"
+        } else {
+            "Đã chọn ${loaded.size} ảnh"
+        }
+    }
 
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
@@ -58,6 +82,10 @@ class CreateRoomActivity : BaseActivity<ActivityCreateRoomBinding>(
             } else {
                 showMessage("Vui lòng nhập giá thuê trước")
             }
+        }
+
+        binding.btnPickRoomPhotos.setOnClickListener {
+            pickRoomPhotosLauncher.launch("image/*")
         }
 
         binding.btnSubmitRoom.setOnClickListener {
@@ -195,6 +223,11 @@ class CreateRoomActivity : BaseActivity<ActivityCreateRoomBinding>(
             chair = binding.cbChair.isChecked
         )
 
+        if (selectedRoomPhotos.isEmpty()) {
+            showError("Vui lòng chọn tối thiểu 1 ảnh phòng")
+            return
+        }
+
         val request = RoomCreateRequestDto(
             buildingId = buildingId,
             name = name,
@@ -208,7 +241,7 @@ class CreateRoomActivity : BaseActivity<ActivityCreateRoomBinding>(
             photoMediaIds = emptyList()
         )
 
-        viewModel.createRoom(request)
+        viewModel.createRoom(request, selectedRoomPhotos)
     }
 
     private fun clearBuildingError() {

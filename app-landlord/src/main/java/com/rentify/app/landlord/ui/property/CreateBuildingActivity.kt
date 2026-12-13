@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.card.MaterialCardView
 import androidx.activity.viewModels
 import com.rentify.app.core.network.dto.administrative.AdministrativeProvinceDto
@@ -54,13 +55,18 @@ class CreateBuildingActivity : BaseActivity<ActivityCreateBuildingBinding>(
             binding.actvWard.isEnabled = true
             binding.cardWard.alpha = 1f
             clearDropdownError(binding.cardProvince, binding.tvProvinceError)
+            clearServerErrorAndEnableSubmit()
             viewModel.loadWards(province.code)
         }
 
         binding.actvWard.setOnItemClickListener { _, _, position, _ ->
             selectedWard = wardsList.getOrNull(position)
             clearDropdownError(binding.cardWard, binding.tvWardError)
+            clearServerErrorAndEnableSubmit()
         }
+
+        binding.etBuildingName.editText.doAfterTextChanged { clearServerErrorAndEnableSubmit() }
+        binding.etAddress.editText.doAfterTextChanged { clearServerErrorAndEnableSubmit() }
 
         binding.btnSubmit.setOnClickListener {
             submitBuilding()
@@ -95,30 +101,52 @@ class CreateBuildingActivity : BaseActivity<ActivityCreateBuildingBinding>(
                 is BuildingActionUiState.Loading -> {
                     binding.btnSubmit.isEnabled = false
                     binding.progressBar.visibility = View.VISIBLE
+                    binding.cardFormError.visibility = View.GONE
                 }
                 is BuildingActionUiState.Success -> {
                     binding.btnSubmit.isEnabled = true
                     binding.progressBar.visibility = View.GONE
-                    showSuccess(state.message)
+                    binding.cardFormError.visibility = View.GONE
                     viewModel.resetActionState()
                     setResult(RESULT_OK)
-                    finish()
+                    androidx.appcompat.app.AlertDialog.Builder(this@CreateBuildingActivity)
+                        .setTitle("Đã tạo tòa nhà")
+                        .setMessage("Tòa nhà đã được tạo. Bạn vui lòng vào Chi tiết tòa nhà để tải lên giấy tờ sở hữu (ownership_proof) để ban quản trị phê duyệt.")
+                        .setPositiveButton("Đã hiểu") { _, _ -> finish() }
+                        .setCancelable(false)
+                        .show()
                 }
                 is BuildingActionUiState.Error -> {
-                    binding.btnSubmit.isEnabled = true
+                    binding.btnSubmit.isEnabled = false
+                    binding.btnSubmit.alpha = DISABLED_ALPHA
                     binding.progressBar.visibility = View.GONE
-                    showError(state.message)
+                    binding.tvFormError.text = state.message
+                    binding.cardFormError.visibility = View.VISIBLE
                     viewModel.resetActionState()
                 }
                 is BuildingActionUiState.Idle -> {
-                    binding.btnSubmit.isEnabled = true
+                    if (binding.cardFormError.visibility != View.VISIBLE) {
+                        binding.btnSubmit.isEnabled = true
+                        binding.btnSubmit.alpha = 1f
+                    }
                     binding.progressBar.visibility = View.GONE
                 }
             }
         }
     }
 
+    private fun clearServerErrorAndEnableSubmit() {
+        if (binding.cardFormError.visibility == View.VISIBLE) {
+            binding.cardFormError.visibility = View.GONE
+        }
+        if (!binding.btnSubmit.isEnabled) {
+            binding.btnSubmit.isEnabled = true
+            binding.btnSubmit.alpha = 1f
+        }
+    }
+
     private fun submitBuilding() {
+        binding.cardFormError.visibility = View.GONE
         val name = binding.etBuildingName.text.trim()
         val province = selectedProvince?.name ?: ""
         val ward = selectedWard?.name ?: ""

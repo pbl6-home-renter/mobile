@@ -40,7 +40,8 @@ data class RoomUpdateRequestDto(
     @field:Json(name = "amenities") val amenities: RoomAmenitiesDto? = null,
     @field:Json(name = "maxOccupancy") val maxOccupancy: Int? = null,
     @field:Json(name = "genderPolicy") val genderPolicy: String? = null,
-    @field:Json(name = "rentPrice") val rentPrice: Long? = null
+    @field:Json(name = "rentPrice") val rentPrice: Long? = null,
+    @field:Json(name = "photoMediaIds") val photoMediaIds: List<String>? = null
 )
 
 @JsonClass(generateAdapter = true)

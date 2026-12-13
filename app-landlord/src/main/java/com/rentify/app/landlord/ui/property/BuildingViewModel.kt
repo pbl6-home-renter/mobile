@@ -154,7 +154,9 @@ class BuildingViewModel(
                     _actionState.value = BuildingActionUiState.Success("Gửi yêu cầu tạo tòa nhà thành công!", result.data.data)
                 }
                 is NetworkResult.ApiError -> {
-                    _actionState.value = BuildingActionUiState.Error(result.error?.message ?: "Gửi yêu cầu thất bại")
+                    _actionState.value = BuildingActionUiState.Error(
+                        buildingErrorMessage(result.error?.code, result.error?.message, "Gửi yêu cầu thất bại")
+                    )
                 }
                 is NetworkResult.NetworkError -> {
                     _actionState.value = BuildingActionUiState.Error("Lỗi kết nối mạng")
@@ -176,7 +178,9 @@ class BuildingViewModel(
                     loadBuildingDetail(buildingId)
                 }
                 is NetworkResult.ApiError -> {
-                    _actionState.value = BuildingActionUiState.Error(result.error?.message ?: "Cập nhật thất bại")
+                    _actionState.value = BuildingActionUiState.Error(
+                        buildingErrorMessage(result.error?.code, result.error?.message, "Cập nhật thất bại")
+                    )
                 }
                 is NetworkResult.NetworkError -> {
                     _actionState.value = BuildingActionUiState.Error("Lỗi kết nối mạng")
@@ -196,7 +200,9 @@ class BuildingViewModel(
                     _actionState.value = BuildingActionUiState.Success("Xóa tòa nhà thành công!")
                 }
                 is NetworkResult.ApiError -> {
-                    _actionState.value = BuildingActionUiState.Error(result.error?.message ?: "Xóa tòa nhà thất bại")
+                    _actionState.value = BuildingActionUiState.Error(
+                        buildingErrorMessage(result.error?.code, result.error?.message, "Xóa tòa nhà thất bại")
+                    )
                 }
                 is NetworkResult.NetworkError -> {
                     _actionState.value = BuildingActionUiState.Error("Lỗi kết nối mạng")
@@ -376,5 +382,13 @@ class BuildingViewModel(
 
     fun resetActionState() {
         _actionState.value = BuildingActionUiState.Idle
+    }
+
+    private fun buildingErrorMessage(code: String?, message: String?, fallback: String): String = when (code) {
+        "GEOCODING_FAILED" -> "Không tìm thấy tọa độ cho địa chỉ này. Vui lòng kiểm tra lại Tỉnh/Phường và số nhà, tên đường."
+        "ACCOUNT_LOCKED" -> "Tài khoản của bạn đang bị khóa, không thể thực hiện thao tác này."
+        "FORBIDDEN" -> "Bạn không có quyền thực hiện thao tác này."
+        "BUILDING_HAS_ACTIVE_CONTRACTS", "BUILDING_HAS_ROOMS" -> "Không thể xóa tòa nhà khi vẫn còn phòng hoặc hợp đồng đang hoạt động."
+        else -> message?.takeIf { it.isNotBlank() } ?: code?.let { "$fallback ($it)" } ?: fallback
     }
 }
