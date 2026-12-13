@@ -42,8 +42,23 @@ sealed interface BuildingActionUiState {
     object Idle : BuildingActionUiState
     object Loading : BuildingActionUiState
     data class Success(val message: String, val data: Any? = null) : BuildingActionUiState
-    data class Error(val message: String) : BuildingActionUiState
+    data class Error(val message: String, val code: String? = null) : BuildingActionUiState
 }
+
+data class BuildingProofDraftFile(
+    val bytes: ByteArray,
+    val fileName: String,
+    val contentType: String
+)
+
+data class CreateBuildingDraft(
+    val name: String = "",
+    val province: com.rentify.app.core.network.dto.administrative.AdministrativeProvinceDto? = null,
+    val ward: com.rentify.app.core.network.dto.administrative.AdministrativeWardDto? = null,
+    val address: String = "",
+    val proofs: List<BuildingProofDraftFile> = emptyList(),
+    val step1ServerError: String? = null
+)
 
 class BuildingViewModel(
     private val buildingRepository: LandlordBuildingRepository,
@@ -72,6 +87,21 @@ class BuildingViewModel(
 
     private val _actionState = MutableStateFlow<BuildingActionUiState>(BuildingActionUiState.Idle)
     val actionState: StateFlow<BuildingActionUiState> = _actionState.asStateFlow()
+
+    private val _createDraft = MutableStateFlow(CreateBuildingDraft())
+    val createDraft: StateFlow<CreateBuildingDraft> = _createDraft.asStateFlow()
+
+    fun updateCreateDraft(transform: (CreateBuildingDraft) -> CreateBuildingDraft) {
+        _createDraft.value = transform(_createDraft.value)
+    }
+
+    fun submitDraftBuilding() {
+        val draft = _createDraft.value
+        val provinceName = draft.province?.name.orEmpty()
+        val wardName = draft.ward?.name.orEmpty()
+        val proofs = draft.proofs.map { Triple(it.bytes, it.fileName, it.contentType) }
+        createBuilding(draft.name.trim(), provinceName, wardName, draft.address.trim(), proofs)
+    }
 
     fun loadBuildings(search: String? = null, status: String? = null) {
         _buildingListState.value = BuildingListUiState.Loading
@@ -145,17 +175,39 @@ class BuildingViewModel(
         }
     }
 
-    fun createBuilding(name: String, province: String, ward: String, address: String) {
+    fun createBuilding(
+        name: String,
+        province: String,
+        ward: String,
+        address: String,
+        proofs: List<Triple<ByteArray, String, String>> = emptyList()
+    ) {
         _actionState.value = BuildingActionUiState.Loading
         viewModelScope.launch {
             val req = BuildingCreateRequestDto(name = name, province = province, ward = ward, address = address)
             when (val result = buildingRepository.createBuilding(req)) {
                 is NetworkResult.Success -> {
-                    _actionState.value = BuildingActionUiState.Success("Gửi yêu cầu tạo tòa nhà thành công!", result.data.data)
+                    val created = result.data.data
+                    val repo = mediaRepository
+                    if (created != null && proofs.isNotEmpty() && repo != null) {
+                        for ((bytes, fileName, contentType) in proofs) {
+                            repo.uploadMedia(
+                                ownerType = "building",
+                                ownerId = created.id,
+                                purpose = "ownership_proof",
+                                fileBytes = bytes,
+                                fileName = fileName,
+                                contentType = contentType
+                            )
+                        }
+                    }
+                    _actionState.value = BuildingActionUiState.Success("Gửi yêu cầu tạo tòa nhà thành công!", created)
                 }
                 is NetworkResult.ApiError -> {
+                    val code = result.error?.code
                     _actionState.value = BuildingActionUiState.Error(
-                        buildingErrorMessage(result.error?.code, result.error?.message, "Gửi yêu cầu thất bại")
+                        message = buildingErrorMessage(code, result.error?.message, "Gửi yêu cầu thất bại"),
+                        code = code
                     )
                 }
                 is NetworkResult.NetworkError -> {
@@ -385,7 +437,7 @@ class BuildingViewModel(
     }
 
     private fun buildingErrorMessage(code: String?, message: String?, fallback: String): String = when (code) {
-        "GEOCODING_FAILED" -> "Không tìm thấy tọa độ cho địa chỉ này. Vui lòng kiểm tra lại Tỉnh/Phường và số nhà, tên đường."
+        "GEOCODING_FAILED" -> "Không tìm thấy tọa độ. Kiểm tra lại Tỉnh/Phường và số nhà, tên đường."
         "ACCOUNT_LOCKED" -> "Tài khoản của bạn đang bị khóa, không thể thực hiện thao tác này."
         "FORBIDDEN" -> "Bạn không có quyền thực hiện thao tác này."
         "BUILDING_HAS_ACTIVE_CONTRACTS", "BUILDING_HAS_ROOMS" -> "Không thể xóa tòa nhà khi vẫn còn phòng hoặc hợp đồng đang hoạt động."

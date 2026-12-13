@@ -1,20 +1,22 @@
 package com.rentify.app.landlord.ui.property
 
-import android.content.res.ColorStateList
+import android.animation.ValueAnimator
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.Typeface
 import android.view.View
-import android.widget.ArrayAdapter
-import android.widget.TextView
-import androidx.core.content.ContextCompat
-import androidx.core.widget.doAfterTextChanged
-import com.google.android.material.card.MaterialCardView
+import android.widget.LinearLayout
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
-import com.rentify.app.core.network.dto.administrative.AdministrativeProvinceDto
-import com.rentify.app.core.network.dto.administrative.AdministrativeWardDto
+import androidx.core.animation.doOnEnd
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.commit
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
+import com.rentify.app.core.ui.component.RentifyNoticeDialog
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
-import com.rentify.app.core.ui.extension.showError
-import com.rentify.app.core.ui.extension.showSuccess
+import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityCreateBuildingBinding
 
 class CreateBuildingActivity : BaseActivity<ActivityCreateBuildingBinding>(
@@ -24,169 +26,172 @@ class CreateBuildingActivity : BaseActivity<ActivityCreateBuildingBinding>(
         BuildingViewModelFactory(this)
     }
 
-    private var provincesList: List<AdministrativeProvinceDto> = emptyList()
-    private var wardsList: List<AdministrativeWardDto> = emptyList()
-
-    private var selectedProvince: AdministrativeProvinceDto? = null
-    private var selectedWard: AdministrativeWardDto? = null
+    private var currentStep = 1
+    private var stepperAnimator: ValueAnimator? = null
+    private var noticeDialog: Dialog? = null
 
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
 
         binding.toolbar.setNavigationOnClickListener {
-            finish()
+            handleBackNavigation()
         }
 
-        binding.cardProvince.setOnClickListener { binding.actvProvince.showDropDown() }
-        binding.actvProvince.setOnClickListener { binding.actvProvince.showDropDown() }
-        binding.cardWard.setOnClickListener {
-            if (binding.actvWard.isEnabled) binding.actvWard.showDropDown()
-        }
-        binding.actvWard.setOnClickListener {
-            if (binding.actvWard.isEnabled) binding.actvWard.showDropDown()
-        }
-        binding.cardWard.alpha = DISABLED_ALPHA
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleBackNavigation()
+            }
+        })
 
-        binding.actvProvince.setOnItemClickListener { _, _, position, _ ->
-            val province = provincesList.getOrNull(position) ?: return@setOnItemClickListener
-            selectedProvince = province
-            selectedWard = null
-            binding.actvWard.setText("", false)
-            binding.actvWard.isEnabled = true
-            binding.cardWard.alpha = 1f
-            clearDropdownError(binding.cardProvince, binding.tvProvinceError)
-            clearServerErrorAndEnableSubmit()
-            viewModel.loadWards(province.code)
+        if (supportFragmentManager.findFragmentById(R.id.stepFragmentContainer) == null) {
+            currentStep = 1
+            updateStepperUi(1)
+            supportFragmentManager.commit {
+                replace(R.id.stepFragmentContainer, CreateBuildingInfoFragment())
+            }
+        } else {
+            updateStepperUi(currentStep)
         }
-
-        binding.actvWard.setOnItemClickListener { _, _, position, _ ->
-            selectedWard = wardsList.getOrNull(position)
-            clearDropdownError(binding.cardWard, binding.tvWardError)
-            clearServerErrorAndEnableSubmit()
-        }
-
-        binding.etBuildingName.editText.doAfterTextChanged { clearServerErrorAndEnableSubmit() }
-        binding.etAddress.editText.doAfterTextChanged { clearServerErrorAndEnableSubmit() }
-
-        binding.btnSubmit.setOnClickListener {
-            submitBuilding()
-        }
-
         viewModel.loadProvinces()
     }
 
     override fun observeData() {
-        viewModel.provincesState.collectWhenStarted { provinces ->
-            provincesList = provinces
-            val adapter = ArrayAdapter(
-                this,
-                android.R.layout.simple_dropdown_item_1line,
-                provinces.map { it.name }
-            )
-            binding.actvProvince.setAdapter(adapter)
-        }
-
-        viewModel.wardsState.collectWhenStarted { wards ->
-            wardsList = wards
-            val adapter = ArrayAdapter(
-                this,
-                android.R.layout.simple_dropdown_item_1line,
-                wards.map { it.name }
-            )
-            binding.actvWard.setAdapter(adapter)
-        }
-
         viewModel.actionState.collectWhenStarted { state ->
             when (state) {
                 is BuildingActionUiState.Loading -> {
-                    binding.btnSubmit.isEnabled = false
                     binding.progressBar.visibility = View.VISIBLE
-                    binding.cardFormError.visibility = View.GONE
                 }
                 is BuildingActionUiState.Success -> {
-                    binding.btnSubmit.isEnabled = true
                     binding.progressBar.visibility = View.GONE
-                    binding.cardFormError.visibility = View.GONE
                     viewModel.resetActionState()
-                    setResult(RESULT_OK)
-                    androidx.appcompat.app.AlertDialog.Builder(this@CreateBuildingActivity)
-                        .setTitle("Đã tạo tòa nhà")
-                        .setMessage("Tòa nhà đã được tạo. Bạn vui lòng vào Chi tiết tòa nhà để tải lên giấy tờ sở hữu (ownership_proof) để ban quản trị phê duyệt.")
-                        .setPositiveButton("Đã hiểu") { _, _ -> finish() }
-                        .setCancelable(false)
-                        .show()
+                    noticeDialog?.dismiss()
+                    noticeDialog = RentifyNoticeDialog.show(
+                        context = this,
+                        title = "Đã gửi yêu cầu tạo tòa nhà",
+                        message = "Thông tin tòa nhà và minh chứng sở hữu đã được gửi. Vui lòng chờ Admin xét duyệt trước khi tạo phòng.",
+                        type = RentifyNoticeDialog.Type.SUCCESS,
+                        confirmText = "Đã hiểu",
+                        onConfirm = {
+                            setResult(RESULT_OK)
+                            finish()
+                        }
+                    )
                 }
                 is BuildingActionUiState.Error -> {
-                    binding.btnSubmit.isEnabled = false
-                    binding.btnSubmit.alpha = DISABLED_ALPHA
                     binding.progressBar.visibility = View.GONE
-                    binding.tvFormError.text = state.message
-                    binding.cardFormError.visibility = View.VISIBLE
-                    viewModel.resetActionState()
+                    if (state.code == "GEOCODING_FAILED") {
+                        viewModel.updateCreateDraft { it.copy(step1ServerError = state.message) }
+                        viewModel.resetActionState()
+                        goToInfoStep()
+                    }
                 }
                 is BuildingActionUiState.Idle -> {
-                    if (binding.cardFormError.visibility != View.VISIBLE) {
-                        binding.btnSubmit.isEnabled = true
-                        binding.btnSubmit.alpha = 1f
-                    }
                     binding.progressBar.visibility = View.GONE
                 }
             }
         }
     }
 
-    private fun clearServerErrorAndEnableSubmit() {
-        if (binding.cardFormError.visibility == View.VISIBLE) {
-            binding.cardFormError.visibility = View.GONE
+    fun goToInfoStep() {
+        val isMovingBack = currentStep > 1
+        currentStep = 1
+        supportFragmentManager.commit {
+            if (isMovingBack) {
+                setCustomAnimations(R.anim.slide_in_left, R.anim.slide_out_right)
+            }
+            replace(R.id.stepFragmentContainer, CreateBuildingInfoFragment())
         }
-        if (!binding.btnSubmit.isEnabled) {
-            binding.btnSubmit.isEnabled = true
-            binding.btnSubmit.alpha = 1f
+        updateStepperUi(1, animate = isMovingBack)
+    }
+
+    fun goToProofStep() {
+        currentStep = 2
+        supportFragmentManager.commit {
+            setCustomAnimations(R.anim.slide_in_right, R.anim.slide_out_left)
+            replace(R.id.stepFragmentContainer, CreateBuildingProofFragment())
+        }
+        updateStepperUi(2, animate = true)
+    }
+
+    private fun updateStepperUi(step: Int, animate: Boolean = false) {
+        val activeText = ContextCompat.getColor(this, CoreUiR.color.rentify_text_primary)
+        val mutedText = ContextCompat.getColor(this, CoreUiR.color.rentify_text_muted)
+
+        binding.tvStep1Badge.setBackgroundResource(R.drawable.bg_stepper_active)
+        binding.tvStep1Badge.setTextColor(Color.WHITE)
+
+        val applyStepLabels: (Int) -> Unit = { targetStep ->
+            if (targetStep >= 2) {
+                binding.tvStep2Badge.setBackgroundResource(R.drawable.bg_stepper_active)
+                binding.tvStep2Badge.setTextColor(Color.WHITE)
+                binding.tvStep1Label.setTextColor(mutedText)
+                binding.tvStep1Label.setTypeface(binding.tvStep1Label.typeface, Typeface.NORMAL)
+                binding.tvStep2Label.setTextColor(activeText)
+                binding.tvStep2Label.setTypeface(binding.tvStep2Label.typeface, Typeface.BOLD)
+            } else {
+                binding.tvStep2Badge.setBackgroundResource(R.drawable.bg_stepper_inactive)
+                binding.tvStep2Badge.setTextColor(Color.parseColor("#64748B"))
+                binding.tvStep1Label.setTextColor(activeText)
+                binding.tvStep1Label.setTypeface(binding.tvStep1Label.typeface, Typeface.BOLD)
+                binding.tvStep2Label.setTextColor(mutedText)
+                binding.tvStep2Label.setTypeface(binding.tvStep2Label.typeface, Typeface.NORMAL)
+            }
+        }
+
+        val applyConnectorState: (Float) -> Unit = { weight ->
+            val params = binding.viewStepConnectorFill.layoutParams as LinearLayout.LayoutParams
+            params.weight = weight
+            binding.viewStepConnectorFill.layoutParams = params
+            val fraction = (weight - 1f).coerceIn(0f, 1f)
+            binding.viewStepConnectorSolid.alpha = fraction
+            binding.viewStepConnectorFade.alpha = 1f - fraction
+        }
+
+        val fillParams = binding.viewStepConnectorFill.layoutParams as LinearLayout.LayoutParams
+        val targetWeight = if (step >= 2) 2f else 1f
+        stepperAnimator?.cancel()
+
+        if (!animate) {
+            applyConnectorState(targetWeight)
+            applyStepLabels(step)
+            return
+        }
+
+        if (step == 1) {
+            applyStepLabels(1)
+        }
+
+        val startWeight = fillParams.weight
+        stepperAnimator = ValueAnimator.ofFloat(startWeight, targetWeight).apply {
+            duration = STEP_TRANSITION_DURATION_MS
+            interpolator = FastOutSlowInInterpolator()
+            addUpdateListener { anim ->
+                applyConnectorState(anim.animatedValue as Float)
+            }
+            doOnEnd {
+                if (step >= 2) {
+                    applyStepLabels(2)
+                }
+            }
+            start()
         }
     }
 
-    private fun submitBuilding() {
-        binding.cardFormError.visibility = View.GONE
-        val name = binding.etBuildingName.text.trim()
-        val province = selectedProvince?.name ?: ""
-        val ward = selectedWard?.name ?: ""
-        val address = binding.etAddress.text.trim()
+    override fun onDestroy() {
+        stepperAnimator?.cancel()
+        noticeDialog?.dismiss()
+        super.onDestroy()
+    }
 
-        binding.etBuildingName.setError(if (name.isEmpty()) "Vui lòng nhập tên tòa nhà" else null)
-        binding.etAddress.setError(if (address.isEmpty()) "Vui lòng nhập địa chỉ cụ thể" else null)
-        if (province.isEmpty()) {
-            showDropdownError(binding.cardProvince, binding.tvProvinceError, "Vui lòng chọn Tỉnh/Thành phố")
+    companion object {
+        private const val STEP_TRANSITION_DURATION_MS = 260L
+    }
+
+    private fun handleBackNavigation() {
+        if (currentStep == 2) {
+            goToInfoStep()
         } else {
-            clearDropdownError(binding.cardProvince, binding.tvProvinceError)
+            finish()
         }
-        if (ward.isEmpty()) {
-            showDropdownError(binding.cardWard, binding.tvWardError, "Vui lòng chọn Phường/Xã")
-        } else {
-            clearDropdownError(binding.cardWard, binding.tvWardError)
-        }
-
-        if (name.isEmpty() || province.isEmpty() || ward.isEmpty() || address.isEmpty()) return
-
-        viewModel.createBuilding(
-            name = name,
-            province = province,
-            ward = ward,
-            address = address
-        )
-    }
-
-    private fun showDropdownError(card: MaterialCardView, errorView: TextView, message: String) {
-        card.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, CoreUiR.color.rentify_error)))
-        errorView.text = message
-        errorView.visibility = View.VISIBLE
-    }
-
-    private fun clearDropdownError(card: MaterialCardView, errorView: TextView) {
-        card.setStrokeColor(ContextCompat.getColorStateList(this, CoreUiR.color.sl_textfield_card_stroke))
-        errorView.visibility = View.GONE
-    }
-
-    private companion object {
-        const val DISABLED_ALPHA = 0.5f
     }
 }
