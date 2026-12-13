@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import com.rentify.app.core.ui.R
 import com.rentify.app.core.ui.databinding.ViewRentifyDropdownFieldBinding
+import com.rentify.app.core.ui.util.RentifyDropdownHelper
 
 class RentifyDropdownField @JvmOverloads constructor(
     context: Context,
@@ -48,6 +49,7 @@ class RentifyDropdownField @JvmOverloads constructor(
             }
         }
 
+        binding.autoComplete.setDropDownBackgroundResource(R.drawable.bg_dropdown_popup)
         binding.cardContainer.setOnClickListener { showDropDown() }
         binding.autoComplete.setOnClickListener { showDropDown() }
     }
@@ -59,9 +61,7 @@ class RentifyDropdownField @JvmOverloads constructor(
     }
 
     fun setItems(items: List<String>) {
-        binding.autoComplete.setAdapter(
-            ArrayAdapter(context, android.R.layout.simple_dropdown_item_1line, items)
-        )
+        RentifyDropdownHelper.attachStyledDropdown(binding.autoComplete, items)
     }
 
     fun setAdapter(adapter: ArrayAdapter<*>) {
