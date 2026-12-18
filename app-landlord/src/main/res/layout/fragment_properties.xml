@@ -53,11 +53,28 @@
                 app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipBuildingNeedSetup"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Cần thiết lập"
+                    android:textColor="@color/sl_filter_chip_text"
+                    android:textSize="12sp"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipIconVisible="false"
+                    app:chipMinHeight="34dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+
+                <com.google.android.material.chip.Chip
                     android:id="@+id/chipBuildingAll"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="true"
                     android:fontFamily="@font/be_vietnam_pro_medium"
                     android:text="Tất cả"
                     android:textColor="@color/sl_filter_chip_text"

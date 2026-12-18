@@ -114,7 +114,7 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
     }
 
     private fun setupFilterChips() {
-        val chips = listOf(binding.chipAll, binding.chipUnread, binding.chipDirect, binding.chipGroup)
+        val chips = listOf(binding.chipAll, binding.chipUnread)
         val regularFont = ResourcesCompat.getFont(requireContext(), CoreUiR.font.be_vietnam_pro)
         val mediumFont = ResourcesCompat.getFont(requireContext(), CoreUiR.font.be_vietnam_pro_medium)
         val selectedTextColor = ContextCompat.getColor(requireContext(), CoreUiR.color.rentify_text)
@@ -145,24 +145,6 @@ class LandlordChatFragment : BaseFragment<FragmentLandlordChatBinding>(FragmentL
             val kindChanged = currentKindFilter != null
             currentKindFilter = null
             filterUnreadOnly = true
-            shouldScrollToTop = true
-            if (kindChanged) loadConversations() else renderFilteredConversations()
-        }
-
-        binding.chipDirect.setOnClickListener {
-            updateChipSelection(binding.chipDirect)
-            val kindChanged = currentKindFilter != "direct"
-            currentKindFilter = "direct"
-            filterUnreadOnly = false
-            shouldScrollToTop = true
-            if (kindChanged) loadConversations() else renderFilteredConversations()
-        }
-
-        binding.chipGroup.setOnClickListener {
-            updateChipSelection(binding.chipGroup)
-            val kindChanged = currentKindFilter != "group"
-            currentKindFilter = "group"
-            filterUnreadOnly = false
             shouldScrollToTop = true
             if (kindChanged) loadConversations() else renderFilteredConversations()
         }

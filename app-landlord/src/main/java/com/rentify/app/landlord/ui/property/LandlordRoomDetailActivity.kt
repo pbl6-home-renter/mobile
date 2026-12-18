@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.text.InputFilter
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -47,6 +48,7 @@ import com.rentify.app.landlord.ui.contract.LandlordContractDetailActivity
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.rentify.app.landlord.ui.common.MoneyInputHelper
 import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBinding>(
@@ -61,9 +63,9 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
     private var hasMutated: Boolean = false
 
     private val genderPolicyOptions = listOf(
-        "Tất cả (Không giới hạn)" to "any",
-        "Nam" to "male",
-        "Nữ" to "female"
+        "Nam & Nữ" to "any",
+        "Chỉ Nam" to "male",
+        "Chỉ Nữ" to "female"
     )
 
     private val pickRoomPhotoLauncher = registerForActivityResult(
@@ -71,6 +73,22 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
     ) { uri: Uri? ->
         if (uri != null && roomId.isNotEmpty()) {
             uploadSelectedPhoto(uri)
+        }
+    }
+
+    private val ratePolicyLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val room = currentRoom ?: return@registerForActivityResult
+        when (val parsed = RatePolicyActivity.parseResult(result.data)) {
+            is RatePolicyActivity.Result.Save -> {
+                viewModel.saveRoomRatePolicies(roomId, room.buildingId, parsed.rates)
+            }
+            is RatePolicyActivity.Result.InheritBuilding -> {
+                viewModel.inheritBuildingRatePolicies(roomId, room.buildingId)
+            }
+            null -> Unit
         }
     }
 
@@ -123,16 +141,14 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
                 bldPolicy != null && bldPolicy.rates.isNotEmpty() -> bldPolicy.rates
                 else -> emptyList()
             }
-            PolicySettingBottomSheetHelper.showRatePoliciesSheet(
-                context = this,
-                initialRates = initialRates,
-                canInheritBuilding = hasCustomActive,
-                onInheritBuilding = {
-                    viewModel.inheritBuildingRatePolicies(roomId, room.buildingId)
-                },
-                onSave = { rates ->
-                    viewModel.saveRoomRatePolicies(roomId, room.buildingId, rates)
-                }
+            ratePolicyLauncher.launch(
+                RatePolicyActivity.newIntent(
+                    context = this,
+                    title = "Biểu giá dịch vụ phòng",
+                    subtitle = "Thiết lập giá điện, nước và dịch vụ áp dụng riêng cho phòng này.",
+                    initialRates = initialRates,
+                    canInheritBuilding = hasCustomActive
+                )
             )
         }
 
@@ -234,7 +250,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val floorStr = room.floorNumber?.takeIf { it > 0 }?.let { "Tầng $it" } ?: "Chưa rõ tầng"
         val areaStr = room.area?.takeIf { it.isNotBlank() }?.let { "$it m²" } ?: "Chưa rõ DT"
         val buildingPart = room.buildingName.takeIf { it.isNotBlank() }
-        binding.tvRoomDetailSubtitle.text = listOfNotNull(buildingPart, floorStr, areaStr).joinToString(" • ")
+        binding.tvRoomDetailSubtitle.text = listOfNotNull(buildingPart, floorStr).joinToString(" - ")
 
         val fullAddr = listOfNotNull(room.address, room.ward, room.province)
             .map { it.trim() }
@@ -273,7 +289,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
 
         // 3. Technical Specs & Price
         val numberFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
-        binding.tvSpecRentPrice.text = "${numberFormat.format(room.rentPrice)} đ"
+        binding.tvSpecRentPrice.text = "${numberFormat.format(room.rentPrice)} đ/tháng"
         binding.tvSpecDepositAmount.text = "${numberFormat.format(room.depositAmount)} đ"
         binding.tvSpecArea.text = areaStr
         binding.tvSpecFloor.text = floorStr
@@ -283,9 +299,16 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
             else -> "${room.maxOccupancy} người"
         }
         binding.tvSpecGenderPolicy.text = when (room.genderPolicy?.lowercase(Locale.ROOT)) {
-            "male" -> "Nam"
-            "female" -> "Nữ"
-            else -> "Tất cả (Không giới hạn)"
+            "male" -> "Chỉ Nam"
+            "female" -> "Chỉ Nữ"
+            else -> "Nam & Nữ"
+        }
+        val cleanDescription = room.description?.trim().orEmpty()
+        if (cleanDescription.isNotEmpty()) {
+            binding.layoutRoomDescriptionSection.visibility = View.VISIBLE
+            binding.tvRoomDescription.text = cleanDescription
+        } else {
+            binding.layoutRoomDescriptionSection.visibility = View.GONE
         }
 
         bindRoomAmenities(room.amenities)
@@ -342,85 +365,30 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
 
     private fun refreshRoomRatesUi() {
         val roomPolicy = viewModel.roomRatePolicyState.value
-        val bldPolicy = viewModel.buildingRatePolicyState.value
         val isCustom = roomPolicy?.isActive == true
-        binding.tvRoomRateScopeBadge.text = if (isCustom) "Biểu giá riêng" else "Kế thừa tòa nhà"
-
-        val rates = when {
-            isCustom -> roomPolicy?.rates.orEmpty()
-            bldPolicy != null -> bldPolicy.rates
-            else -> emptyList()
-        }
-
-        binding.layoutRoomRatesList.removeAllViews()
-        val density = resources.displayMetrics.density
-        val padV = (4f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
-
-        if (rates.isNotEmpty()) {
-            binding.tvRoomNoRatesNote.visibility = View.GONE
-            for (rate in rates) {
-                val tv = TextView(this).apply {
-                    text = "• ${PolicySettingBottomSheetHelper.formatRateSummary(rate)}"
-                    setTextColor(ContextCompat.getColor(this@LandlordRoomDetailActivity, CoreUiR.color.rentify_text_primary))
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                    typeface = fontRegular
-                    setPadding(0, padV, 0, padV)
-                }
-                binding.layoutRoomRatesList.addView(tv)
-            }
+        if (isCustom) {
+            binding.tvRoomRateScopeBadge.text = "Riêng phòng này"
+            binding.tvRoomRateScopeBadge.setBackgroundResource(R.drawable.bg_tag_active)
+            binding.tvRoomRateScopeBadge.setTextColor(android.graphics.Color.WHITE)
         } else {
-            val summary = currentRoom?.effectiveRatePolicySummary
-            val elec = summary?.electricity?.takeIf { it.isNotBlank() }
-            val water = summary?.water?.takeIf { it.isNotBlank() }
-            if (elec != null || water != null) {
-                binding.tvRoomNoRatesNote.visibility = View.GONE
-                if (elec != null) {
-                    val tvE = TextView(this).apply {
-                        text = "• Điện: $elec"
-                        setTextColor(ContextCompat.getColor(this@LandlordRoomDetailActivity, CoreUiR.color.rentify_text_primary))
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                        typeface = fontRegular
-                        setPadding(0, padV, 0, padV)
-                    }
-                    binding.layoutRoomRatesList.addView(tvE)
-                }
-                if (water != null) {
-                    val tvW = TextView(this).apply {
-                        text = "• Nước: $water"
-                        setTextColor(ContextCompat.getColor(this@LandlordRoomDetailActivity, CoreUiR.color.rentify_text_primary))
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                        typeface = fontRegular
-                        setPadding(0, padV, 0, padV)
-                    }
-                    binding.layoutRoomRatesList.addView(tvW)
-                }
-            } else {
-                binding.tvRoomNoRatesNote.visibility = View.VISIBLE
-            }
+            binding.tvRoomRateScopeBadge.text = "Theo tòa nhà"
+            binding.tvRoomRateScopeBadge.setBackgroundResource(R.drawable.bg_tag_neutral)
+            binding.tvRoomRateScopeBadge.setTextColor(android.graphics.Color.parseColor("#475569"))
         }
     }
 
     private fun refreshRoomBillingUi() {
         val roomSetting = viewModel.roomBillingSettingState.value
-        val bldSetting = viewModel.buildingBillingSettingState.value
         val isCustom = roomSetting?.isActive == true
-        binding.tvRoomBillingScopeBadge.text = if (isCustom) "Cài đặt riêng" else "Kế thừa tòa nhà"
-
-        val effective: BillingSettingResponseDto? = if (isCustom) roomSetting else bldSetting
-        val dueDay = effective?.paymentDueDay ?: 5
-        val remindDay = effective?.remindDay
-        val botOn = effective?.botEnabled ?: true
-
-        binding.tvRoomDueDay.text = "Ngày $dueDay hàng tháng"
-        binding.tvRoomRemindDay.text = if (remindDay != null) "Ngày $remindDay" else "Không nhắc"
-        binding.tvRoomBotStatus.text = if (botOn) "Đang bật" else "Đang tắt"
-        binding.tvRoomBotStatus.setTextColor(
-            ContextCompat.getColor(
-                this,
-                if (botOn) CoreUiR.color.rentify_success else CoreUiR.color.rentify_text_muted
-            )
-        )
+        if (isCustom) {
+            binding.tvRoomBillingScopeBadge.text = "Riêng phòng này"
+            binding.tvRoomBillingScopeBadge.setBackgroundResource(R.drawable.bg_tag_active)
+            binding.tvRoomBillingScopeBadge.setTextColor(android.graphics.Color.WHITE)
+        } else {
+            binding.tvRoomBillingScopeBadge.text = "Theo tòa nhà"
+            binding.tvRoomBillingScopeBadge.setBackgroundResource(R.drawable.bg_tag_neutral)
+            binding.tvRoomBillingScopeBadge.setTextColor(android.graphics.Color.parseColor("#475569"))
+        }
     }
 
     private fun bindRoomPhotos(photoUrls: List<String>) {
@@ -639,7 +607,22 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val btnCancel = sheetView.findViewById<MaterialButton>(R.id.btnCancelEditRoom)
         val btnSave = sheetView.findViewById<MaterialButton>(R.id.btnSaveEditRoom)
 
-        tvTitle.text = "Chỉnh sửa thông tin phòng ${room.name}"
+        tvTitle.text = "Chỉnh sửa phòng ${room.name}"
+        listOf(etName, etFloor, etArea, etRentPrice, etMaxOccupancy, etDescription).forEach { field ->
+            field.textInputLayout.isExpandedHintEnabled = false
+        }
+        listOf(etFloor, etArea, etRentPrice, etMaxOccupancy).forEach { field ->
+            field.editText.setSelectAllOnFocus(true)
+        }
+        MoneyInputHelper.attachThousandsFormatter(etRentPrice)
+        etDescription.editText.apply {
+            filters = arrayOf(InputFilter.LengthFilter(500))
+            isSingleLine = false
+            setHorizontallyScrolling(false)
+            minLines = 3
+            maxLines = Int.MAX_VALUE
+        }
+
         etName.text = room.name
         etFloor.text = (room.floorNumber ?: 1).toString()
         etArea.text = room.area ?: ""
@@ -695,8 +678,8 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
             }
             etArea.setError(null)
 
-            val newRentPrice = etRentPrice.text.trim().toLongOrNull()
-            if (newRentPrice == null || newRentPrice < 0L) {
+            val newRentPrice = MoneyInputHelper.parseDigitsToLong(etRentPrice.text)
+            if (newRentPrice == null || newRentPrice <= 0L) {
                 etRentPrice.setError("Giá thuê không hợp lệ")
                 return@setOnClickListener
             }

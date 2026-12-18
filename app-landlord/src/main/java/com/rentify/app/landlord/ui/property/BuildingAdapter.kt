@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -42,23 +43,27 @@ class BuildingAdapter(
         private val tvOccupiedRooms: TextView = itemView.findViewById(R.id.tvOccupiedRooms)
         private val layoutOccupiedRoomsRow: LinearLayout = itemView.findViewById(R.id.layoutOccupiedRoomsRow)
         private val tvStatusNote: TextView = itemView.findViewById(R.id.tvStatusNote)
-        private val tvCreatedAt: TextView = itemView.findViewById(R.id.tvCreatedAt)
         private val layoutRejection: LinearLayout = itemView.findViewById(R.id.layoutRejection)
         private val tvRejectionReason: TextView = itemView.findViewById(R.id.tvRejectionReason)
 
         fun bind(item: BuildingMyListResponseDto) {
             tvName.text = item.name
             tvAddress.text = item.address
-            tvCreatedAt.text = formatDateVi(item.createdAt)
 
             val ctx = itemView.context
-            val (textColor, bgColor, iconRes) = when (item.status.lowercase()) {
-                "approved" -> Triple(
+            val isNeedSetup = BuildingSetupPrefs.isNeedSetup(item.id, item.status, item.totalRooms)
+            val (textColor, bgColor, iconRes) = when {
+                isNeedSetup -> Triple(
+                    ContextCompat.getColor(ctx, CoreUiR.color.rentify_primary),
+                    android.graphics.Color.parseColor("#EFF6FF"),
+                    CoreUiR.drawable.ic_clock
+                )
+                item.status.equals("approved", ignoreCase = true) -> Triple(
                     StatusPalette.successText(ctx),
                     StatusPalette.successBg(ctx),
                     CoreUiR.drawable.ic_check_circle
                 )
-                "rejected" -> Triple(
+                item.status.equals("rejected", ignoreCase = true) -> Triple(
                     StatusPalette.dangerText(ctx),
                     StatusPalette.dangerBg(ctx),
                     CoreUiR.drawable.ic_message_error
@@ -79,18 +84,21 @@ class BuildingAdapter(
                 setStroke(strokePx, android.graphics.Color.WHITE)
             }
 
-            when (item.status.lowercase()) {
-                "approved" -> {
+            when {
+                isNeedSetup -> {
+                    layoutOccupiedRoomsRow.visibility = View.GONE
+                    tvStatusNote.visibility = View.VISIBLE
+                    tvStatusNote.text = "Đã duyệt, chạm để thiết lập"
+                    tvStatusNote.setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_primary))
+                    layoutRejection.visibility = View.GONE
+                }
+                item.status.equals("approved", ignoreCase = true) -> {
                     layoutOccupiedRoomsRow.visibility = View.VISIBLE
-                    tvOccupiedRooms.text = if (item.totalRooms > 0) {
-                        "${item.occupiedRooms}/${item.totalRooms} phòng đang thuê"
-                    } else {
-                        "${item.occupiedRooms} phòng đang thuê"
-                    }
+                    tvOccupiedRooms.text = "${item.occupiedRooms}/${item.totalRooms} phòng đang thuê"
                     tvStatusNote.visibility = View.GONE
                     layoutRejection.visibility = View.GONE
                 }
-                "rejected" -> {
+                item.status.equals("rejected", ignoreCase = true) -> {
                     layoutOccupiedRoomsRow.visibility = View.GONE
                     tvStatusNote.visibility = View.VISIBLE
                     tvStatusNote.text = "Chạm để xem lý do & gửi lại"
@@ -119,13 +127,6 @@ class BuildingAdapter(
             itemView.setOnClickListener {
                 onItemClick(item)
             }
-        }
-
-        private fun formatDateVi(raw: String): String {
-            if (raw.length < 10) return raw
-            val datePart = raw.substring(0, 10)
-            val parts = datePart.split("-")
-            return if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else datePart
         }
     }
 

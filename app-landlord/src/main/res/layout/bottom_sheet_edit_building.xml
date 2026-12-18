@@ -20,20 +20,11 @@
         android:textColor="@color/rentify_text"
         android:textSize="18sp" />
 
-    <TextView
-        android:id="@+id/tvEditAreaFixed"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:fontFamily="@font/be_vietnam_pro"
-        android:textColor="@color/rentify_text_muted"
-        android:textSize="13sp" />
-
     <!-- Tên tòa nhà -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="16dp"
         android:fontFamily="@font/be_vietnam_pro_medium"
         android:text="Tên tòa nhà"
         android:textColor="@color/rentify_text_secondary"
@@ -63,6 +54,110 @@
             android:textColor="@color/rentify_text_primary"
             android:textColorHint="@color/rentify_text_muted"
             android:textSize="14sp" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Tỉnh / Thành phố -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/be_vietnam_pro_medium"
+        android:text="Tỉnh / Thành phố"
+        android:textColor="@color/rentify_text_secondary"
+        android:textSize="13sp" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardEditProvince"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:cardBackgroundColor="@color/rentify_background"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/rentify_border"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <AutoCompleteTextView
+                android:id="@+id/actvEditProvince"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:cursorVisible="false"
+                android:focusable="false"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:hint="Chọn Tỉnh / Thành phố"
+                android:inputType="none"
+                android:textColor="@color/rentify_text_primary"
+                android:textColorHint="@color/rentify_text_muted"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_down"
+                app:tint="@color/rentify_text_secondary" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Phường / Xã -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/be_vietnam_pro_medium"
+        android:text="Phường / Xã"
+        android:textColor="@color/rentify_text_secondary"
+        android:textSize="13sp" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardEditWard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:cardBackgroundColor="@color/rentify_background"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/rentify_border"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <AutoCompleteTextView
+                android:id="@+id/actvEditWard"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:cursorVisible="false"
+                android:focusable="false"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:hint="Chọn Phường / Xã"
+                android:inputType="none"
+                android:textColor="@color/rentify_text_primary"
+                android:textColorHint="@color/rentify_text_muted"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_down"
+                app:tint="@color/rentify_text_secondary" />
+        </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
     <!-- Địa chỉ -->

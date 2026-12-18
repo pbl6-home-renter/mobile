@@ -118,10 +118,11 @@ class RentifyTextField @JvmOverloads constructor(
         val density = resources.displayMetrics.density
         binding.editText.apply {
             layoutParams = layoutParams.apply { height = ViewGroup.LayoutParams.WRAP_CONTENT }
+            isSingleLine = false
+            setHorizontallyScrolling(false)
             minHeight = (MIN_HEIGHT_DP * density).toInt()
             minLines = lines
             maxLines = Int.MAX_VALUE
-            isSingleLine = false
             gravity = Gravity.TOP or Gravity.START
             setPadding(paddingLeft, paddingTop, paddingRight, (MULTILINE_PADDING_BOTTOM_DP * density).toInt())
         }

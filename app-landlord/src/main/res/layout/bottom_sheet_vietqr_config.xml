@@ -15,8 +15,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/be_vietnam_pro_medium"
-            android:text="Cấu hình nhận tiền VietQR"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:text="Tài khoản nhận tiền"
             android:textColor="@color/rentify_text"
             android:textSize="18sp" />
 
@@ -25,62 +25,90 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_xs"
             android:fontFamily="@font/be_vietnam_pro"
-            android:text="Thông tin tài khoản nhận tiền chuyển khoản tự động từ khách thuê."
+            android:text="Liên kết tài khoản ngân hàng để nhận tiền chuyển khoản từ khách thuê."
             android:textColor="@color/rentify_text_secondary"
             android:textSize="13sp" />
 
-        <com.rentify.app.core.ui.component.RentifyTextField
-            android:id="@+id/etBankCode"
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/layoutVerifiedAccountCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_md"
-            android:imeOptions="actionNext"
-            android:inputType="textCapCharacters"
-            app:hint="Mã ngân hàng (VD: MB, VCB, TCB) *" />
+            android:visibility="gone"
+            app:cardBackgroundColor="#F8FAFC"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#E2E8F0"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:text="Tài khoản đang kích hoạt"
+                    android:textColor="@color/rentify_text_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvVerifiedAccountInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:textColor="@color/rentify_text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvVerifiedAccountHolder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:textColor="#15803D"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.rentify.app.core.ui.component.RentifyDropdownField
+            android:id="@+id/actvReceivingBank"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            app:hint="Chọn ngân hàng" />
 
         <com.rentify.app.core.ui.component.RentifyTextField
-            android:id="@+id/etBankName"
+            android:id="@+id/etCustomBankCode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_smd"
             android:imeOptions="actionNext"
-            android:inputType="textCapWords"
-            app:hint="Tên ngân hàng *" />
+            android:inputType="textCapCharacters"
+            android:visibility="gone"
+            app:hint="Mã ngân hàng" />
 
         <com.rentify.app.core.ui.component.RentifyTextField
             android:id="@+id/etAccountNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_smd"
-            android:imeOptions="actionNext"
-            android:inputType="number"
-            app:hint="Số tài khoản thụ hưởng *" />
-
-        <com.rentify.app.core.ui.component.RentifyTextField
-            android:id="@+id/etAccountHolderName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_smd"
-            android:imeOptions="actionNext"
-            android:inputType="textCapCharacters"
-            app:hint="Tên chủ tài khoản (viết hoa không dấu) *" />
-
-        <com.rentify.app.core.ui.component.RentifyTextField
-            android:id="@+id/etBranch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_smd"
             android:imeOptions="actionDone"
-            android:inputType="textCapWords"
-            app:hint="Chi nhánh (tùy chọn)" />
+            android:inputType="number"
+            app:hint="Số tài khoản nhận tiền" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveVietQr"
             style="@style/Widget.Rentify.PillButton"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="48dp"
             android:layout_marginTop="@dimen/spacing_ml"
-            android:text="Lưu cấu hình VietQR" />
+            android:text="Lưu tài khoản nhận tiền" />
 
         <ProgressBar
             android:id="@+id/pbVietQrLoading"

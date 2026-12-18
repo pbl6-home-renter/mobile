@@ -25,8 +25,24 @@ data class BuildingCreateRequestDto(
 )
 
 @JsonClass(generateAdapter = true)
+data class BuildingValidateAddressRequestDto(
+    @field:Json(name = "province") val province: String,
+    @field:Json(name = "ward") val ward: String,
+    @field:Json(name = "address") val address: String
+)
+
+@JsonClass(generateAdapter = true)
+data class BuildingValidateAddressResponseDto(
+    @field:Json(name = "valid") val valid: Boolean = false,
+    @field:Json(name = "latitude") val latitude: Double = 0.0,
+    @field:Json(name = "longitude") val longitude: Double = 0.0
+)
+
+@JsonClass(generateAdapter = true)
 data class BuildingUpdateRequestDto(
     @field:Json(name = "name") val name: String? = null,
+    @field:Json(name = "province") val province: String? = null,
+    @field:Json(name = "ward") val ward: String? = null,
     @field:Json(name = "address") val address: String? = null
 )
 

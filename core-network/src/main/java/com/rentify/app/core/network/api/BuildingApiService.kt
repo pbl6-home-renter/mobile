@@ -7,6 +7,8 @@ import com.rentify.app.core.network.dto.building.BuildingMyDetailResponseDto
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.building.BuildingPublicResponseDto
 import com.rentify.app.core.network.dto.building.BuildingUpdateRequestDto
+import com.rentify.app.core.network.dto.building.BuildingValidateAddressRequestDto
+import com.rentify.app.core.network.dto.building.BuildingValidateAddressResponseDto
 import com.rentify.app.core.network.dto.building.BuildingVietQrConfigRequestDto
 import com.rentify.app.core.network.dto.building.BuildingVietQrConfigResponseDto
 import retrofit2.Response
@@ -43,6 +45,11 @@ interface BuildingApiService {
         @Query("pageSize") pageSize: Int = 20,
         @Query("format") format: String = "json"
     ): Response<ApiListResponse<BuildingMyListResponseDto>>
+
+    @POST("buildings/validate-address")
+    suspend fun validateBuildingAddress(
+        @Body request: BuildingValidateAddressRequestDto
+    ): Response<ApiSingleResponse<BuildingValidateAddressResponseDto>>
 
     @POST("buildings")
     suspend fun createBuilding(

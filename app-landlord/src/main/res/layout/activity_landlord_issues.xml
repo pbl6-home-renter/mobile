@@ -13,26 +13,7 @@
         style="@style/Widget.Rentify.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:title="Sự cố &amp; Bảo trì">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnReportIssue"
-            style="@style/Widget.Rentify.PillButton"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:layout_gravity="end"
-            android:layout_marginEnd="@dimen/spacing_md"
-            android:fontFamily="@font/be_vietnam_pro"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:maxLines="1"
-            android:minHeight="0dp"
-            android:paddingHorizontal="@dimen/spacing_smd"
-            android:text="+ Báo sự cố"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            app:cornerRadius="19dp" />
-    </com.google.android.material.appbar.MaterialToolbar>
+        app:title="Sự cố &amp; Bảo trì" />
 
     <View
         android:layout_width="match_parent"
@@ -106,49 +87,79 @@
     </HorizontalScrollView>
 
     <!-- Main List Content -->
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/swipeRefresh"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <FrameLayout
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefresh"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvIssues"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingTop="@dimen/spacing_sm"
-                android:paddingBottom="@dimen/spacing_md"
-                tools:listitem="@layout/item_landlord_issue" />
+                android:layout_height="match_parent">
 
-            <com.rentify.app.landlord.ui.component.LandlordLoadingView
-                android:id="@+id/progressBar"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:visibility="gone" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvIssues"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingTop="@dimen/spacing_sm"
+                    android:paddingBottom="88dp"
+                    tools:listitem="@layout/item_landlord_issue" />
 
-            <include
-                android:id="@+id/layoutEmptyState"
-                layout="@layout/view_empty_state"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:visibility="gone"
-                tools:visibility="gone" />
+                <com.rentify.app.landlord.ui.component.LandlordLoadingView
+                    android:id="@+id/progressBar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:visibility="gone" />
 
-            <include
-                android:id="@+id/layoutErrorState"
-                layout="@layout/view_error_state"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:visibility="gone"
-                tools:visibility="gone" />
-        </FrameLayout>
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+                <include
+                    android:id="@+id/layoutEmptyState"
+                    layout="@layout/view_empty_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:visibility="gone"
+                    tools:visibility="gone" />
+
+                <include
+                    android:id="@+id/layoutErrorState"
+                    layout="@layout/view_error_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:visibility="gone"
+                    tools:visibility="gone" />
+            </FrameLayout>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReportIssue"
+            style="@style/Widget.Rentify.PillButton"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="20dp"
+            android:contentDescription="Báo cáo sự cố"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="52dp"
+            android:minHeight="52dp"
+            android:paddingHorizontal="0dp"
+            android:paddingVertical="0dp"
+            android:text=""
+            app:cornerRadius="26dp"
+            app:icon="@drawable/ic_plus"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp" />
+    </FrameLayout>
 </LinearLayout>
 

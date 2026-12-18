@@ -27,8 +27,7 @@ data class RoomCreateRequestDto(
     @field:Json(name = "depositAmount") val depositAmount: Long,
     @field:Json(name = "maxOccupancy") val maxOccupancy: Int? = null,
     @field:Json(name = "genderPolicy") val genderPolicy: String = "any",
-    @field:Json(name = "amenities") val amenities: RoomAmenitiesDto? = null,
-    @field:Json(name = "photoMediaIds") val photoMediaIds: List<String> = emptyList()
+    @field:Json(name = "amenities") val amenities: RoomAmenitiesDto? = null
 )
 
 @JsonClass(generateAdapter = true)

@@ -112,6 +112,31 @@ class CreateBuildingInfoFragment : BaseFragment<FragmentCreateBuildingInfoBindin
                 wardsList.map { it.name }
             )
         }
+
+        viewModel.validateAddressState.collectWhenStarted { state ->
+            when (state) {
+                is BuildingActionUiState.Loading -> {
+                    binding.btnNextStep.isEnabled = false
+                    binding.btnNextStep.text = "Đang kiểm tra..."
+                }
+                is BuildingActionUiState.Success -> {
+                    binding.btnNextStep.text = "Tiếp tục"
+                    binding.btnNextStep.isEnabled = true
+                    viewModel.resetValidateAddressState()
+                    (activity as? CreateBuildingActivity)?.goToProofStep()
+                }
+                is BuildingActionUiState.Error -> {
+                    binding.btnNextStep.text = "Tiếp tục"
+                    binding.btnNextStep.isEnabled = false
+                    binding.tvFormError.text = state.message
+                    binding.cardFormError.visibility = View.VISIBLE
+                    viewModel.resetValidateAddressState()
+                }
+                is BuildingActionUiState.Idle -> {
+                    binding.btnNextStep.text = "Tiếp tục"
+                }
+            }
+        }
     }
 
     private fun clearServerErrorAndEnableNext() {
@@ -169,7 +194,11 @@ class CreateBuildingInfoFragment : BaseFragment<FragmentCreateBuildingInfoBindin
                 step1ServerError = null
             )
         }
-        (activity as? CreateBuildingActivity)?.goToProofStep()
+        viewModel.validateBuildingAddress(
+            province = province.name,
+            ward = ward.name,
+            address = address
+        )
     }
 
     private fun showFieldError(card: MaterialCardView, errorView: TextView, message: String) {

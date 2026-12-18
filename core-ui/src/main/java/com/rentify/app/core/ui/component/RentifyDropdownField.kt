@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
@@ -65,6 +66,9 @@ class RentifyDropdownField @JvmOverloads constructor(
     }
 
     fun setAdapter(adapter: ArrayAdapter<*>) {
+        if (adapter.count <= 5) {
+            binding.autoComplete.dropDownHeight = ViewGroup.LayoutParams.WRAP_CONTENT
+        }
         binding.autoComplete.setAdapter(adapter)
     }
 

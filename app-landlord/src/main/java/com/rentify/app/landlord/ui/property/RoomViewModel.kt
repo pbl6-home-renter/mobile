@@ -19,6 +19,9 @@ import com.rentify.app.landlord.data.repository.LandlordBuildingRepository
 import com.rentify.app.landlord.data.repository.LandlordMediaRepository
 import com.rentify.app.landlord.data.repository.LandlordPolicySettingRepository
 import com.rentify.app.landlord.data.repository.LandlordRoomRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -74,6 +77,9 @@ class RoomViewModel(
 
     private val _actionState = MutableStateFlow<RoomActionUiState>(RoomActionUiState.Idle)
     val actionState: StateFlow<RoomActionUiState> = _actionState.asStateFlow()
+
+    private val _batchProgress = MutableStateFlow<Pair<Int, Int>?>(null)
+    val batchProgress: StateFlow<Pair<Int, Int>?> = _batchProgress.asStateFlow()
 
     private var lastLoadedBuildingId: String? = null
     private var lastLoadedStatus: String? = null
@@ -138,42 +144,103 @@ class RoomViewModel(
         }
     }
 
+    fun loadBuildingDefaultRates(buildingId: String) {
+        val repo = policySettingRepository ?: return
+        viewModelScope.launch {
+            when (val res = repo.getRatePolicies(scope = "building", buildingId = buildingId)) {
+                is NetworkResult.Success -> {
+                    _buildingRatePolicyState.value = res.data.data.firstOrNull { it.isActive }
+                        ?: res.data.data.firstOrNull()
+                }
+                else -> _buildingRatePolicyState.value = null
+            }
+        }
+    }
+
+    private suspend fun createSingleRoomWithPhotos(
+        request: RoomCreateRequestDto,
+        photos: List<Triple<ByteArray, String, String>>,
+        customRates: List<RateItemDto>? = null,
+        description: String? = null
+    ): NetworkResult<com.rentify.app.core.network.dto.room.RoomCreateResponseDto?> {
+        return when (val result = roomRepository.createRoom(request)) {
+            is NetworkResult.Success -> {
+                val created = result.data.data
+                val mediaRepo = mediaRepository
+                val policyRepo = policySettingRepository
+                if (created != null) {
+                    val cleanDescription = description?.trim()?.takeIf { it.isNotEmpty() }
+                    coroutineScope {
+                        val photoAndDescDeferred = async {
+                            val uploadedIds = if (photos.isNotEmpty() && mediaRepo != null) {
+                                photos.map { (bytes, fileName, contentType) ->
+                                    async {
+                                        val upRes = mediaRepo.uploadMedia(
+                                            ownerType = "room",
+                                            ownerId = created.id,
+                                            purpose = "gallery_photo",
+                                            fileBytes = bytes,
+                                            fileName = fileName,
+                                            contentType = contentType
+                                        )
+                                        (upRes as? NetworkResult.Success)?.data?.id
+                                    }
+                                }.awaitAll().filterNotNull()
+                            } else {
+                                emptyList()
+                            }
+                            if (uploadedIds.isNotEmpty() || cleanDescription != null) {
+                                roomRepository.updateRoom(
+                                    created.id,
+                                    RoomUpdateRequestDto(
+                                        photoMediaIds = uploadedIds.takeIf { it.isNotEmpty() },
+                                        description = cleanDescription
+                                    )
+                                )
+                            }
+                        }
+
+                        val ratesDeferred = if (!customRates.isNullOrEmpty() && policyRepo != null) {
+                            async {
+                                policyRepo.createRatePolicy(
+                                    RatePolicyCreateRequestDto(
+                                        scope = "room",
+                                        buildingId = request.buildingId,
+                                        roomId = created.id,
+                                        rates = customRates
+                                    )
+                                )
+                            }
+                        } else {
+                            null
+                        }
+
+                        photoAndDescDeferred.await()
+                        ratesDeferred?.await()
+                    }
+                }
+                NetworkResult.Success(created)
+            }
+            is NetworkResult.ApiError -> result
+            is NetworkResult.NetworkError -> result
+            is NetworkResult.UnknownError -> result
+        }
+    }
+
     fun createRoom(
         request: RoomCreateRequestDto,
-        photos: List<Triple<ByteArray, String, String>> = emptyList()
+        photos: List<Triple<ByteArray, String, String>> = emptyList(),
+        customRates: List<RateItemDto>? = null,
+        description: String? = null
     ) {
         _actionState.value = RoomActionUiState.Loading
         viewModelScope.launch {
-            when (val result = roomRepository.createRoom(request)) {
+            when (val result = createSingleRoomWithPhotos(request, photos, customRates, description)) {
                 is NetworkResult.Success -> {
-                    val created = result.data.data
-                    val repo = mediaRepository
-                    if (created != null && photos.isNotEmpty() && repo != null) {
-                        val uploadedIds = mutableListOf<String>()
-                        for ((bytes, fileName, contentType) in photos) {
-                            val upRes = repo.uploadMedia(
-                                ownerType = "room",
-                                ownerId = created.id,
-                                purpose = "gallery_photo",
-                                fileBytes = bytes,
-                                fileName = fileName,
-                                contentType = contentType
-                            )
-                            if (upRes is NetworkResult.Success) {
-                                uploadedIds.add(upRes.data.id)
-                            }
-                        }
-                        if (uploadedIds.isNotEmpty()) {
-                            roomRepository.updateRoom(
-                                created.id,
-                                RoomUpdateRequestDto(photoMediaIds = uploadedIds)
-                            )
-                        }
-                    }
-                    _actionState.value = RoomActionUiState.Success("Tạo phòng mới thành công!", created)
+                    _actionState.value = RoomActionUiState.Success("Tạo phòng ${request.name} thành công!", result.data)
                 }
                 is NetworkResult.ApiError -> {
-                    _actionState.value = RoomActionUiState.Error(result.error?.message ?: "Tạo phòng thất bại")
+                    _actionState.value = RoomActionUiState.Error(formatCreateRoomError(result, request.name))
                 }
                 is NetworkResult.NetworkError -> {
                     _actionState.value = RoomActionUiState.Error("Lỗi kết nối mạng")
@@ -182,6 +249,77 @@ class RoomViewModel(
                     _actionState.value = RoomActionUiState.Error("Đã xảy ra lỗi khi tạo phòng")
                 }
             }
+        }
+    }
+
+    fun createRoomsBatch(
+        requests: List<RoomCreateRequestDto>,
+        photos: List<Triple<ByteArray, String, String>> = emptyList(),
+        customRates: List<RateItemDto>? = null,
+        description: String? = null
+    ) {
+        if (requests.isEmpty()) return
+        _actionState.value = RoomActionUiState.Loading
+        viewModelScope.launch {
+            var successCount = 0
+            val failedRooms = mutableListOf<String>()
+            requests.forEachIndexed { index, request ->
+                _batchProgress.value = (index + 1) to requests.size
+                when (val result = createSingleRoomWithPhotos(request, photos, customRates, description)) {
+                    is NetworkResult.Success -> successCount++
+                    is NetworkResult.ApiError -> {
+                        val reason = formatCreateRoomError(result, request.name)
+                        failedRooms.add(reason)
+                    }
+                    is NetworkResult.NetworkError -> failedRooms.add("${request.name} (Mất mạng)")
+                    is NetworkResult.UnknownError -> failedRooms.add(request.name)
+                }
+            }
+            _batchProgress.value = null
+            if (failedRooms.isEmpty()) {
+                _actionState.value = RoomActionUiState.Success(
+                    message = "Đã tạo thành công $successCount/${requests.size} phòng!",
+                    data = successCount
+                )
+            } else if (successCount > 0) {
+                _actionState.value = RoomActionUiState.Success(
+                    message = "Đã tạo $successCount/${requests.size} phòng. Lỗi: ${failedRooms.joinToString(", ")}",
+                    data = successCount
+                )
+            } else {
+                _actionState.value = RoomActionUiState.Error(
+                    "Tạo phòng thất bại: ${failedRooms.firstOrNull().orEmpty()}"
+                )
+            }
+        }
+    }
+
+    private fun formatCreateRoomError(result: NetworkResult.ApiError, roomName: String): String {
+        val rawMessage = result.error?.message?.trim().orEmpty()
+        val errorCode = result.error?.code?.trim().orEmpty()
+        val firstFieldMsg = result.error?.errors?.firstOrNull()?.message?.trim().orEmpty()
+
+        val isDuplicate = result.code == 409 ||
+            errorCode.contains("EXIST", ignoreCase = true) ||
+            errorCode.contains("DUPLICATE", ignoreCase = true) ||
+            errorCode.equals("CONFLICT", ignoreCase = true) ||
+            rawMessage.contains("already exists", ignoreCase = true) ||
+            rawMessage.contains("duplicate", ignoreCase = true) ||
+            rawMessage.contains("tồn tại", ignoreCase = true)
+
+        if (isDuplicate) {
+            return "Phòng $roomName đã tồn tại trong tòa nhà này"
+        }
+        if (firstFieldMsg.isNotEmpty()) {
+            return firstFieldMsg
+        }
+        if (rawMessage.isNotEmpty()) {
+            return rawMessage
+        }
+        return if (result.code == 400 || result.code == 422) {
+            "Thông tin phòng $roomName chưa hợp lệ (mã ${result.code})"
+        } else {
+            "Tạo phòng $roomName thất bại (mã ${result.code})"
         }
     }
 

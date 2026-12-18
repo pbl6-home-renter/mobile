@@ -29,10 +29,11 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
     private lateinit var buildingAdapter: BuildingAdapter
 
     private var buildingSearchQuery: String? = null
-    private var buildingStatusFilter: String? = null
+    private var buildingFilter: BuildingListFilter = BuildingListFilter.NEED_SETUP
     private var searchDebounceJob: Job? = null
     private var hasLoadedOnce = false
     private var shouldScrollToTop = false
+    private var isSyncingFilterChip = false
 
     private val createBuildingLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -91,11 +92,13 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
         }
 
         binding.chipGroupBuildingStatus.setOnCheckedStateChangeListener { _, checkedIds ->
-            buildingStatusFilter = when {
-                checkedIds.contains(R.id.chipBuildingApproved) -> "approved"
-                checkedIds.contains(R.id.chipBuildingPending) -> "pending"
-                checkedIds.contains(R.id.chipBuildingRejected) -> "rejected"
-                else -> null
+            if (isSyncingFilterChip) return@setOnCheckedStateChangeListener
+            buildingFilter = when {
+                checkedIds.contains(R.id.chipBuildingApproved) -> BuildingListFilter.ACTIVE
+                checkedIds.contains(R.id.chipBuildingNeedSetup) -> BuildingListFilter.NEED_SETUP
+                checkedIds.contains(R.id.chipBuildingPending) -> BuildingListFilter.PENDING
+                checkedIds.contains(R.id.chipBuildingRejected) -> BuildingListFilter.REJECTED
+                else -> BuildingListFilter.ALL
             }
             shouldScrollToTop = true
             reloadBuildings()
@@ -105,7 +108,7 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
     private fun reloadBuildings() {
         buildingViewModel.loadBuildings(
             search = buildingSearchQuery,
-            status = buildingStatusFilter
+            filter = buildingFilter
         )
     }
 
@@ -142,6 +145,23 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
         binding.layoutErrorState.root.visibility = View.VISIBLE
     }
 
+    private fun syncFilterChips(hasNeedSetup: Boolean, appliedFilter: BuildingListFilter) {
+        binding.chipBuildingNeedSetup.isVisible = hasNeedSetup
+        buildingFilter = appliedFilter
+        val targetChipId = when (appliedFilter) {
+            BuildingListFilter.NEED_SETUP -> R.id.chipBuildingNeedSetup
+            BuildingListFilter.ACTIVE -> R.id.chipBuildingApproved
+            BuildingListFilter.PENDING -> R.id.chipBuildingPending
+            BuildingListFilter.REJECTED -> R.id.chipBuildingRejected
+            BuildingListFilter.ALL, BuildingListFilter.ALL_APPROVED -> R.id.chipBuildingAll
+        }
+        if (binding.chipGroupBuildingStatus.checkedChipId != targetChipId) {
+            isSyncingFilterChip = true
+            binding.chipGroupBuildingStatus.check(targetChipId)
+            isSyncingFilterChip = false
+        }
+    }
+
     private fun hideStateViews() {
         binding.layoutEmptyState.root.visibility = View.GONE
         binding.layoutErrorState.root.visibility = View.GONE
@@ -159,6 +179,7 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
                 is BuildingListUiState.Success -> {
                     hasLoadedOnce = true
                     binding.progressBar.visibility = View.GONE
+                    syncFilterChips(state.hasNeedSetup, state.appliedFilter)
                     val scrollToTop = shouldScrollToTop
                     shouldScrollToTop = false
                     buildingAdapter.submitList(state.buildings) {
@@ -168,7 +189,7 @@ class PropertiesFragment : BaseFragment<FragmentPropertiesBinding>(FragmentPrope
                     }
                     if (state.buildings.isEmpty()) {
                         if (!buildingSearchQuery.isNullOrBlank()) {
-                            showEmptyState("Không tìm thấy tòa nhà", "Thử tìm kiếm với tên hoặc địa chỉ khác")
+                            showEmptyState("Không tìm thấy tòa nhà", "Thử tên hoặc địa chỉ khác")
                         } else {
                             showEmptyState("Chưa có tòa nhà nào", "Nhấn '+' bên dưới để gửi yêu cầu phê duyệt tòa nhà")
                         }

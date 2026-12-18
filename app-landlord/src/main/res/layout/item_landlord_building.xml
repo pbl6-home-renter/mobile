@@ -168,15 +168,6 @@
                     android:layout_width="1dp"
                     android:layout_height="0dp"
                     android:layout_weight="1" />
-
-                <TextView
-                    android:id="@+id/tvCreatedAt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:textColor="@color/rentify_text_muted"
-                    android:textSize="11sp"
-                    tools:text="2026-11-18" />
             </LinearLayout>
         </LinearLayout>
 

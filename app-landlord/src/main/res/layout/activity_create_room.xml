@@ -1,18 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/rentify_background"
-    android:orientation="vertical">
+    android:background="@color/rentify_surface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         style="@style/Widget.Rentify.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:title="Tạo Phòng mới" />
+        app:title="Tạo phòng mới" />
 
     <View
         android:layout_width="match_parent"
@@ -20,353 +25,863 @@
         android:background="@color/rentify_divider" />
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollCreateRoom"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/spacing_md">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="24dp">
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardBuilding"
+            <!-- Chế độ tạo phòng hiển thị ngay ở đầu -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/sl_textfield_card_bg"
-                app:cardCornerRadius="14dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_rounded_surface"
+                android:backgroundTint="#F1F5F9"
+                android:orientation="horizontal"
+                android:padding="4dp">
+
+                <TextView
+                    android:id="@+id/btnModeSingle"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_white"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:gravity="center"
+                    android:text="Tạo 1 phòng"
+                    android:textColor="#3978E8"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnModeBatch"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:gravity="center"
+                    android:text="Tạo nhiều phòng"
+                    android:textColor="@color/rentify_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Nhóm 1: Thông tin phòng -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_badge_pill"
+                    android:backgroundTint="#3978E8" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:text="Thông tin phòng"
+                    android:textColor="@color/rentify_text_primary"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSelectedBuilding"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:cardBackgroundColor="#F8FAFC"
+                app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/sl_textfield_card_stroke"
-                app:strokeWidth="1.5dp">
+                app:strokeColor="#E2E8F0"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="58dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/spacing_md">
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp">
 
-                    <AutoCompleteTextView
-                        android:id="@+id/actvBuilding"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="@dimen/spacing_sm"
-                        android:layout_weight="1"
-                        android:background="@null"
-                        android:cursorVisible="false"
-                        android:dropDownHeight="240dp"
-                        android:ellipsize="end"
-                        android:focusable="false"
-                        android:focusableInTouchMode="false"
-                        android:fontFamily="@font/be_vietnam_pro_regular"
-                        android:hint="Chọn tòa nhà *"
-                        android:inputType="none"
-                        android:maxLines="1"
-                        android:singleLine="true"
-                        android:textColor="@color/rentify_text"
-                        android:textColorHint="@color/rentify_text_muted"
-                        android:textSize="15sp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:text="Tòa nhà"
+                        android:textColor="@color/rentify_text_muted"
+                        android:textSize="11sp" />
 
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_chevron_down"
-                        app:tint="@color/rentify_text_muted" />
+                    <TextView
+                        android:id="@+id/tvSelectedBuildingName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:textColor="@color/rentify_text_primary"
+                        android:textSize="14sp"
+                        tools:text="Dãy trọ của Thái Bảo" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                android:id="@+id/tvBuildingError"
+            <com.rentify.app.core.ui.component.RentifyDropdownField
+                android:id="@+id/actvBuilding"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/be_vietnam_pro_regular"
-                android:textColor="@color/rentify_error"
-                android:textSize="12sp"
-                android:visibility="gone" />
+                app:hint="Tòa nhà" />
 
             <com.rentify.app.core.ui.component.RentifyTextField
                 android:id="@+id/etRoomName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_smd"
+                android:layout_marginTop="10dp"
                 android:imeOptions="actionNext"
                 android:inputType="textCapWords"
-                app:hint="Tên hoặc số phòng (VD: P.201) *" />
+                app:hint="Tên hoặc số phòng" />
+
+            <!-- Sinh danh sách cho chế độ Tạo nhiều phòng -->
+            <LinearLayout
+                android:id="@+id/layoutBatchGenerator"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.rentify.app.core.ui.component.RentifyTextField
+                        android:id="@+id/etBatchPrefix"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:inputType="textCapCharacters"
+                        app:hint="Tiền tố" />
+
+                    <com.rentify.app.core.ui.component.RentifyTextField
+                        android:id="@+id/etBatchStartNumber"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="4dp"
+                        android:layout_weight="1"
+                        android:inputType="number"
+                        app:hint="Từ số" />
+
+                    <com.rentify.app.core.ui.component.RentifyTextField
+                        android:id="@+id/etBatchCount"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:inputType="number"
+                        app:hint="Số lượng" />
+                </LinearLayout>
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_smd"
+                android:layout_marginTop="10dp"
                 android:orientation="horizontal">
 
                 <com.rentify.app.core.ui.component.RentifyTextField
                     android:id="@+id/etFloorNumber"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/spacing_sm"
+                    android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:imeOptions="actionNext"
                     android:inputType="number"
-                    app:hint="Tầng *" />
+                    app:hint="Tầng" />
 
-                <com.rentify.app.core.ui.component.RentifyTextField
-                    android:id="@+id/etArea"
+                <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_sm"
-                    android:layout_weight="1"
-                    android:imeOptions="actionNext"
-                    android:inputType="numberDecimal"
-                    app:hint="Diện tích (m²) *" />
-            </LinearLayout>
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_smd"
-                android:orientation="horizontal">
-
-                <com.rentify.app.core.ui.component.RentifyTextField
-                    android:id="@+id/etRentPrice"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/spacing_sm"
-                    android:layout_weight="1"
-                    android:imeOptions="actionNext"
-                    android:inputType="number"
-                    app:hint="Giá thuê (VNĐ) *" />
-
-                <com.rentify.app.core.ui.component.RentifyTextField
-                    android:id="@+id/etDepositAmount"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_sm"
-                    android:layout_weight="1"
-                    android:imeOptions="actionNext"
-                    android:inputType="number"
-                    app:hint="Tiền cọc (VNĐ) *" />
-            </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnQuickFillDeposit"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_gravity="end"
-                android:layout_marginTop="@dimen/spacing_xs"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minHeight="0dp"
-                android:paddingHorizontal="@dimen/spacing_sm"
-                android:text="Bằng 1 tháng tiền thuê"
-                android:textColor="@color/rentify_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_smd"
-                android:orientation="horizontal">
-
-                <com.rentify.app.core.ui.component.RentifyTextField
-                    android:id="@+id/etMaxOccupancy"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/spacing_sm"
-                    android:layout_weight="1"
-                    android:imeOptions="actionDone"
-                    android:inputType="number"
-                    app:hint="Số người tối đa" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardGenderPolicy"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_sm"
-                    android:layout_weight="1"
-                    app:cardBackgroundColor="@color/sl_textfield_card_bg"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/sl_textfield_card_stroke"
-                    app:strokeWidth="1.5dp">
-
-                    <LinearLayout
+                    <com.rentify.app.core.ui.component.RentifyTextField
+                        android:id="@+id/etArea"
                         android:layout_width="match_parent"
-                        android:layout_height="58dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="@dimen/spacing_md">
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:inputType="numberDecimal"
+                        app:hint="Diện tích" />
 
-                        <AutoCompleteTextView
-                            android:id="@+id/actvGenderPolicy"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginEnd="@dimen/spacing_sm"
-                            android:layout_weight="1"
-                            android:background="@null"
-                            android:cursorVisible="false"
-                            android:dropDownHeight="240dp"
-                            android:ellipsize="end"
-                            android:focusable="false"
-                            android:focusableInTouchMode="false"
-                            android:fontFamily="@font/be_vietnam_pro_regular"
-                            android:hint="Giới tính *"
-                            android:inputType="none"
-                            android:maxLines="1"
-                            android:singleLine="true"
-                            android:textColor="@color/rentify_text"
-                            android:textColorHint="@color/rentify_text_muted"
-                            android:textSize="15sp" />
-
-                        <ImageView
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_chevron_down"
-                            app:tint="@color/rentify_text_muted" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end|top"
+                        android:layout_marginTop="29dp"
+                        android:layout_marginEnd="14dp"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:text="m²"
+                        android:textColor="@color/rentify_text_muted"
+                        android:textSize="13sp" />
+                </FrameLayout>
             </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_md"
-                android:layout_marginBottom="@dimen/spacing_sm"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:text="Tiện ích phòng"
-                android:textColor="@color/rentify_text_primary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbAircon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:text="Điều hòa nhiệt độ" />
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbFridge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:text="Tủ lạnh" />
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbWcInside"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:text="Vệ sinh khép kín trong phòng" />
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbWaterHeater"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:text="Bình nóng lạnh" />
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbMezzanine"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:text="Gác lửng" />
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbTable"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:text="Bàn làm việc" />
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbChair"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:text="Ghế" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_md"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:text="Ảnh phòng (Bắt buộc tối thiểu 1 ảnh) *"
-                android:textColor="@color/rentify_text_primary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_xs"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1">
+
+                    <com.rentify.app.core.ui.component.RentifyTextField
+                        android:id="@+id/etMaxOccupancy"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:inputType="number"
+                        app:hint="Ở tối đa" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end|top"
+                        android:layout_marginTop="29dp"
+                        android:layout_marginEnd="14dp"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:text="người"
+                        android:textColor="@color/rentify_text_muted"
+                        android:textSize="13sp" />
+                </FrameLayout>
+
+                <com.rentify.app.core.ui.component.RentifyDropdownField
+                    android:id="@+id/actvGenderPolicy"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    app:hint="Giới tính" />
+            </LinearLayout>
+
+            <!-- Nhóm 2: Giá thuê & tiền cọc -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="10dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnPickRoomPhotos"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_badge_pill"
+                    android:backgroundTint="#3978E8" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:text="Giá thuê và tiền cọc"
+                    android:textColor="@color/rentify_text_primary"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.rentify.app.core.ui.component.RentifyTextField
+                    android:id="@+id/etRentPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="number"
+                    app:hint="Giá thuê" />
+
+                <TextView
                     android:layout_width="wrap_content"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|top"
+                    android:layout_marginTop="29dp"
+                    android:layout_marginEnd="14dp"
                     android:fontFamily="@font/be_vietnam_pro"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:minHeight="0dp"
-                    android:text="Chọn ảnh phòng"
-                    android:textAllCaps="false"
+                    android:text="đ / tháng"
+                    android:textColor="@color/rentify_text_muted"
+                    android:textSize="13sp" />
+            </FrameLayout>
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupDepositQuick"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:chipSpacingHorizontal="8dp"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipDepositZero"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Không cọc"
+                    android:textColor="@color/sl_filter_chip_text"
                     android:textSize="12sp"
-                    app:cornerRadius="20dp" />
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="16dp"
+                    app:chipMinHeight="32dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipDepositOneMonth"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Cọc 1 tháng"
+                    android:textColor="@color/sl_filter_chip_text"
+                    android:textSize="12sp"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="16dp"
+                    app:chipMinHeight="32dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipDepositTwoMonths"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Cọc 2 tháng"
+                    android:textColor="@color/sl_filter_chip_text"
+                    android:textSize="12sp"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="16dp"
+                    app:chipMinHeight="32dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <com.rentify.app.core.ui.component.RentifyTextField
+                    android:id="@+id/etDepositAmount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    android:inputType="number"
+                    app:hint="Tiền cọc" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|top"
+                    android:layout_marginTop="29dp"
+                    android:layout_marginEnd="14dp"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:text="đ"
+                    android:textColor="@color/rentify_text_muted"
+                    android:textSize="13sp" />
+            </FrameLayout>
+
+            <!-- Thẻ thu gọn Giá dịch vụ (kế thừa tòa nhà hoặc tùy chỉnh riêng) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:cardBackgroundColor="#F8FAFC"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#E2E8F0"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:text="Giá dịch vụ"
+                            android:textColor="@color/rentify_text_primary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvRoomServiceRatesBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_tag_neutral"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="3dp"
+                            android:text="Theo tòa nhà"
+                            android:textColor="#475569"
+                            android:textSize="10sp" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCustomizeRoomRates"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="30dp"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="12dp"
+                            android:text="Tùy chỉnh"
+                            android:textColor="#3978E8"
+                            android:textSize="12sp"
+                            app:backgroundTint="@color/rentify_surface"
+                            app:cornerRadius="15dp"
+                            app:strokeColor="#BFDBFE"
+                            app:strokeWidth="1dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvRoomServiceRatesSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Đang tải..."
+                        android:textColor="@color/rentify_text_secondary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/btnResetDefaultRates"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
+                        android:paddingVertical="2dp"
+                        android:text="Khôi phục giá mặc định tòa nhà"
+                        android:textColor="#3978E8"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Nhóm 3: Tiện ích phòng dạng Chip -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_badge_pill"
+                    android:backgroundTint="#3978E8" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:text="Tiện ích phòng"
+                    android:textColor="@color/rentify_text_primary"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupRoomAmenities"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="6dp">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAircon"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Điều hòa"
+                    android:textColor="@color/sl_filter_chip_text"
+                    android:textSize="12sp"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipMinHeight="36dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFridge"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Tủ lạnh"
+                    android:textColor="@color/sl_filter_chip_text"
+                    android:textSize="12sp"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipMinHeight="36dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipWcInside"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="WC khép kín"
+                    android:textColor="@color/sl_filter_chip_text"
+                    android:textSize="12sp"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipMinHeight="36dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipWaterHeater"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Bình nóng lạnh"
+                    android:textColor="@color/sl_filter_chip_text"
+                    android:textSize="12sp"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipMinHeight="36dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMezzanine"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Gác lửng"
+                    android:textColor="@color/sl_filter_chip_text"
+                    android:textSize="12sp"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipMinHeight="36dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipDesk"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Bàn làm việc"
+                    android:textColor="@color/sl_filter_chip_text"
+                    android:textSize="12sp"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipMinHeight="36dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipChair"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Ghế"
+                    android:textColor="@color/sl_filter_chip_text"
+                    android:textSize="12sp"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/sl_filter_chip_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipMinHeight="36dp"
+                    app:chipStrokeColor="@color/sl_filter_chip_stroke"
+                    app:chipStrokeWidth="0.75dp"
+                    app:ensureMinTouchTargetSize="false" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <com.rentify.app.core.ui.component.RentifyTextField
+                android:id="@+id/etRoomDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:inputType="textCapSentences|textMultiLine"
+                android:minLines="3"
+                app:hint="Mô tả phòng" />
+
+            <!-- Nhóm 4: Ảnh phòng -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_badge_pill"
+                    android:backgroundTint="#3978E8" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:text="Ảnh phòng"
+                    android:textColor="@color/rentify_text_primary"
+                    android:textSize="15sp" />
 
                 <TextView
                     android:id="@+id/tvRoomPhotosCount"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_sm"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:text="Chưa chọn ảnh"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:text="Tối thiểu 1 ảnh"
                     android:textColor="@color/rentify_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.rentify.app.landlord.ui.component.LandlordLoadingView
-                android:id="@+id/progressBar"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/btnPickRoomPhotos"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginTop="@dimen/spacing_md"
-                android:visibility="gone" />
+                android:background="@drawable/bg_upload_dropzone"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="24dp">
 
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_image_outline"
+                    app:tint="@color/rentify_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:text="Tải lên ảnh phòng"
+                    android:textColor="@color/rentify_primary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:text="Chạm để chọn ảnh từ thư viện (JPG, PNG, WebP)"
+                    android:textColor="@color/rentify_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvSelectedPhotos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:clipToPadding="false"
+                android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/rentify_divider" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/rentify_surface"
-        android:elevation="8dp"
-        android:padding="@dimen/spacing_md">
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="20dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSubmitRoom"
+        <TextView
+            android:id="@+id/tvBatchProgressStatus"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:background="@drawable/bg_button_gradient"
-            android:fontFamily="@font/be_vietnam_pro"
-            android:text="Tạo phòng mới"
-            android:textColor="@color/rentify_on_primary"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            app:backgroundTint="@null"
-            app:cornerRadius="25dp" />
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/be_vietnam_pro_medium"
+            android:gravity="center"
+            android:textColor="#3978E8"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveAndContinue"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/be_vietnam_pro_semibold"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Lưu &amp; tạo tiếp"
+                android:textColor="#3978E8"
+                android:textSize="13sp"
+                app:backgroundTint="#EFF6FF"
+                app:cornerRadius="23dp"
+                app:strokeColor="#3978E8"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSubmitRoom"
+                style="@style/Widget.Rentify.PillButton"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/be_vietnam_pro_semibold"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Tạo phòng"
+                android:textSize="14sp" />
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/viewLoadingBlocker"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#4D0F172A"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:minWidth="230dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="8dp"
+            app:strokeColor="#E2E8F0"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingVertical="22dp">
+
+                <ProgressBar
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:indeterminateTint="#3978E8" />
+
+                <TextView
+                    android:id="@+id/tvLoadingOverlayTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:gravity="center"
+                    android:text="Đang tạo phòng..."
+                    android:textColor="@color/rentify_text_primary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:gravity="center"
+                    android:text="Vui lòng đợi trong giây lát"
+                    android:textColor="@color/rentify_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+</FrameLayout>

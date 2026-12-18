@@ -2,6 +2,13 @@ package com.rentify.app.landlord.ui.property
 
 import com.rentify.app.core.ui.component.RentifyTextField
 import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
+import com.rentify.app.core.ui.extension.setOnSingleClickListener
+import com.rentify.app.core.ui.util.AddressFormatter
+import com.rentify.app.core.ui.util.RentifyDropdownHelper
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
 import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
 import com.rentify.app.landlord.ui.chat.ContextChatViewModel
@@ -36,6 +43,7 @@ import com.rentify.app.core.network.client.NetworkConfig
 import com.rentify.app.core.network.dto.billing.BillingSettingResponseDto
 import com.rentify.app.core.network.dto.billing.RateItemDto
 import com.rentify.app.core.network.dto.building.BuildingMyDetailResponseDto
+import com.rentify.app.core.network.dto.payment.PaymentReceivingAccountDto
 import com.rentify.app.core.network.dto.room.RoomMyListResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
@@ -57,22 +65,14 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         BuildingViewModelFactory(this)
     }
 
-    private val roomViewModel: RoomViewModel by viewModels {
-        RoomViewModelFactory(this)
-    }
-
     private var buildingId: String = ""
     private var currentDetail: BuildingMyDetailResponseDto? = null
     private var hasMutated: Boolean = false
     private var hasLoadedApprovedResources: Boolean = false
+    private var hasConfiguredBasicRates: Boolean = false
     private var editBuildingDialog: BottomSheetDialog? = null
     private var editBuildingErrorView: TextView? = null
     private var editBuildingSaveBtn: MaterialButton? = null
-
-    private lateinit var roomAdapter: LandlordRoomAdapter
-    private var allBuildingRooms: List<RoomMyListResponseDto> = emptyList()
-    private var selectedRoomStatus: String? = null
-    private var selectedFloorFilter: Int? = null
 
     private val createRoomLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -81,18 +81,26 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             hasMutated = true
             setResult(RESULT_OK)
             viewModel.loadBuildingDetail(buildingId)
-            roomViewModel.loadRooms(buildingId = buildingId, status = selectedRoomStatus)
         }
     }
 
-    private val roomDetailLauncher = registerForActivityResult(
+    private val roomsOverviewLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             hasMutated = true
             setResult(RESULT_OK)
             viewModel.loadBuildingDetail(buildingId)
-            roomViewModel.loadRooms(buildingId = buildingId, status = selectedRoomStatus)
+        }
+    }
+
+    private val ratePolicyLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
+        val parsed = RatePolicyActivity.parseResult(result.data) ?: return@registerForActivityResult
+        if (parsed is RatePolicyActivity.Result.Save) {
+            viewModel.saveBuildingRatePolicies(buildingId, parsed.rates)
         }
     }
 
@@ -127,21 +135,18 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             finish()
         }
 
-        setupRoomsSection()
-
         binding.swipeRefresh.setOnRefreshListener {
             viewModel.loadBuildingDetail(buildingId)
             if (currentDetail?.status.equals("approved", ignoreCase = true)) {
                 viewModel.loadBuildingPoliciesAndSettings(buildingId)
-                roomViewModel.loadRooms(buildingId = buildingId, status = selectedRoomStatus)
             }
         }
 
-        binding.rowBuildingVietQr.setOnClickListener {
+        binding.rowBuildingVietQr.setOnSingleClickListener {
             showVietQrConfigBottomSheet()
         }
 
-        binding.rowBuildingRates.setOnClickListener {
+        binding.rowBuildingRates.setOnSingleClickListener {
             val activeRates = viewModel.ratePolicyState.value?.rates.orEmpty()
             val initialRates = if (activeRates.isNotEmpty()) {
                 activeRates
@@ -151,21 +156,23 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
                         type = it.category.ifBlank { "other" },
                         name = it.name.ifBlank { "Dịch vụ" },
                         rateKind = it.rateKind.ifBlank { "flat" },
-                        unitPrice = (it.unitPrice ?: 0).toString(),
+                        unitPrice = it.unitPrice?.toString(),
                         billingUnit = it.unit.ifBlank { "kwh" }
                     )
                 }.orEmpty()
             }
-            PolicySettingBottomSheetHelper.showRatePoliciesSheet(
-                context = this,
-                initialRates = initialRates,
-                canInheritBuilding = false
-            ) { rates ->
-                viewModel.saveBuildingRatePolicies(buildingId, rates)
-            }
+            ratePolicyLauncher.launch(
+                RatePolicyActivity.newIntent(
+                    context = this,
+                    title = "Thiết lập dịch vụ",
+                    subtitle = "Thiết lập giá điện, nước và dịch vụ tự động áp dụng cho các phòng mới.",
+                    initialRates = initialRates,
+                    canInheritBuilding = false
+                )
+            )
         }
 
-        binding.rowBuildingBilling.setOnClickListener {
+        binding.rowBuildingBilling.setOnSingleClickListener {
             PolicySettingBottomSheetHelper.showBillingSettingsSheet(
                 context = this,
                 currentSetting = viewModel.billingSettingState.value,
@@ -175,66 +182,45 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             }
         }
 
-        binding.btnEditBuilding.setOnClickListener {
-            showEditBuildingBottomSheet()
-        }
-        binding.btnPendingEdit.setOnClickListener {
+        binding.btnPendingEdit.setOnSingleClickListener {
             showEditBuildingBottomSheet()
         }
 
-        binding.btnDeleteBuilding.setOnClickListener {
+        binding.btnDeleteBuilding.setOnSingleClickListener {
             showDeleteConfirmDialog()
         }
-        binding.btnPendingDelete.setOnClickListener {
+        binding.btnPendingDelete.setOnSingleClickListener {
             showDeleteConfirmDialog()
         }
 
-        binding.rowOwnershipDocs.setOnClickListener {
+        binding.rowOwnershipDocs.setOnSingleClickListener {
             showOwnershipDocsBottomSheet()
         }
-        binding.btnPendingUploadDoc.setOnClickListener {
+        binding.btnPendingUploadDoc.setOnSingleClickListener {
             pickOwnershipDocLauncher.launch("image/*")
         }
 
-        binding.btnAddRoomInBuilding.setOnClickListener {
+        binding.btnOpenRoomsOverview.setOnSingleClickListener {
             val detail = currentDetail
-            if (detail != null && !detail.status.equals("approved", ignoreCase = true)) {
-                showMessage("Tòa nhà cần được phê duyệt trước khi thêm phòng mới.")
-                return@setOnClickListener
-            }
-            val intent = CreateRoomActivity.newIntent(this, buildingId)
-            createRoomLauncher.launch(intent)
+            val intent = BuildingRoomsOverviewActivity.newIntent(
+                context = this,
+                buildingId = buildingId,
+                buildingName = detail?.name.orEmpty()
+            )
+            roomsOverviewLauncher.launch(intent)
         }
+
+        binding.btnSetupRates.setOnSingleClickListener { binding.rowBuildingRates.performClick() }
+        binding.btnSetupAddRoom.setOnSingleClickListener {
+            createRoomLauncher.launch(CreateRoomActivity.newIntent(this, buildingId))
+        }
+        binding.rowSetupVietQr.setOnSingleClickListener { binding.rowBuildingVietQr.performClick() }
+        binding.rowSetupBilling.setOnSingleClickListener { binding.rowBuildingBilling.performClick() }
+        binding.rowSetupDocs.setOnSingleClickListener { showOwnershipDocsBottomSheet() }
+        binding.btnSetupComplete.setOnSingleClickListener { completeBuildingSetup() }
+        binding.btnSetupDeleteBuilding.setOnSingleClickListener { showDeleteConfirmDialog() }
 
         viewModel.loadBuildingDetail(buildingId)
-    }
-
-    private fun setupRoomsSection() {
-        roomAdapter = LandlordRoomAdapter(
-            onRoomClick = { room ->
-                val intent = LandlordRoomDetailActivity.newIntent(this, room.id)
-                roomDetailLauncher.launch(intent)
-            },
-            onMarkReadyClick = { room ->
-                hasMutated = true
-                roomViewModel.markRoomReady(room.id)
-            }
-        )
-
-        binding.rvBuildingRooms.apply {
-            layoutManager = LinearLayoutManager(this@BuildingDetailActivity)
-            adapter = roomAdapter
-        }
-
-        binding.chipGroupBuildingRoomStatus.setOnCheckedStateChangeListener { _, checkedIds ->
-            selectedRoomStatus = when {
-                checkedIds.contains(R.id.chipBldRoomAvailable) -> "available"
-                checkedIds.contains(R.id.chipBldRoomOccupied) -> "occupied"
-                checkedIds.contains(R.id.chipBldRoomMaintenance) -> "maintenance"
-                else -> null
-            }
-            roomViewModel.loadRooms(buildingId = buildingId, status = selectedRoomStatus)
-        }
     }
 
     override fun observeData() {
@@ -280,6 +266,10 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             bindBuildingBillingSection(setting)
         }
 
+        viewModel.receivingAccountState.collectWhenStarted { account ->
+            bindReceivingAccountStatus(account)
+        }
+
         viewModel.actionState.collectWhenStarted { state ->
             when (state) {
                 is BuildingActionUiState.Loading -> {
@@ -300,6 +290,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
                     showSuccess(state.message)
                     viewModel.resetActionState()
                     if (state.message.contains("Xóa")) {
+                        BuildingSetupPrefs.markSetupCompleted(buildingId)
                         finish()
                     }
                 }
@@ -320,103 +311,6 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
                 }
             }
         }
-
-        roomViewModel.roomListState.collectWhenStarted { state ->
-            when (state) {
-                is RoomListUiState.Loading -> Unit
-                is RoomListUiState.Success -> {
-                    allBuildingRooms = state.rooms
-                    if (state.rooms.isNotEmpty() && currentDetail?.status.equals("approved", ignoreCase = true)) {
-                        binding.layoutBuildingStatusBanner.visibility = View.GONE
-                    }
-                    rebuildFloorChips(state.rooms)
-                    applyFloorFilter()
-                }
-                is RoomListUiState.Error -> {
-                    binding.tvEmptyBuildingRooms.visibility = View.VISIBLE
-                    binding.tvEmptyBuildingRooms.text = state.message
-                }
-            }
-        }
-
-        roomViewModel.actionState.collectWhenStarted { state ->
-            when (state) {
-                is RoomActionUiState.Loading -> {
-                    binding.detailProgressBar.visibility = View.VISIBLE
-                }
-                is RoomActionUiState.Success -> {
-                    binding.detailProgressBar.visibility = View.GONE
-                    showSuccess(state.message)
-                    roomViewModel.resetActionState()
-                    viewModel.loadBuildingDetail(buildingId)
-                    roomViewModel.loadRooms(buildingId = buildingId, status = selectedRoomStatus)
-                }
-                is RoomActionUiState.Error -> {
-                    binding.detailProgressBar.visibility = View.GONE
-                    showError(state.message)
-                    roomViewModel.resetActionState()
-                }
-                is RoomActionUiState.Idle -> Unit
-            }
-        }
-    }
-
-    private fun rebuildFloorChips(rooms: List<RoomMyListResponseDto>) {
-        val floors = rooms.mapNotNull { it.floorNumber }.filter { it > 0 }.distinct().sorted()
-        if (floors.isEmpty()) {
-            binding.scrollBuildingRoomFloors.visibility = View.GONE
-            selectedFloorFilter = null
-            return
-        }
-        if (selectedFloorFilter != null && !floors.contains(selectedFloorFilter)) {
-            selectedFloorFilter = null
-        }
-
-        binding.scrollBuildingRoomFloors.visibility = View.VISIBLE
-        binding.chipGroupBuildingRoomFloor.setOnCheckedStateChangeListener(null)
-        binding.chipGroupBuildingRoomFloor.removeAllViews()
-
-        val density = resources.displayMetrics.density
-        val buildCompactChip: (String, Boolean) -> Chip = { label, checked ->
-            Chip(this).apply {
-                id = View.generateViewId()
-                text = label
-                isCheckable = true
-                isChecked = checked
-                isChipIconVisible = false
-                chipMinHeight = 32f * density
-                chipCornerRadius = 16f * density
-                setEnsureMinTouchTargetSize(false)
-                textSize = 12f
-            }
-        }
-
-        val allChip = buildCompactChip("Tất cả tầng", selectedFloorFilter == null)
-        binding.chipGroupBuildingRoomFloor.addView(allChip)
-
-        val floorIdMap = mutableMapOf<Int, Int>()
-        for (floor in floors) {
-            val chip = buildCompactChip("Tầng $floor", selectedFloorFilter == floor)
-            floorIdMap[chip.id] = floor
-            binding.chipGroupBuildingRoomFloor.addView(chip)
-        }
-
-        binding.chipGroupBuildingRoomFloor.setOnCheckedStateChangeListener { _, checkedIds ->
-            val checkedId = checkedIds.firstOrNull()
-            selectedFloorFilter = if (checkedId != null) floorIdMap[checkedId] else null
-            applyFloorFilter()
-        }
-    }
-
-    private fun applyFloorFilter() {
-        val filtered = if (selectedFloorFilter == null) {
-            allBuildingRooms
-        } else {
-            allBuildingRooms.filter { it.floorNumber == selectedFloorFilter }
-        }
-        roomAdapter.submitList(filtered)
-        binding.tvEmptyBuildingRooms.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
-        binding.tvBuildingRoomsSubtitle.text = "${filtered.size} phòng được hiển thị"
     }
 
     private fun bindBuildingDetail(building: BuildingMyDetailResponseDto) {
@@ -427,7 +321,24 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             if (building.ward.isNotBlank()) append(", ${building.ward}")
             if (building.province.isNotBlank()) append(", ${building.province}")
         }
-        binding.tvDetailFullAddress.text = fullAddr
+        binding.tvDetailFullAddress.text = AddressFormatter.formatCompactAddress(
+            address = building.address,
+            ward = building.ward,
+            province = building.province
+        )
+        val rawCreatedDate = if (building.createdAt.length >= 10) building.createdAt.substring(0, 10) else building.createdAt
+        val createdParts = rawCreatedDate.split("-")
+        val formattedCreatedDate = if (createdParts.size == 3) {
+            "${createdParts[2]}/${createdParts[1]}/${createdParts[0]}"
+        } else {
+            rawCreatedDate
+        }
+        if (formattedCreatedDate.isNotBlank()) {
+            binding.layoutDetailCreatedAt.visibility = View.VISIBLE
+            binding.tvDetailCreatedAt.text = "Ngày tạo: $formattedCreatedDate"
+        } else {
+            binding.layoutDetailCreatedAt.visibility = View.GONE
+        }
 
         val status = building.status.lowercase()
         val isApproved = status == "approved"
@@ -438,40 +349,86 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         binding.swipeRefresh.setBackgroundColor(surfaceColor)
         binding.scrollDetailContent.setBackgroundColor(surfaceColor)
 
-        if (isPending) {
+        if (isPending || isRejected) {
+            binding.toolbar.title = "Chi tiết Tòa nhà"
             binding.layoutPendingDetailContainer.visibility = View.VISIBLE
             binding.layoutPendingFooter.visibility = View.VISIBLE
+            binding.layoutSetupContainer.visibility = View.GONE
             binding.layoutApprovedDetailContainer.visibility = View.GONE
             bindPendingDetail(building, fullAddr)
             return
         }
 
-        binding.layoutPendingDetailContainer.visibility = View.GONE
-        binding.layoutPendingFooter.visibility = View.GONE
-        binding.layoutApprovedDetailContainer.visibility = View.VISIBLE
-
         if (isApproved && !hasLoadedApprovedResources) {
             hasLoadedApprovedResources = true
             viewModel.loadBuildingPoliciesAndSettings(buildingId)
-            roomViewModel.loadRooms(buildingId = buildingId, status = selectedRoomStatus)
         }
 
-        val floorsCount = building.totalFloors ?: 1
-        val totalRooms = if (building.totalRooms > 0) building.totalRooms else allBuildingRooms.size
-        val createdDate = if (building.createdAt.length >= 10) building.createdAt.substring(0, 10) else building.createdAt
-        binding.tvDetailSubMeta.text = if (isApproved) {
-            listOfNotNull(
-                "$floorsCount tầng lầu",
-                "$totalRooms phòng độc lập",
-                createdDate.takeIf { it.isNotBlank() }?.let { "Khởi tạo: $it" }
-            ).joinToString(" • ")
+        val am = building.amenities
+        val amenityNames = mutableListOf<String>()
+        if (am?.elevator == true) amenityNames.add("Thang máy")
+        if (am?.parking == true) amenityNames.add("Chỗ để xe")
+        if (am?.securityCamera == true) amenityNames.add("Camera an ninh")
+        if (am?.fingerprintLock == true) amenityNames.add("Khóa vân tay")
+        val amenitiesSummary = if (amenityNames.isEmpty()) {
+            "Chưa thiết lập tiện ích"
         } else {
-            createdDate.takeIf { it.isNotBlank() }?.let { "Ngày gửi hồ sơ: $it" }.orEmpty()
+            amenityNames.joinToString(", ")
         }
-        binding.tvDetailSubMeta.visibility = if (binding.tvDetailSubMeta.text.isNullOrBlank()) View.GONE else View.VISIBLE
+
+        val isNeedSetup = BuildingSetupPrefs.isNeedSetup(building.id, building.status, building.totalRooms)
+        if (isNeedSetup) {
+            binding.toolbar.title = "Thiết lập tòa nhà"
+            binding.layoutPendingDetailContainer.visibility = View.GONE
+            binding.layoutPendingFooter.visibility = View.GONE
+            binding.layoutApprovedDetailContainer.visibility = View.GONE
+            binding.layoutSetupContainer.visibility = View.VISIBLE
+
+            binding.tvSetupBuildingName.text = building.name
+            binding.tvSetupBuildingAddress.text = AddressFormatter.formatCompactAddress(
+                address = building.address,
+                ward = building.ward,
+                province = building.province
+            )
+            if (formattedCreatedDate.isNotBlank()) {
+                binding.layoutSetupCreatedAt.visibility = View.VISIBLE
+                binding.tvSetupBuildingCreatedAt.text = "Ngày tạo: $formattedCreatedDate"
+            } else {
+                binding.layoutSetupCreatedAt.visibility = View.GONE
+            }
+
+            binding.tvBuildingAmenitiesList.text = amenitiesSummary
+
+            bindSetupRoomsCard(building.totalRooms)
+            if (viewModel.ratePolicyState.value == null) {
+                val mappedRates = building.ratePolicies.map {
+                    RateItemDto(
+                        type = it.category.ifBlank { "other" },
+                        name = it.name.ifBlank { "Dịch vụ" },
+                        rateKind = it.rateKind.ifBlank { "flat" },
+                        unitPrice = it.unitPrice?.toString(),
+                        billingUnit = it.unit.ifBlank { "kwh" }
+                    )
+                }
+                bindBuildingRatesSection(mappedRates)
+            } else {
+                updateSetupProgressAndFinishButton(building.totalRooms)
+            }
+            return
+        }
+
+        binding.toolbar.title = "Chi tiết Tòa nhà"
+        binding.layoutPendingDetailContainer.visibility = View.GONE
+        binding.layoutPendingFooter.visibility = View.GONE
+        binding.layoutSetupContainer.visibility = View.GONE
+        binding.layoutApprovedDetailContainer.visibility = View.VISIBLE
+
+        val floorsCount = building.totalFloors ?: 1
+        val totalRooms = building.totalRooms
 
         val approvedVis = if (isApproved) View.VISIBLE else View.GONE
         binding.layoutOccupancySection.visibility = approvedVis
+        binding.layoutSettingsHeader.visibility = approvedVis
         binding.rowBuildingRates.visibility = approvedVis
         binding.dividerBuildingRates.visibility = approvedVis
         binding.rowBuildingBilling.visibility = approvedVis
@@ -481,78 +438,14 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         binding.cardBuildingRooms.visibility = approvedVis
         binding.btnOpenBuildingChat.visibility = approvedVis
 
-        binding.tvDetailOccupiedRooms.text = "${building.occupiedRooms} / $totalRooms phòng đang thuê"
-        binding.tvDetailTotalFloors.text = "Số tầng: $floorsCount"
+        binding.tvDetailOccupiedRooms.text = "${building.occupiedRooms} / $totalRooms"
+        binding.tvDetailTotalFloors.text = "$floorsCount tầng"
         binding.tvDetailOccupancyRate.text = building.occupancyRate
 
-        val rateNumeric = building.occupancyRate.replace("%", "").trim().toDoubleOrNull()?.roundToInt() ?: 0
-        binding.pbOccupancy.progress = rateNumeric.coerceIn(0, 100)
+        binding.layoutDetailReviewNote.visibility = View.GONE
+        binding.layoutBuildingStatusBanner.visibility = View.GONE
 
-        val (badgeText, textColor, bgColor) = when (status) {
-            "approved" -> Triple("Đã duyệt", StatusPalette.successText(this@BuildingDetailActivity), StatusPalette.successBg(this@BuildingDetailActivity))
-            "rejected" -> Triple("Bị từ chối", StatusPalette.dangerText(this@BuildingDetailActivity), StatusPalette.dangerBg(this@BuildingDetailActivity))
-            else -> Triple("Chờ duyệt", StatusPalette.warningText(this@BuildingDetailActivity), StatusPalette.warningBg(this@BuildingDetailActivity))
-        }
-
-        binding.tvDetailStatusBadge.text = badgeText
-        binding.tvDetailStatusBadge.setTextColor(textColor)
-        binding.tvDetailStatusBadge.background = GradientDrawable().apply {
-            setColor(bgColor)
-            cornerRadius = 16f
-        }
-
-        if (isRejected && !building.reviewNote.isNullOrBlank()) {
-            binding.layoutDetailReviewNote.visibility = View.VISIBLE
-            binding.tvDetailReviewNote.text = building.reviewNote
-            binding.layoutDetailReviewNote.background = GradientDrawable().apply {
-                setColor(StatusPalette.dangerBg(this@BuildingDetailActivity))
-                cornerRadius = 12f
-            }
-        } else {
-            binding.layoutDetailReviewNote.visibility = View.GONE
-        }
-
-        when {
-            isPending -> {
-                binding.layoutBuildingStatusBanner.visibility = View.VISIBLE
-                binding.tvBuildingStatusBanner.text =
-                    "Hồ sơ đang chờ Admin xác minh. Sau khi được duyệt, bạn có thể thiết lập biểu giá và thêm phòng."
-                binding.tvBuildingStatusBanner.setTextColor(StatusPalette.warningText(this@BuildingDetailActivity))
-                binding.layoutBuildingStatusBanner.background = GradientDrawable().apply {
-                    setColor(StatusPalette.warningBg(this@BuildingDetailActivity))
-                    cornerRadius = 12f
-                }
-            }
-            isApproved && totalRooms == 0 -> {
-                binding.layoutBuildingStatusBanner.visibility = View.VISIBLE
-                binding.tvBuildingStatusBanner.text =
-                    "Tòa nhà đã được duyệt. Hãy thiết lập biểu giá dịch vụ và thêm phòng trọ để bắt đầu vận hành."
-                binding.tvBuildingStatusBanner.setTextColor(
-                    ContextCompat.getColor(this@BuildingDetailActivity, CoreUiR.color.rentify_primary)
-                )
-                binding.layoutBuildingStatusBanner.background = GradientDrawable().apply {
-                    setColor(android.graphics.Color.parseColor("#EFF6FF"))
-                    cornerRadius = 12f
-                }
-            }
-            else -> {
-                binding.layoutBuildingStatusBanner.visibility = View.GONE
-            }
-        }
-
-        // Building Amenities
-        val am = building.amenities
-        val amenityNames = mutableListOf<String>()
-        if (am?.elevator == true) amenityNames.add("Thang máy")
-        if (am?.parking == true) amenityNames.add("Chỗ để xe")
-        if (am?.securityCamera == true) amenityNames.add("Camera an ninh")
-        if (am?.fingerprintLock == true) amenityNames.add("Khóa vân tay")
-
-        binding.tvBuildingAmenitiesList.text = if (amenityNames.isEmpty()) {
-            "Chưa thiết lập tiện ích"
-        } else {
-            amenityNames.joinToString(" • ")
-        }
+        binding.tvBuildingAmenitiesList.text = amenitiesSummary
 
         // Ownership Documents
         bindOwnershipCertificates(building.ownershipCertificateUrls)
@@ -571,47 +464,82 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             bindBuildingRatesSection(mappedRates)
         }
 
-        // VietQR
-        if (building.vietQrConfigured) {
-            binding.tvVietQrStatus.text = "Đã cấu hình tài khoản nhận tiền"
-            binding.tvVietQrStatus.setTextColor(StatusPalette.successText(this@BuildingDetailActivity))
+        // Tài khoản nhận tiền
+        bindReceivingAccountStatus(viewModel.receivingAccountState.value)
+    }
+
+    private fun bindSetupRoomsCard(totalRooms: Int) {
+        if (totalRooms > 0) {
+            binding.tvSetupRoomsStep.text = "✓"
+            binding.tvSetupRoomsStep.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#16A34A"))
+            binding.tvSetupRoomsDesc.text = "Đã tạo $totalRooms phòng trong tòa nhà."
+            binding.btnSetupAddRoom.text = "Thêm phòng khác"
+            binding.btnSetupAddRoom.setBackgroundResource(R.drawable.bg_setup_rates_configured)
+            binding.btnSetupAddRoom.setTextColor(android.graphics.Color.parseColor("#3978E8"))
         } else {
-            binding.tvVietQrStatus.text = "Chưa cấu hình tài khoản nhận tiền"
-            binding.tvVietQrStatus.setTextColor(StatusPalette.secondaryText(this@BuildingDetailActivity))
+            binding.tvSetupRoomsStep.text = "2"
+            binding.tvSetupRoomsStep.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#3978E8"))
+            binding.tvSetupRoomsDesc.text = "Tạo phòng đầu tiên để bắt đầu quản lý và cho thuê tòa nhà."
+            binding.btnSetupAddRoom.text = "Thêm phòng"
+            binding.btnSetupAddRoom.setBackgroundResource(CoreUiR.drawable.bg_pill_button)
+            binding.btnSetupAddRoom.setTextColor(
+                ContextCompat.getColor(this, CoreUiR.color.rentify_on_primary)
+            )
         }
+    }
+
+    private fun updateSetupProgressAndFinishButton(totalRooms: Int) {
+        val hasRooms = totalRooms > 0
+        val completedSteps = (if (hasConfiguredBasicRates) 1 else 0) + (if (hasRooms) 1 else 0)
+        binding.tvSetupProgressCount.text = "$completedSteps / 2"
+        binding.pbSetupProgress.progress = completedSteps
+        binding.btnSetupComplete.alpha = if (hasRooms) 1f else 0.55f
+    }
+
+    private fun completeBuildingSetup() {
+        val current = currentDetail ?: return
+        if (current.totalRooms <= 0) {
+            showMessage("Vui lòng thêm ít nhất 1 phòng trước khi hoàn tất thiết lập")
+            return
+        }
+        BuildingSetupPrefs.markSetupCompleted(current.id)
+        hasMutated = true
+        setResult(RESULT_OK)
+        showSuccess("Đã hoàn tất thiết lập tòa nhà")
+        bindBuildingDetail(current)
     }
 
     private fun bindBuildingRatesSection(rates: List<RateItemDto>) {
         val hasElectricity = rates.any { it.type.equals("electricity", ignoreCase = true) }
         val hasWater = rates.any { it.type.equals("water", ignoreCase = true) }
+        val hasBasicRates = rates.isNotEmpty() && hasElectricity && hasWater
+        hasConfiguredBasicRates = hasBasicRates
+        updateSetupProgressAndFinishButton(currentDetail?.totalRooms ?: 0)
 
-        if (rates.isEmpty() || !hasElectricity || !hasWater) {
-            binding.tvBuildingRatesSummary.text = "Chưa đủ đơn giá điện/nước • Chạm để thiết lập"
-            binding.tvBuildingRatesSummary.setTextColor(
-                ContextCompat.getColor(this, CoreUiR.color.rentify_warning_text)
+        if (!hasBasicRates) {
+            binding.tvSetupRatesStep.text = "1"
+            binding.tvSetupRatesStep.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#3978E8"))
+            binding.btnSetupRates.text = "Thiết lập"
+            binding.btnSetupRates.setBackgroundResource(CoreUiR.drawable.bg_pill_button)
+            binding.btnSetupRates.setTextColor(
+                ContextCompat.getColor(this, CoreUiR.color.rentify_on_primary)
             )
         } else {
-            binding.tvBuildingRatesSummary.text = rates.joinToString(" • ") {
-                PolicySettingBottomSheetHelper.formatRateSummary(it)
-            }
-            binding.tvBuildingRatesSummary.setTextColor(
-                ContextCompat.getColor(this, CoreUiR.color.rentify_text_secondary)
-            )
+            binding.tvSetupRatesStep.text = "✓"
+            binding.tvSetupRatesStep.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#16A34A"))
+            binding.btnSetupRates.text = "Chỉnh sửa giá"
+            binding.btnSetupRates.setBackgroundResource(R.drawable.bg_setup_rates_configured)
+            binding.btnSetupRates.setTextColor(android.graphics.Color.parseColor("#3978E8"))
         }
     }
 
-    private fun bindBuildingBillingSection(setting: BillingSettingResponseDto?) {
-        val dueDay = setting?.paymentDueDay ?: 5
-        val remindDay = setting?.remindDay
-        val botOn = setting?.botEnabled ?: true
-        val remindText = if (remindDay != null) "Nhắc ngày $remindDay" else "Không nhắc"
-        val botText = if (botOn) "Bot đang bật" else "Bot đang tắt"
-        binding.tvBuildingBillingSummary.text = "Ngày thu: $dueDay hàng tháng • $remindText • $botText"
-    }
+    private fun bindBuildingBillingSection(@Suppress("UNUSED_PARAMETER") setting: BillingSettingResponseDto?) = Unit
 
-    private fun bindOwnershipCertificates(urls: List<String>) {
-        binding.tvOwnershipDocsCount.text = "${urls.size} tệp đính kèm"
-    }
+    private fun bindOwnershipCertificates(@Suppress("UNUSED_PARAMETER") urls: List<String>) = Unit
 
     private fun showOwnershipDocsBottomSheet() {
         val urls = currentDetail?.ownershipCertificateUrls.orEmpty()
@@ -688,13 +616,30 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         val parts = rawDate.split("-")
         binding.tvPendingCreatedAt.text = if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else rawDate.ifBlank { "---" }
 
-        binding.tvPendingStatus.text = "Chờ duyệt"
-        binding.tvPendingStatus.setTextColor(StatusPalette.warningText(this))
-
-        binding.tvPendingBanner.setTextColor(StatusPalette.warningText(this))
-        binding.layoutPendingBanner.background = GradientDrawable().apply {
-            setColor(StatusPalette.warningBg(this@BuildingDetailActivity))
-            cornerRadius = 12f * resources.displayMetrics.density
+        val isRejected = building.status.equals("rejected", ignoreCase = true)
+        if (isRejected) {
+            binding.tvPendingStatus.text = "Bị từ chối"
+            binding.tvPendingStatus.setTextColor(StatusPalette.dangerText(this))
+            binding.tvPendingBanner.text = if (!building.reviewNote.isNullOrBlank()) {
+                "Lý do từ chối: ${building.reviewNote}"
+            } else {
+                "Hồ sơ bị từ chối. Vui lòng cập nhật lại thông tin hoặc bổ sung ảnh minh chứng."
+            }
+            binding.tvPendingBanner.setTextColor(StatusPalette.dangerText(this))
+            binding.layoutPendingBanner.background = GradientDrawable().apply {
+                setColor(StatusPalette.dangerBg(this@BuildingDetailActivity))
+                cornerRadius = 12f * resources.displayMetrics.density
+            }
+        } else {
+            binding.tvPendingStatus.text = "Chờ duyệt"
+            binding.tvPendingStatus.setTextColor(StatusPalette.warningText(this))
+            binding.tvPendingBanner.text =
+                "Hồ sơ đang chờ Admin xác minh. Sau khi được duyệt, bạn có thể thiết lập biểu giá và thêm phòng."
+            binding.tvPendingBanner.setTextColor(StatusPalette.warningText(this))
+            binding.layoutPendingBanner.background = GradientDrawable().apply {
+                setColor(StatusPalette.warningBg(this@BuildingDetailActivity))
+                cornerRadius = 12f * resources.displayMetrics.density
+            }
         }
 
         bindPendingOwnershipDocs(building.ownershipCertificateUrls)
@@ -716,11 +661,11 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         val density = resources.displayMetrics.density
         val gatewayOrigin = NetworkConfig.DEFAULT_BASE_URL.substringBefore("/api/")
         val authToken = runBlocking { TokenDataStore(applicationContext).accessToken.first() }
-        val padPx = (12f * density).roundToInt()
+        val rowVerticalPadPx = (8f * density).roundToInt()
         val thumbSizePx = (48f * density).roundToInt()
         val thumbMarginPx = (12f * density).roundToInt()
         val strokeColor = android.graphics.Color.parseColor("#E2E8F0")
-        val cardBgColor = android.graphics.Color.parseColor("#F8FAFC")
+        val dividerColor = ContextCompat.getColor(this, CoreUiR.color.rentify_divider)
         val textColor = ContextCompat.getColor(this, CoreUiR.color.rentify_text_primary)
         val mutedColor = ContextCompat.getColor(this, CoreUiR.color.rentify_text_muted)
         val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
@@ -735,21 +680,17 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             val fileName = resolvedUrl.substringBefore("?").substringAfterLast("/").ifBlank { "Tệp ${index + 1}" }
             val isPdf = fileName.endsWith(".pdf", ignoreCase = true)
 
-            val card = LinearLayout(this).apply {
+            val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(padPx, padPx, padPx, padPx)
+                setPadding(0, rowVerticalPadPx, 0, rowVerticalPadPx)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    if (index < urls.lastIndex) bottomMargin = (8f * density).roundToInt()
-                }
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    setColor(cardBgColor)
-                    setStroke((1f * density).roundToInt(), strokeColor)
-                    cornerRadius = 12f * density
+                )
+                val outValue = TypedValue()
+                if (theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)) {
+                    setBackgroundResource(outValue.resourceId)
                 }
                 isClickable = true
                 isFocusable = true
@@ -789,13 +730,28 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
                     layoutParams = LinearLayout.LayoutParams(thumbSizePx, thumbSizePx).apply {
                         marginEnd = thumbMarginPx
                     }
+                    val pulseAnim = android.view.animation.AlphaAnimation(0.45f, 1.0f).apply {
+                        duration = 750L
+                        repeatMode = android.view.animation.Animation.REVERSE
+                        repeatCount = android.view.animation.Animation.INFINITE
+                    }
+                    startAnimation(pulseAnim)
                     load(resolvedUrl) {
                         crossfade(true)
                         if (!authToken.isNullOrBlank()) {
                             addHeader("Authorization", "Bearer $authToken")
                         }
-                        placeholder(CoreUiR.drawable.ic_file_text)
                         error(CoreUiR.drawable.ic_file_text)
+                        listener(
+                            onSuccess = { _, _ ->
+                                clearAnimation()
+                                alpha = 1f
+                            },
+                            onError = { _, _ ->
+                                clearAnimation()
+                                alpha = 1f
+                            }
+                        )
                     }
                 }
             }
@@ -823,48 +779,124 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
 
             textCol.addView(tvName)
             textCol.addView(tvSub)
-            card.addView(previewView)
-            card.addView(textCol)
-            container.addView(card)
+            row.addView(previewView)
+            row.addView(textCol)
+            container.addView(row)
+
+            if (index < urls.lastIndex) {
+                container.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        (1f * density).roundToInt().coerceAtLeast(1)
+                    )
+                    setBackgroundColor(dividerColor)
+                })
+            }
         }
     }
+
+    private fun bindReceivingAccountStatus(@Suppress("UNUSED_PARAMETER") account: PaymentReceivingAccountDto?) = Unit
 
     private fun showVietQrConfigBottomSheet() {
         val dialog = BottomSheetDialog(this)
         val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_vietqr_config, null)
         dialog.setContentView(sheetView)
 
-        val etBankCode = sheetView.findViewById<RentifyTextField>(R.id.etBankCode)
-        val etBankName = sheetView.findViewById<RentifyTextField>(R.id.etBankName)
+        val layoutVerifiedCard = sheetView.findViewById<View>(R.id.layoutVerifiedAccountCard)
+        val tvVerifiedInfo = sheetView.findViewById<TextView>(R.id.tvVerifiedAccountInfo)
+        val tvVerifiedHolder = sheetView.findViewById<TextView>(R.id.tvVerifiedAccountHolder)
+        val actvBank = sheetView.findViewById<com.rentify.app.core.ui.component.RentifyDropdownField>(R.id.actvReceivingBank)
+        val etCustomBankCode = sheetView.findViewById<RentifyTextField>(R.id.etCustomBankCode)
         val etAccountNumber = sheetView.findViewById<RentifyTextField>(R.id.etAccountNumber)
-        val etAccountHolderName = sheetView.findViewById<RentifyTextField>(R.id.etAccountHolderName)
-        val etBranch = sheetView.findViewById<RentifyTextField>(R.id.etBranch)
         val btnSave = sheetView.findViewById<Button>(R.id.btnSaveVietQr)
-        val pbLoading = sheetView.findViewById<ProgressBar>(R.id.pbVietQrLoading)
 
+        val bankOptions = listOf(
+            "MB - Ngân hàng Quân Đội" to "MB",
+            "VCB - Vietcombank" to "VCB",
+            "TCB - Techcombank" to "TCB",
+            "ACB - Á Châu" to "ACB",
+            "BIDV - Đầu tư & Phát triển" to "BIDV",
+            "CTG - VietinBank" to "CTG",
+            "VPB - VPBank" to "VPB",
+            "TPB - TPBank" to "TPB",
+            "STB - Sacombank" to "STB",
+            "VIB - Quốc tế VIB" to "VIB",
+            "HDB - HDBank" to "HDB",
+            "MSB - Hàng Hải MSB" to "MSB",
+            "OCB - Phương Đông" to "OCB",
+            "SHB - Sài Gòn Hà Nội" to "SHB",
+            "Khác (nhập mã ngân hàng)" to ""
+        )
+
+        etCustomBankCode.textInputLayout.isExpandedHintEnabled = false
+        etCustomBankCode.textInputLayout.placeholderText = "MB"
+        etAccountNumber.textInputLayout.isExpandedHintEnabled = false
+        etAccountNumber.textInputLayout.placeholderText = "0987654321"
+
+        var selectedBankCode = ""
+        actvBank.setItems(bankOptions.map { it.first })
+        actvBank.setOnItemClickListener { _, _, position, _ ->
+            val code = bankOptions.getOrNull(position)?.second.orEmpty()
+            selectedBankCode = code
+            etCustomBankCode.visibility = if (code.isEmpty()) View.VISIBLE else View.GONE
+            actvBank.setError(null)
+            etCustomBankCode.setError(null)
+        }
+
+        val currentAccount = viewModel.receivingAccountState.value
+        if (currentAccount != null) {
+            layoutVerifiedCard.visibility = View.VISIBLE
+            tvVerifiedInfo.text = "${currentAccount.bankCode} - ${currentAccount.accountNumber}"
+            tvVerifiedHolder.text = "Chủ tài khoản: ${currentAccount.accountName}"
+            val matchedIndex = bankOptions.indexOfFirst { it.second.equals(currentAccount.bankCode, ignoreCase = true) }
+            if (matchedIndex >= 0) {
+                selectedBankCode = bankOptions[matchedIndex].second
+                actvBank.setText(bankOptions[matchedIndex].first, false)
+                etCustomBankCode.visibility = View.GONE
+            } else {
+                selectedBankCode = ""
+                actvBank.setText(bankOptions.last().first, false)
+                etCustomBankCode.visibility = View.VISIBLE
+                etCustomBankCode.text = currentAccount.bankCode
+            }
+            etAccountNumber.text = currentAccount.accountNumber
+        } else {
+            selectedBankCode = bankOptions.first().second
+            actvBank.setText(bankOptions.first().first, false)
+        }
+
+        val accountRegex = Regex("^[0-9]{6,20}$")
         btnSave.setOnClickListener {
-            val bankCode = etBankCode.text.trim()
-            val bankName = etBankName.text.trim()
+            val bankCode = if (selectedBankCode.isNotEmpty()) {
+                selectedBankCode
+            } else {
+                etCustomBankCode.text.trim().uppercase()
+            }
             val accountNumber = etAccountNumber.text.trim()
-            val accountHolderName = etAccountHolderName.text.trim().uppercase()
-            val branch = etBranch.text.trim()
 
-            if (bankCode.isEmpty() || bankName.isEmpty() || accountNumber.isEmpty() || accountHolderName.isEmpty()) {
-                dialog.showMessage("Vui lòng điền đủ các trường bắt buộc (*)")
-                return@setOnClickListener
+            var hasError = false
+            if (bankCode.length !in 2..20) {
+                if (selectedBankCode.isEmpty()) {
+                    etCustomBankCode.setError("Mã ngân hàng từ 2 đến 20 ký tự")
+                } else {
+                    actvBank.setError("Vui lòng chọn ngân hàng")
+                }
+                hasError = true
+            } else {
+                actvBank.setError(null)
+                etCustomBankCode.setError(null)
             }
 
-            btnSave.isEnabled = false
-            pbLoading.visibility = View.VISIBLE
+            if (!accountRegex.matches(accountNumber)) {
+                etAccountNumber.setError("Số tài khoản gồm 6 đến 20 chữ số")
+                hasError = true
+            } else {
+                etAccountNumber.setError(null)
+            }
 
-            viewModel.configureVietQr(
-                buildingId = buildingId,
-                bankCode = bankCode,
-                bankName = bankName,
-                accountNumber = accountNumber,
-                accountHolderName = accountHolderName,
-                branch = branch
-            )
+            if (hasError) return@setOnClickListener
+
+            viewModel.saveReceivingAccount(bankCode = bankCode, accountNumber = accountNumber)
             dialog.dismiss()
         }
 
@@ -874,12 +906,18 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
 
     private fun showEditBuildingBottomSheet() {
         val current = currentDetail ?: return
+        if (current.status.equals("approved", ignoreCase = true)) {
+            showError("Tòa nhà đã duyệt không thể chỉnh sửa thông tin.")
+            return
+        }
+
         val dialog = BottomSheetDialog(this)
         val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_edit_building, null)
         dialog.setContentView(sheetView)
 
-        val tvAreaFixed = sheetView.findViewById<TextView>(R.id.tvEditAreaFixed)
         val etName = sheetView.findViewById<android.widget.EditText>(R.id.etEditBuildingName)
+        val actvProvince = sheetView.findViewById<android.widget.AutoCompleteTextView>(R.id.actvEditProvince)
+        val actvWard = sheetView.findViewById<android.widget.AutoCompleteTextView>(R.id.actvEditWard)
         val etAddress = sheetView.findViewById<android.widget.EditText>(R.id.etEditBuildingAddress)
         val tvError = sheetView.findViewById<TextView>(R.id.tvEditBuildingError)
         val btnCancel = sheetView.findViewById<MaterialButton>(R.id.btnCancelEditBuilding)
@@ -889,32 +927,88 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
         editBuildingErrorView = tvError
         editBuildingSaveBtn = btnSave
 
-        dialog.setOnDismissListener {
-            editBuildingDialog = null
-            editBuildingErrorView = null
-            editBuildingSaveBtn = null
-        }
-
-        val areaText = listOf(current.ward, current.province)
-            .filter { it.isNotBlank() }
-            .joinToString(", ")
-        tvAreaFixed.visibility = if (areaText.isNotEmpty()) View.VISIBLE else View.GONE
-        tvAreaFixed.text = areaText
-        etName.setText(current.name)
-        etAddress.setText(current.address)
-
-        val isApproved = current.status.equals("approved", ignoreCase = true)
-        if (isApproved) {
-            etAddress.isEnabled = false
-            etAddress.alpha = 0.6f
-        }
+        var provincesList: List<com.rentify.app.core.network.dto.administrative.AdministrativeProvinceDto> = emptyList()
+        var wardsList: List<com.rentify.app.core.network.dto.administrative.AdministrativeWardDto> = emptyList()
+        var selectedProvinceName = current.province
+        var selectedWardName = current.ward
+        var isInitializingProvince = true
 
         fun clearErrorAndEnableSave() {
             tvError.visibility = View.GONE
             btnSave.isEnabled = true
         }
+
+        etName.setText(current.name)
+        actvProvince.setText(RentifyDropdownHelper.formatProvinceName(current.province), false)
+        actvWard.setText(current.ward, false)
+        etAddress.setText(current.address)
+
         etName.doAfterTextChanged { clearErrorAndEnableSave() }
         etAddress.doAfterTextChanged { clearErrorAndEnableSave() }
+
+        val provincesJob = lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.provincesState.collect { provinces ->
+                    provincesList = RentifyDropdownHelper.sortProvinces(provinces)
+                    RentifyDropdownHelper.attachStyledDropdown(
+                        actvProvince,
+                        provincesList.map { RentifyDropdownHelper.formatProvinceName(it.name) }
+                    )
+                    if (isInitializingProvince && provincesList.isNotEmpty()) {
+                        isInitializingProvince = false
+                        val matched = provincesList.firstOrNull {
+                            it.name.equals(current.province, ignoreCase = true) ||
+                                RentifyDropdownHelper.formatProvinceName(it.name)
+                                    .equals(RentifyDropdownHelper.formatProvinceName(current.province), ignoreCase = true)
+                        }
+                        if (matched != null) {
+                            selectedProvinceName = matched.name
+                            actvProvince.setText(RentifyDropdownHelper.formatProvinceName(matched.name), false)
+                            viewModel.loadWards(matched.code)
+                        }
+                    }
+                }
+            }
+        }
+
+        val wardsJob = lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.wardsState.collect { wards ->
+                    wardsList = RentifyDropdownHelper.sortWards(wards)
+                    RentifyDropdownHelper.attachStyledDropdown(
+                        actvWard,
+                        wardsList.map { it.name }
+                    )
+                }
+            }
+        }
+
+        actvProvince.setOnItemClickListener { _, _, position, _ ->
+            val chosen = provincesList.getOrNull(position) ?: return@setOnItemClickListener
+            selectedProvinceName = chosen.name
+            selectedWardName = ""
+            actvWard.setText("", false)
+            clearErrorAndEnableSave()
+            viewModel.loadWards(chosen.code)
+        }
+
+        actvWard.setOnItemClickListener { _, _, position, _ ->
+            val chosen = wardsList.getOrNull(position) ?: return@setOnItemClickListener
+            selectedWardName = chosen.name
+            clearErrorAndEnableSave()
+        }
+
+        dialog.setOnDismissListener {
+            provincesJob.cancel()
+            wardsJob.cancel()
+            editBuildingDialog = null
+            editBuildingErrorView = null
+            editBuildingSaveBtn = null
+        }
+
+        if (viewModel.provincesState.value.isEmpty()) {
+            viewModel.loadProvinces()
+        }
 
         btnCancel.setOnClickListener {
             dialog.dismiss()
@@ -930,13 +1024,29 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             }
             etName.error = null
 
-            if (!isApproved && newAddress.isEmpty()) {
+            if (selectedProvinceName.isBlank()) {
+                tvError.text = "Vui lòng chọn Tỉnh/Thành phố"
+                tvError.visibility = View.VISIBLE
+                return@setOnClickListener
+            }
+
+            if (selectedWardName.isBlank()) {
+                tvError.text = "Vui lòng chọn Phường/Xã"
+                tvError.visibility = View.VISIBLE
+                return@setOnClickListener
+            }
+
+            if (newAddress.isEmpty()) {
                 etAddress.error = "Vui lòng nhập địa chỉ"
                 return@setOnClickListener
             }
             etAddress.error = null
 
-            if (newName == current.name && (isApproved || newAddress == current.address)) {
+            if (newName == current.name &&
+                selectedProvinceName == current.province &&
+                selectedWardName == current.ward &&
+                newAddress == current.address
+            ) {
                 dialog.dismiss()
                 return@setOnClickListener
             }
@@ -944,7 +1054,9 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             viewModel.updateBuilding(
                 buildingId = buildingId,
                 name = newName,
-                address = if (isApproved) null else newAddress
+                province = selectedProvinceName,
+                ward = selectedWardName,
+                address = newAddress
             )
         }
 

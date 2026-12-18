@@ -75,6 +75,7 @@ class RentifyMessageBar private constructor(
         bindStyle(bar)
 
         val gap = host.resources.getDimensionPixelSize(R.dimen.spacing_sm)
+        val topOffset = host.resources.getDimensionPixelSize(R.dimen.spacing_md)
         val params = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -82,7 +83,7 @@ class RentifyMessageBar private constructor(
         ).apply {
             marginStart = gap * 2
             marginEnd = gap * 2
-            topMargin = gap + statusBarOverlap()
+            topMargin = topOffset + statusBarOverlap()
         }
 
         val root = bar.root
