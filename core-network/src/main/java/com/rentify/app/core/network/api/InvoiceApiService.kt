@@ -2,6 +2,7 @@ package com.rentify.app.core.network.api
 
 import com.rentify.app.core.network.dto.ApiListResponse
 import com.rentify.app.core.network.dto.ApiSingleResponse
+import com.rentify.app.core.network.dto.invoice.InvoiceCancelOutcomeDto
 import com.rentify.app.core.network.dto.invoice.InvoiceCancelRequestDto
 import com.rentify.app.core.network.dto.invoice.InvoiceDetailResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceGenerateRequestDto
@@ -68,9 +69,10 @@ interface InvoiceApiService {
 
     @POST("invoices/{invoiceId}/cancel-invoice")
     suspend fun cancelInvoice(
+        @Header("Idempotency-Key") idempotencyKey: String,
         @Path("invoiceId") invoiceId: String,
         @Body request: InvoiceCancelRequestDto
-    ): Response<ApiSingleResponse<InvoiceDetailResponseDto>>
+    ): Response<ApiSingleResponse<InvoiceCancelOutcomeDto>>
 
     @POST("invoices/{invoiceId}/mark-paid")
     suspend fun markInvoicePaid(

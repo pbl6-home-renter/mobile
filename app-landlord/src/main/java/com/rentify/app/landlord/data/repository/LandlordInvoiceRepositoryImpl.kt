@@ -3,8 +3,10 @@ package com.rentify.app.landlord.data.repository
 import com.rentify.app.core.data.repository.BaseRepository
 import com.rentify.app.core.network.adapter.NetworkResult
 import com.rentify.app.core.network.api.InvoiceApiService
+import com.rentify.app.core.network.dto.ApiErrorResponse
 import com.rentify.app.core.network.dto.ApiListResponse
 import com.rentify.app.core.network.dto.ApiSingleResponse
+import com.rentify.app.core.network.dto.invoice.InvoiceCancelOutcomeDto
 import com.rentify.app.core.network.dto.invoice.InvoiceCancelRequestDto
 import com.rentify.app.core.network.dto.invoice.InvoiceDetailResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceGenerateRequestDto
@@ -14,6 +16,7 @@ import com.rentify.app.core.network.dto.invoice.InvoiceIssueResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceOtherFeeItemDto
 import com.rentify.app.core.network.dto.invoice.InvoiceUpdateExtrasRequestDto
+import kotlinx.coroutines.delay
 import java.util.UUID
 
 class LandlordInvoiceRepositoryImpl(
@@ -85,14 +88,64 @@ class LandlordInvoiceRepositoryImpl(
 
     override suspend fun cancelInvoice(
         invoiceId: String,
-        reason: String
-    ): NetworkResult<ApiSingleResponse<InvoiceDetailResponseDto>> {
-        return safeApiCall {
+        reason: String,
+        idempotencyKey: String?
+    ): NetworkResult<ApiSingleResponse<InvoiceCancelOutcomeDto>> {
+        val key = idempotencyKey ?: UUID.randomUUID().toString()
+        val initialResult = safeApiCall {
             invoiceApiService.cancelInvoice(
+                idempotencyKey = key,
                 invoiceId = invoiceId,
-                request = InvoiceCancelRequestDto(reason = reason)
+                request = InvoiceCancelRequestDto(reason = reason.trim())
             )
         }
+        if (initialResult !is NetworkResult.Success) {
+            return initialResult
+        }
+
+        val outcome = initialResult.data.data
+        val requestId = outcome?.requestId
+        if (requestId.isNullOrBlank()) {
+            return initialResult
+        }
+
+        repeat(6) {
+            delay(800)
+            val pollResult = safeApiCall {
+                invoiceApiService.getCancelRequestStatus(invoiceId, requestId)
+            }
+            if (pollResult is NetworkResult.Success) {
+                val op = pollResult.data.data
+                when (op?.status?.lowercase()) {
+                    "succeeded" -> {
+                        return NetworkResult.Success(
+                            ApiSingleResponse(
+                                statusCode = 200,
+                                code = "INVOICE_CANCELLED",
+                                data = InvoiceCancelOutcomeDto(
+                                    id = invoiceId,
+                                    invoiceStatus = op.invoiceStatus,
+                                    requestId = op.requestId,
+                                    status = op.status
+                                )
+                            )
+                        )
+                    }
+                    "failed" -> {
+                        val failureCode = op.failureCode ?: "INVOICE_CANCEL_FAILED"
+                        return NetworkResult.ApiError(
+                            409,
+                            ApiErrorResponse(
+                                statusCode = 409,
+                                code = failureCode,
+                                message = "Không thể hủy hóa đơn ($failureCode)"
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        return initialResult
     }
 
     override suspend fun markInvoicePaid(invoiceId: String): NetworkResult<ApiSingleResponse<InvoiceDetailResponseDto>> {

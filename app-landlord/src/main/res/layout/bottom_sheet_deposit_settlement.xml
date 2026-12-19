@@ -10,67 +10,68 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_ml">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_badge_pill"
+            android:backgroundTint="@color/rentify_divider" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/be_vietnam_pro_medium"
-            android:text="Thanh lý &amp; Quyết toán tiền cọc"
-            android:textColor="@color/rentify_text"
-            android:textSize="18sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
-            android:fontFamily="@font/be_vietnam_pro"
-            android:text="Tính toán số tiền hoàn trả cho khách thuê sau khi trừ các chi phí phát sinh."
-            android:textColor="@color/rentify_text_secondary"
-            android:textSize="13sp" />
+            android:fontFamily="@font/be_vietnam_pro_bold"
+            android:text="Quyết toán tiền cọc"
+            android:textColor="@color/rentify_text_primary"
+            android:textSize="17sp" />
 
         <com.rentify.app.core.ui.component.RentifyTextField
             android:id="@+id/etOriginalDeposit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_md"
+            android:layout_marginTop="14dp"
             android:imeOptions="actionNext"
             android:inputType="number"
-            app:hint="Tiền cọc gốc (VNĐ) *" />
+            app:hint="Tiền cọc gốc (VNĐ)" />
 
         <com.rentify.app.core.ui.component.RentifyTextField
             android:id="@+id/etDeductionsAmount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_smd"
+            android:layout_marginTop="10dp"
             android:imeOptions="actionNext"
             android:inputType="number"
-            app:hint="Tổng tiền khấu trừ (hư hỏng, tiền phòng thiếu) *" />
+            app:hint="Tiền khấu trừ (VNĐ)" />
 
         <com.rentify.app.core.ui.component.RentifyTextField
             android:id="@+id/etDeductionsReason"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_smd"
+            android:layout_marginTop="10dp"
             android:imeOptions="actionNext"
             android:inputType="textCapSentences"
-            app:hint="Lý do khấu trừ" />
+            app:hint="Lý do khấu trừ (tùy chọn)" />
 
         <com.rentify.app.core.ui.component.RentifyTextField
             android:id="@+id/etRefundAmount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_smd"
+            android:layout_marginTop="10dp"
             android:imeOptions="actionNext"
             android:inputType="number"
-            app:hint="Số tiền thực tế hoàn trả (VNĐ) *" />
+            app:hint="Tiền hoàn trả (VNĐ)" />
 
         <com.rentify.app.core.ui.component.RentifyDropdownField
             android:id="@+id/actvPaymentMethod"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_smd"
-            app:hint="Hình thức hoàn cọc *" />
+            android:layout_marginTop="10dp"
+            app:hint="Hình thức hoàn cọc" />
 
         <LinearLayout
             android:id="@+id/layoutRefundBankFields"
@@ -83,48 +84,80 @@
                 android:id="@+id/etRefundBankCode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_smd"
+                android:layout_marginTop="10dp"
                 android:inputType="textCapCharacters"
-                app:hint="Mã ngân hàng nhận cọc (VD: MB, VCB) *" />
+                app:hint="Mã ngân hàng (VD: MB, VCB)" />
+
             <com.rentify.app.core.ui.component.RentifyTextField
                 android:id="@+id/etRefundAccountNumber"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_smd"
+                android:layout_marginTop="10dp"
                 android:inputType="number"
-                app:hint="Số tài khoản nhận cọc *" />
+                app:hint="Số tài khoản" />
+
             <com.rentify.app.core.ui.component.RentifyTextField
                 android:id="@+id/etRefundAccountHolder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_smd"
+                android:layout_marginTop="10dp"
                 android:inputType="textCapCharacters"
-                app:hint="Tên chủ tài khoản nhận cọc *" />
+                app:hint="Tên chủ tài khoản" />
         </LinearLayout>
 
         <com.rentify.app.core.ui.component.RentifyTextField
             android:id="@+id/etSettlementNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_smd"
-            android:minLines="2"
+            android:layout_marginTop="10dp"
             android:inputType="textMultiLine|textCapSentences"
-            app:hint="Ghi chú bàn giao phòng" />
+            android:minLines="2"
+            app:hint="Ghi chú bàn giao (tùy chọn)" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSubmitSettlement"
-            style="@style/Widget.Rentify.PillButton"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="@dimen/spacing_ml"
-            android:text="Xác nhận quyết toán cọc" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelSettlement"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/be_vietnam_pro_semibold"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="0dp"
+                android:text="Hủy"
+                android:textColor="@color/rentify_text_secondary"
+                android:textSize="13sp"
+                app:cornerRadius="23dp"
+                app:strokeColor="@color/rentify_divider"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSubmitSettlement"
+                style="@style/Widget.Rentify.PillButton"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1.5"
+                android:fontFamily="@font/be_vietnam_pro_semibold"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="0dp"
+                android:text="Xác nhận trả phòng"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <ProgressBar
             android:id="@+id/pbSettlementLoading"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginTop="@dimen/spacing_smd"
+            android:layout_marginTop="10dp"
             android:visibility="gone" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

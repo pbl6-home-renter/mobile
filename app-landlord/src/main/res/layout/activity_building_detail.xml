@@ -1352,7 +1352,7 @@
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
-                <!-- 3. Tiện ích chung & Quản lý (xuống dưới) -->
+                <!-- 3. Quản lý (xuống dưới) -->
                 <LinearLayout
                     android:id="@+id/layoutOccupancySection"
                     android:layout_width="match_parent"
@@ -1360,44 +1360,6 @@
                     android:orientation="vertical"
                     android:paddingTop="16dp"
                     android:paddingBottom="8dp">
-
-                    <LinearLayout
-                        android:id="@+id/layoutBuildingAmenities"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <View
-                                android:layout_width="3dp"
-                                android:layout_height="16dp"
-                                android:layout_marginEnd="8dp"
-                                android:background="@color/rentify_primary" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/be_vietnam_pro_bold"
-                                android:text="Tiện ích chung"
-                                android:textColor="@color/rentify_text_primary"
-                                android:textSize="16sp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvBuildingAmenitiesList"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:fontFamily="@font/be_vietnam_pro"
-                            android:text="Chưa thiết lập tiện ích"
-                            android:textColor="@color/rentify_text_secondary"
-                            android:textSize="13sp" />
-                    </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnOpenBuildingChat"

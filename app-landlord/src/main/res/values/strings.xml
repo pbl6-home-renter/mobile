@@ -113,7 +113,7 @@
 
     <!-- Nhóm chat theo ngữ cảnh -->
     <string name="chat_building_group">Nhóm chat dãy trọ</string>
-    <string name="chat_contract_group">Nhóm chat hợp đồng</string>
+    <string name="chat_contract_group">Nhóm chat phòng</string>
 
     <!-- Push -->
     <string name="notification_msg_issue_created_title">Sự cố mới</string>
@@ -139,7 +139,7 @@
     <string name="notification_msg_contract_member_left_title">Thành viên rời hợp đồng</string>
     <string name="notification_msg_contract_member_left_body">Một thành viên đã rời khỏi hợp đồng.</string>
     <string name="contract_empty_title">Chưa có hợp đồng nào</string>
-    <string name="contract_empty_message">Nhấn “+ Tạo hợp đồng” để lập hợp đồng nháp mới cho phòng trống</string>
+    <string name="contract_empty_message">Nhấn nút + để tạo hợp đồng mới.</string>
     <string name="invoice_empty_title">Không có hóa đơn nào</string>
     <string name="issue_empty_title">Không có sự cố nào cần xử lý</string>
     <string name="profile_payout_loading">Đang tải tài khoản nhận tiền…</string>

@@ -66,6 +66,9 @@ class RoomViewModel(
     private val _buildingRatePolicyState = MutableStateFlow<RatePolicyResponseDto?>(null)
     val buildingRatePolicyState: StateFlow<RatePolicyResponseDto?> = _buildingRatePolicyState.asStateFlow()
 
+    private val _buildingAndRoomRatePolicies = MutableStateFlow<List<RatePolicyResponseDto>>(emptyList())
+    val buildingAndRoomRatePolicies: StateFlow<List<RatePolicyResponseDto>> = _buildingAndRoomRatePolicies.asStateFlow()
+
     private val _roomBillingSettingState = MutableStateFlow<BillingSettingResponseDto?>(null)
     val roomBillingSettingState: StateFlow<BillingSettingResponseDto?> = _roomBillingSettingState.asStateFlow()
 
@@ -153,6 +156,18 @@ class RoomViewModel(
                         ?: res.data.data.firstOrNull()
                 }
                 else -> _buildingRatePolicyState.value = null
+            }
+        }
+    }
+
+    fun loadRatePoliciesForBuilding(buildingId: String) {
+        val repo = policySettingRepository ?: return
+        viewModelScope.launch {
+            when (val res = repo.getRatePolicies(buildingId = buildingId)) {
+                is NetworkResult.Success -> {
+                    _buildingAndRoomRatePolicies.value = res.data.data.filter { it.isActive }
+                }
+                else -> _buildingAndRoomRatePolicies.value = emptyList()
             }
         }
     }
@@ -402,8 +417,18 @@ class RoomViewModel(
         }
     }
 
-    fun uploadRoomPhoto(roomId: String, fileBytes: ByteArray, fileName: String, contentType: String) {
-        val repo = mediaRepository ?: return
+    fun uploadRoomPhoto(
+        roomId: String,
+        currentPhotoIds: List<String>,
+        fileBytes: ByteArray,
+        fileName: String,
+        contentType: String
+    ) {
+        val repo = mediaRepository
+        if (repo == null) {
+            _actionState.value = RoomActionUiState.Error("Dịch vụ tải ảnh chưa sẵn sàng")
+            return
+        }
         _actionState.value = RoomActionUiState.Loading
         viewModelScope.launch {
             val result = repo.uploadMedia(
@@ -416,8 +441,28 @@ class RoomViewModel(
             )
             when (result) {
                 is NetworkResult.Success -> {
-                    _actionState.value = RoomActionUiState.Success("Tải ảnh phòng thành công!", result.data)
-                    loadRoomDetail(roomId)
+                    val newMediaId = result.data.id
+                    val updatedIds = (currentPhotoIds + newMediaId).distinct()
+                    when (val updateRes = roomRepository.updateRoom(
+                        roomId,
+                        RoomUpdateRequestDto(photoMediaIds = updatedIds)
+                    )) {
+                        is NetworkResult.Success -> {
+                            _actionState.value = RoomActionUiState.Success("Tải ảnh phòng thành công!", result.data)
+                            loadRoomDetail(roomId)
+                        }
+                        is NetworkResult.ApiError -> {
+                            _actionState.value = RoomActionUiState.Error(
+                                updateRes.error?.message ?: "Đã tải ảnh nhưng không thể gắn vào phòng"
+                            )
+                        }
+                        is NetworkResult.NetworkError -> {
+                            _actionState.value = RoomActionUiState.Error("Lỗi kết nối mạng khi cập nhật ảnh phòng")
+                        }
+                        is NetworkResult.UnknownError -> {
+                            _actionState.value = RoomActionUiState.Error("Không thể cập nhật danh sách ảnh phòng")
+                        }
+                    }
                 }
                 is NetworkResult.ApiError -> {
                     _actionState.value = RoomActionUiState.Error(result.error?.message ?: "Tải ảnh phòng thất bại")
@@ -427,6 +472,46 @@ class RoomViewModel(
                 }
                 is NetworkResult.UnknownError -> {
                     _actionState.value = RoomActionUiState.Error("Đã xảy ra lỗi khi tải ảnh phòng")
+                }
+            }
+        }
+    }
+
+    fun deleteRoomPhoto(
+        roomId: String,
+        currentPhotoIds: List<String>,
+        targetMediaId: String
+    ) {
+        if (currentPhotoIds.size <= 1) {
+            _actionState.value = RoomActionUiState.Error("Mỗi phòng cần có ít nhất 1 ảnh")
+            return
+        }
+        val remainingIds = currentPhotoIds.filter { it != targetMediaId }
+        if (remainingIds.isEmpty()) {
+            _actionState.value = RoomActionUiState.Error("Mỗi phòng cần có ít nhất 1 ảnh")
+            return
+        }
+        _actionState.value = RoomActionUiState.Loading
+        viewModelScope.launch {
+            when (val updateRes = roomRepository.updateRoom(
+                roomId,
+                RoomUpdateRequestDto(photoMediaIds = remainingIds)
+            )) {
+                is NetworkResult.Success -> {
+                    mediaRepository?.deleteMedia(targetMediaId)
+                    _actionState.value = RoomActionUiState.Success("Đã xóa ảnh phòng")
+                    loadRoomDetail(roomId)
+                }
+                is NetworkResult.ApiError -> {
+                    _actionState.value = RoomActionUiState.Error(
+                        updateRes.error?.message ?: "Không thể xóa ảnh phòng"
+                    )
+                }
+                is NetworkResult.NetworkError -> {
+                    _actionState.value = RoomActionUiState.Error("Lỗi kết nối mạng khi xóa ảnh")
+                }
+                is NetworkResult.UnknownError -> {
+                    _actionState.value = RoomActionUiState.Error("Đã xảy ra lỗi khi xóa ảnh phòng")
                 }
             }
         }

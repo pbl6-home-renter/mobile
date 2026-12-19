@@ -200,3 +200,13 @@ data class InvoiceIssueResponseDto(
 data class InvoiceCancelRequestDto(
     @field:Json(name = "reason") val reason: String
 )
+
+@JsonClass(generateAdapter = true)
+data class InvoiceCancelOutcomeDto(
+    @field:Json(name = "id") val id: String? = null,
+    @field:Json(name = "invoiceStatus") val invoiceStatus: String? = null,
+    @field:Json(name = "voidReason") val voidReason: String? = null,
+    @field:Json(name = "requestId") val requestId: String? = null,
+    @field:Json(name = "status") val status: String? = null,
+    @field:Json(name = "failureCode") val failureCode: String? = null
+)

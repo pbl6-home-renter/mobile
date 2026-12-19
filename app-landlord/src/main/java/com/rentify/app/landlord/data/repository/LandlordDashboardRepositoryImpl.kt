@@ -1,7 +1,10 @@
 package com.rentify.app.landlord.data.repository
 
 import com.rentify.app.core.data.local.cache.LocalCacheStore
+import com.rentify.app.core.data.repository.BaseRepository
 import com.rentify.app.core.network.adapter.NetworkResult
+import com.rentify.app.core.network.api.StatisticsApiService
+import com.rentify.app.core.network.dto.statistics.RevenueStatisticsResponseDto
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -11,9 +14,10 @@ class LandlordDashboardRepositoryImpl(
     private val issueRepository: LandlordIssueRepository,
     private val invoiceRepository: LandlordInvoiceRepository,
     private val notificationRepository: LandlordNotificationRepository,
+    private val statisticsApiService: StatisticsApiService? = null,
     private val cacheStore: LocalCacheStore? = null,
     private val userIdProvider: suspend () -> String? = { null }
-) : LandlordDashboardRepository {
+) : BaseRepository(), LandlordDashboardRepository {
 
     override suspend fun getCachedDashboard(): LandlordDashboardMetrics? {
         val store = cacheStore ?: return null
@@ -80,6 +84,7 @@ class LandlordDashboardRepositoryImpl(
             activeContracts = activeContracts,
             recentIssues = recentIssues,
             recentInvoices = recentInvoices,
+            buildings = buildings,
             hasUnreadNotifications = unreadNotifications.isNotEmpty(),
             unreadUnlockNotificationId = unreadUnlockId
         )
@@ -95,6 +100,30 @@ class LandlordDashboardRepositoryImpl(
         }
 
         NetworkResult.Success(metrics)
+    }
+
+    override suspend fun getRevenueStatistics(
+        period: String,
+        buildingId: String?
+    ): NetworkResult<RevenueStatisticsResponseDto?> {
+        val service = statisticsApiService ?: return NetworkResult.Success(null)
+        return when (
+            val result = safeApiCall {
+                service.getRevenueStatistics(
+                    from = period,
+                    to = period,
+                    buildingId = buildingId,
+                    debtPeriod = period,
+                    debtPage = 1,
+                    debtPageSize = 5
+                )
+            }
+        ) {
+            is NetworkResult.Success -> NetworkResult.Success(result.data.data)
+            is NetworkResult.ApiError -> result
+            is NetworkResult.NetworkError -> result
+            is NetworkResult.UnknownError -> result
+        }
     }
 
     override suspend fun hasUnreadNotifications(): Boolean {

@@ -14,7 +14,7 @@ import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
 import com.rentify.app.landlord.ui.chat.ContextChatViewModel
 import com.rentify.app.landlord.ui.chat.ContextChatEvent
 import android.app.Activity
-import android.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
@@ -364,18 +364,6 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             viewModel.loadBuildingPoliciesAndSettings(buildingId)
         }
 
-        val am = building.amenities
-        val amenityNames = mutableListOf<String>()
-        if (am?.elevator == true) amenityNames.add("Thang máy")
-        if (am?.parking == true) amenityNames.add("Chỗ để xe")
-        if (am?.securityCamera == true) amenityNames.add("Camera an ninh")
-        if (am?.fingerprintLock == true) amenityNames.add("Khóa vân tay")
-        val amenitiesSummary = if (amenityNames.isEmpty()) {
-            "Chưa thiết lập tiện ích"
-        } else {
-            amenityNames.joinToString(", ")
-        }
-
         val isNeedSetup = BuildingSetupPrefs.isNeedSetup(building.id, building.status, building.totalRooms)
         if (isNeedSetup) {
             binding.toolbar.title = "Thiết lập tòa nhà"
@@ -396,8 +384,6 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
             } else {
                 binding.layoutSetupCreatedAt.visibility = View.GONE
             }
-
-            binding.tvBuildingAmenitiesList.text = amenitiesSummary
 
             bindSetupRoomsCard(building.totalRooms)
             if (viewModel.ratePolicyState.value == null) {
@@ -444,8 +430,6 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
 
         binding.layoutDetailReviewNote.visibility = View.GONE
         binding.layoutBuildingStatusBanner.visibility = View.GONE
-
-        binding.tvBuildingAmenitiesList.text = amenitiesSummary
 
         // Ownership Documents
         bindOwnershipCertificates(building.ownershipCertificateUrls)
@@ -1065,7 +1049,7 @@ class BuildingDetailActivity : BaseActivity<ActivityBuildingDetailBinding>(
     }
 
     private fun showDeleteConfirmDialog() {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Xác nhận xóa tòa nhà")
             .setMessage("Bạn có chắc chắn muốn xóa tòa nhà này không? Hành động này không thể hoàn tác.")
             .setPositiveButton("Xóa") { _, _ ->

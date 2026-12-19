@@ -1,6 +1,8 @@
 package com.rentify.app.landlord.ui.contract
 
 import android.app.DatePickerDialog
+import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.view.View
 import android.widget.ArrayAdapter
@@ -8,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.activity.viewModels
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.contract.ContractCreateRequestDto
+import com.rentify.app.core.network.dto.contract.ContractDetailResponseDto
 import com.rentify.app.core.network.dto.room.RoomMyListResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
@@ -42,9 +45,14 @@ class CreateContractActivity : BaseActivity<ActivityCreateContractBinding>(
     private var roomsList: List<RoomMyListResponseDto> = emptyList()
 
     private var selectedRoomId: String? = null
+    private var pendingBuildingId: String? = null
+    private var pendingRoomId: String? = null
 
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
+
+        pendingBuildingId = intent.getStringExtra(EXTRA_BUILDING_ID)?.takeIf { it.isNotBlank() }
+        pendingRoomId = intent.getStringExtra(EXTRA_ROOM_ID)?.takeIf { it.isNotBlank() }
 
         binding.toolbar.setNavigationOnClickListener {
             finish()
@@ -131,6 +139,19 @@ class CreateContractActivity : BaseActivity<ActivityCreateContractBinding>(
                     state.buildings.map { it.name }
                 )
                 binding.actvBuilding.setAdapter(adapter)
+                val targetBuildingId = pendingBuildingId
+                if (targetBuildingId != null) {
+                    val matched = state.buildings.firstOrNull { it.id == targetBuildingId }
+                    if (matched != null) {
+                        pendingBuildingId = null
+                        binding.actvBuilding.setText(matched.name, false)
+                        selectedRoomId = null
+                        binding.actvRoom.setText("", false)
+                        binding.actvRoom.isEnabled = true
+                        binding.cardRoom.alpha = 1f
+                        roomViewModel.loadRooms(buildingId = matched.id, status = "available")
+                    }
+                }
             }
         }
 
@@ -143,6 +164,18 @@ class CreateContractActivity : BaseActivity<ActivityCreateContractBinding>(
                     state.rooms.map { "Phòng ${it.name}" }
                 )
                 binding.actvRoom.setAdapter(adapter)
+                val targetRoomId = pendingRoomId
+                if (targetRoomId != null) {
+                    val matchedRoom = state.rooms.firstOrNull { it.id == targetRoomId }
+                    if (matchedRoom != null) {
+                        pendingRoomId = null
+                        selectedRoomId = matchedRoom.id
+                        clearRoomError()
+                        binding.actvRoom.setText("Phòng ${matchedRoom.name}", false)
+                        binding.etRentPrice.text = matchedRoom.rentPrice.toString()
+                        binding.etDepositAmount.text = matchedRoom.rentPrice.toString()
+                    }
+                }
             }
         }
 
@@ -155,9 +188,21 @@ class CreateContractActivity : BaseActivity<ActivityCreateContractBinding>(
                 is ContractActionUiState.Success -> {
                     binding.btnSubmitContract.isEnabled = true
                     binding.progressBar.visibility = View.GONE
-                    showSuccess(state.message)
+                    val createdId = (state.data as? ContractDetailResponseDto)?.id.orEmpty()
+                    val selectedRoomName = roomsList.firstOrNull { it.id == selectedRoomId }?.name.orEmpty()
                     contractViewModel.resetActionState()
                     setResult(RESULT_OK)
+                    if (createdId.isNotEmpty()) {
+                        startActivity(
+                            LandlordContractDetailActivity.newIntent(
+                                this,
+                                createdId,
+                                selectedRoomName
+                            )
+                        )
+                    } else {
+                        showSuccess(state.message)
+                    }
                     finish()
                 }
                 is ContractActionUiState.Error -> {
@@ -251,7 +296,16 @@ class CreateContractActivity : BaseActivity<ActivityCreateContractBinding>(
         binding.tvRoomError.visibility = View.GONE
     }
 
-    private companion object {
-        const val DISABLED_ALPHA = 0.5f
+    companion object {
+        private const val DISABLED_ALPHA = 0.5f
+        const val EXTRA_BUILDING_ID = "extra_building_id"
+        const val EXTRA_ROOM_ID = "extra_room_id"
+
+        fun newIntent(context: Context, buildingId: String? = null, roomId: String? = null): Intent {
+            return Intent(context, CreateContractActivity::class.java).apply {
+                if (!buildingId.isNullOrBlank()) putExtra(EXTRA_BUILDING_ID, buildingId)
+                if (!roomId.isNullOrBlank()) putExtra(EXTRA_ROOM_ID, roomId)
+            }
+        }
     }
 }

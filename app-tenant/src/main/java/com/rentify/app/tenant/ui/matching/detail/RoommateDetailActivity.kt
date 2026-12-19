@@ -112,14 +112,15 @@ class RoommateDetailActivity : BaseActivity<ActivityRoommateDetailBinding>(Activ
         binding.ivDetailAvatar.bindPersonal(detail.tenantId, detail.tenantName, detail.avatarUrl)
 
         binding.tvDetailName.text = detail.tenantName
-        val ageStr = detail.birthYear?.let { "${Year.now().value - it} tuổi" } ?: ""
-        val genderStr = when (detail.gender.lowercase()) {
+        val ageStr = detail.birthYear?.let { "${Year.now().value - it} tuổi" }
+        val genderStr = when (detail.gender?.lowercase()) {
             "male" -> "Nam"
             "female" -> "Nữ"
-            else -> "Khác"
+            "other" -> "Khác"
+            else -> null
         }
         val occupationStr = detail.occupation ?: "Chưa rõ nghề nghiệp"
-        binding.tvDetailInfoSub.text = "$genderStr · $ageStr · $occupationStr"
+        binding.tvDetailInfoSub.text = listOfNotNull(genderStr, ageStr, occupationStr).joinToString(" · ")
 
         // AI Match
         if (detail.aiMatchScore != null) {

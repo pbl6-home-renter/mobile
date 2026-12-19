@@ -44,23 +44,29 @@ class LandlordContractAdapter(
             tvCode.text = item.contractCode.ifEmpty { "HĐ-${item.id.take(6)}" }
             tvRoomName.text = "Phòng ${item.roomName}"
 
-            val tenantName = item.tenantName ?: "Chưa rõ tên"
-            val tenantPhone = item.tenantPhone ?: "Chưa rõ SĐT"
-            tvTenantInfo.text = "Khách thuê: $tenantName • $tenantPhone"
+            val tenantName = item.tenantName?.takeIf { it.isNotBlank() } ?: "Chưa có khách thuê"
+            tvTenantInfo.text = tenantName
 
             val priceFormatted = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).format(item.rentPrice.toLong())
-            val depositFormatted = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).format(item.depositAmount.toLong())
-            tvPrice.text = "$priceFormatted đ/tháng • Cọc: $depositFormatted đ"
+            tvPrice.text = "$priceFormatted đ/tháng"
 
             tvDuration.text = "${item.startDate.toDisplayDate()} → ${item.endDate.toDisplayDate()}"
 
-            val (badgeText, textColor, bgColor) = when (item.status.lowercase()) {
-                "active" -> Triple("Đang hiệu lực", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
-                "signed" -> Triple("Đã ký", StatusPalette.infoText(itemView.context), StatusPalette.infoBg(itemView.context))
-                "draft" -> Triple("Nháp", StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
-                "suspended" -> Triple("Tạm dừng", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
-                "expired" -> Triple("Hết hạn", StatusPalette.purpleText(itemView.context), StatusPalette.purpleBg(itemView.context))
-                "terminated" -> Triple("Đã thanh lý", StatusPalette.dangerText(itemView.context), StatusPalette.dangerBg(itemView.context))
+            val (badgeText, textColor, bgColor) = when {
+                ContractUiHelper.isContractOverdue(item.status, item.endDate) ->
+                    Triple("Quá hạn", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
+                item.status.equals("active", ignoreCase = true) ->
+                    Triple("Đang hiệu lực", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
+                item.status.equals("signed", ignoreCase = true) ->
+                    Triple("Đã ký", StatusPalette.infoText(itemView.context), StatusPalette.infoBg(itemView.context))
+                item.status.equals("draft", ignoreCase = true) ->
+                    Triple("Nháp", StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
+                item.status.equals("suspended", ignoreCase = true) ->
+                    Triple("Tạm dừng", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
+                item.status.equals("expired", ignoreCase = true) ->
+                    Triple("Hết hạn", StatusPalette.purpleText(itemView.context), StatusPalette.purpleBg(itemView.context))
+                item.status.equals("terminated", ignoreCase = true) ->
+                    Triple("Đã chấm dứt", StatusPalette.dangerText(itemView.context), StatusPalette.dangerBg(itemView.context))
                 else -> Triple(item.status, StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
             }
 

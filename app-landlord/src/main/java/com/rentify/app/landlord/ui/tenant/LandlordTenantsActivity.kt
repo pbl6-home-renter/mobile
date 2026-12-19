@@ -38,8 +38,14 @@ class LandlordTenantsActivity : BaseActivity<ActivityLandlordTenantsBinding>(
         binding.rvTenants.adapter = adapter
 
         binding.etSearchTenant.doAfterTextChanged { editable ->
-            searchQuery = editable?.toString()?.trim().orEmpty()
+            val raw = editable?.toString().orEmpty()
+            binding.ivClearSearchTenant.isVisible = raw.isNotEmpty()
+            searchQuery = raw.trim()
             applySearch()
+        }
+
+        binding.ivClearSearchTenant.setOnClickListener {
+            binding.etSearchTenant.text?.clear()
         }
 
         binding.chipGroupScope.setOnCheckedStateChangeListener { _, checkedIds ->

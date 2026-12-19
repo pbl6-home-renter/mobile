@@ -5,7 +5,7 @@
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/rentify_background">
+    android:background="@color/rentify_surface">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
@@ -20,92 +20,122 @@
             android:layout_height="wrap_content"
             app:title="Chỉ số điện nước" />
 
-        <!-- Select Building and Period -->
+        <!-- Filter row: Building selector pill + Period pill -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingHorizontal="@dimen/spacing_md"
-            android:paddingBottom="@dimen/spacing_smd">
+            android:paddingTop="4dp"
+            android:paddingBottom="10dp">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilBuilding"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Chọn tòa nhà"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeColor="@color/rentify_primary">
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnSelectBuilding"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@color/rentify_background"
+                app:cardCornerRadius="21dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#E8EDF5"
+                app:strokeWidth="0.8dp">
 
-                <AutoCompleteTextView
-                    android:id="@+id/actvBuilding"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:inputType="none"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="14sp" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp">
 
-            <!-- Month Selector Row: Tháng trước | Kỳ 2026-11 | Tháng sau -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_sm"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_properties"
+                        app:tint="@color/rentify_primary" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnPrevMonth"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    <TextView
+                        android:id="@+id/tvSelectedBuilding"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="8dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
+                        android:maxLines="1"
+                        android:text="Chọn tòa nhà"
+                        android:textColor="@color/rentify_text_primary"
+                        android:textSize="13sp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_down"
+                        app:tint="@color/rentify_text_muted" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                app:cardBackgroundColor="@color/rentify_background"
+                app:cardCornerRadius="21dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#E8EDF5"
+                app:strokeWidth="0.8dp">
+
+                <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="@dimen/spacing_smd"
-                    android:text="‹ Tháng trước"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="12sp"
-                    app:cornerRadius="10dp"
-                    app:strokeColor="@color/rentify_border" />
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="4dp">
 
-                <TextView
-                    android:id="@+id/tvPeriod"
-                    android:layout_width="0dp"
-                    android:layout_height="36dp"
-                    android:layout_marginHorizontal="@dimen/spacing_sm"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_pill_badge_role"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:gravity="center"
-                    android:textColor="@color/rentify_primary"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    tools:text="Kỳ: 2026-11" />
+                    <TextView
+                        android:id="@+id/btnPrevMonth"
+                        android:layout_width="32dp"
+                        android:layout_height="match_parent"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="Tháng trước"
+                        android:focusable="true"
+                        android:fontFamily="@font/be_vietnam_pro_bold"
+                        android:gravity="center"
+                        android:text="‹"
+                        android:textColor="@color/rentify_text_secondary"
+                        android:textSize="18sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnNextMonth"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:fontFamily="@font/be_vietnam_pro"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="@dimen/spacing_smd"
-                    android:text="Tháng sau ›"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="12sp"
-                    app:cornerRadius="10dp"
-                    app:strokeColor="@color/rentify_border" />
-            </LinearLayout>
+                    <TextView
+                        android:id="@+id/tvPeriod"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/be_vietnam_pro_bold"
+                        android:gravity="center"
+                        android:paddingHorizontal="4dp"
+                        android:textColor="@color/rentify_primary"
+                        android:textSize="13sp"
+                        tools:text="2027-01" />
+
+                    <TextView
+                        android:id="@+id/btnNextMonth"
+                        android:layout_width="32dp"
+                        android:layout_height="match_parent"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="Tháng sau"
+                        android:focusable="true"
+                        android:fontFamily="@font/be_vietnam_pro_bold"
+                        android:gravity="center"
+                        android:text="›"
+                        android:textColor="@color/rentify_text_secondary"
+                        android:textSize="18sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 

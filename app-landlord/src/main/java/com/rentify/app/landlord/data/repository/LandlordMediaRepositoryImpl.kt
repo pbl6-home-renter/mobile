@@ -46,12 +46,18 @@ class LandlordMediaRepositoryImpl(
         val headers = presignData.requiredHeaders ?: emptyMap()
 
         try {
-            rawMediaApiService.uploadFileToStorage(
+            val uploadRes = rawMediaApiService.uploadFileToStorage(
                 uploadUrl = presignData.uploadUrl,
                 headers = headers,
                 fileBody = body
             )
-        } catch (_: Exception) {
+            if (!uploadRes.isSuccessful) {
+                return NetworkResult.UnknownError(
+                    Exception("Tải tệp lên máy chủ lưu trữ thất bại (HTTP ${uploadRes.code()})")
+                )
+            }
+        } catch (e: Exception) {
+            return NetworkResult.NetworkError(e)
         }
 
         val completeResult = safeApiCall {
@@ -89,6 +95,12 @@ class LandlordMediaRepositoryImpl(
             is NetworkResult.ApiError -> NetworkResult.ApiError(result.code, result.error)
             is NetworkResult.NetworkError -> result
             is NetworkResult.UnknownError -> result
+        }
+    }
+
+    override suspend fun deleteMedia(mediaId: String): NetworkResult<Unit> {
+        return safeApiCall {
+            mediaApiService.deleteMedia(mediaId)
         }
     }
 }

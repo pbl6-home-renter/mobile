@@ -1,5 +1,6 @@
 package com.rentify.app.landlord.ui.dashboard
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -17,8 +18,10 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
 import com.rentify.app.core.network.dto.issue.IssueReportListResponseDto
+import com.rentify.app.core.network.dto.statistics.RevenueStatisticsResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
@@ -37,6 +40,8 @@ import com.rentify.app.landlord.ui.operations.LandlordIssueDetailActivity
 import com.rentify.app.landlord.ui.operations.LandlordIssuesActivity
 import com.rentify.app.landlord.ui.property.CreateBuildingActivity
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -51,6 +56,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
     private var wasOffline = false
     private var hasLoadedMetrics = false
     private var isFirstResume = true
+    private var currentBuildings: List<BuildingMyListResponseDto> = emptyList()
 
     private val skeletonPulseAnimation by lazy {
         AlphaAnimation(0.45f, 1.0f).apply {
@@ -101,6 +107,14 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
 
         binding.btnNotifications.setOnSingleClickListener {
             startActivity(LandlordNotificationsActivity.newIntent(requireContext()))
+        }
+
+        binding.btnFilterRevenueBuilding.setOnSingleClickListener {
+            showRevenueBuildingFilterDialog()
+        }
+
+        binding.btnFilterRevenuePeriod.setOnSingleClickListener {
+            showRevenuePeriodFilterDialog()
         }
 
         binding.btnQuickAddBuilding.setOnSingleClickListener {
@@ -180,6 +194,21 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                         binding.viewNotificationBadge.visibility = if (hasUnread) View.VISIBLE else View.GONE
                     }
                 }
+                launch {
+                    viewModel.selectedRevenuePeriod.collect { period ->
+                        binding.btnFilterRevenuePeriod.text = "${formatPeriodLabel(period)} ▾"
+                    }
+                }
+                launch {
+                    viewModel.selectedRevenueBuildingId.collect { buildingId ->
+                        updateRevenueBuildingLabel(buildingId)
+                    }
+                }
+                launch {
+                    viewModel.revenueState.collect { state ->
+                        renderRevenueState(state)
+                    }
+                }
                 viewModel.uiState.collect { state ->
                     when (state) {
                         is DashboardUiState.Loading -> {
@@ -194,6 +223,8 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                             binding.layoutErrorState.root.isVisible = false
                             setContentVisible(true)
                             val metrics = state.metrics
+                            currentBuildings = metrics.buildings
+                            updateRevenueBuildingLabel(viewModel.selectedRevenueBuildingId.value)
                             binding.tvOccupancyRate.text = metrics.occupancyRate.ifBlank { "0%" }
                             binding.tvTotalBuildings.text = metrics.totalBuildings.toString()
                             binding.tvTotalRooms.text = metrics.totalRooms.toString()
@@ -451,6 +482,173 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         binding.layoutKpi3Skeleton.clearAnimation()
         binding.layoutKpi4Skeleton.clearAnimation()
         super.onDestroyView()
+    }
+
+    private fun updateRevenueBuildingLabel(buildingId: String?) {
+        val label = if (buildingId.isNullOrBlank()) {
+            "Tất cả tòa nhà"
+        } else {
+            currentBuildings.firstOrNull { it.id == buildingId }?.name ?: "Tòa nhà"
+        }
+        binding.btnFilterRevenueBuilding.text = "$label ▾"
+    }
+
+    private fun showRevenueBuildingFilterDialog() {
+        val options = mutableListOf<Pair<String, String?>>("Tất cả tòa nhà" to null)
+        currentBuildings.forEach { options.add(it.name to it.id) }
+        val labels = options.map { it.first }.toTypedArray()
+        val currentId = viewModel.selectedRevenueBuildingId.value
+        val checkedIdx = options.indexOfFirst { it.second == currentId }.coerceAtLeast(0)
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Chọn tòa nhà")
+            .setSingleChoiceItems(labels, checkedIdx) { dialog, which ->
+                val selectedId = options[which].second
+                viewModel.setRevenueFilter(viewModel.selectedRevenuePeriod.value, selectedId)
+                dialog.dismiss()
+            }
+            .setNegativeButton("Đóng", null)
+            .show()
+    }
+
+    private fun showRevenuePeriodFilterDialog() {
+        val apiFormat = SimpleDateFormat("yyyy-MM", Locale.US)
+        val cal = Calendar.getInstance()
+        val periods = mutableListOf<String>()
+        repeat(12) {
+            periods.add(apiFormat.format(cal.time))
+            cal.add(Calendar.MONTH, -1)
+        }
+        val labels = periods.map { formatPeriodLabel(it) }.toTypedArray()
+        val currentPeriod = viewModel.selectedRevenuePeriod.value
+        val checkedIdx = periods.indexOf(currentPeriod).coerceAtLeast(0)
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Chọn tháng thống kê")
+            .setSingleChoiceItems(labels, checkedIdx) { dialog, which ->
+                viewModel.setRevenueFilter(periods[which], viewModel.selectedRevenueBuildingId.value)
+                dialog.dismiss()
+            }
+            .setNegativeButton("Đóng", null)
+            .show()
+    }
+
+    private fun formatPeriodLabel(period: String): String {
+        val parts = period.split("-")
+        return if (parts.size == 2) "Tháng ${parts[1]}/${parts[0]}" else period
+    }
+
+    private fun renderRevenueState(state: RevenueUiState) {
+        when (state) {
+            is RevenueUiState.Loading -> {
+                binding.tvRevenueIssuedTotal.text = "..."
+                binding.tvRevenueNetCollected.text = "..."
+                binding.tvRevenueOutstanding.text = "..."
+                binding.tvRevenueNotice.isVisible = false
+                binding.dividerRevenueDebts.isVisible = false
+                binding.tvRevenueDebtsLabel.isVisible = false
+                binding.layoutRevenueDebtsList.isVisible = false
+            }
+            is RevenueUiState.Error -> {
+                binding.tvRevenueIssuedTotal.text = "---"
+                binding.tvRevenueNetCollected.text = "---"
+                binding.tvRevenueOutstanding.text = "---"
+                binding.tvRevenueNotice.text = state.message
+                binding.tvRevenueNotice.isVisible = true
+                binding.dividerRevenueDebts.isVisible = false
+                binding.tvRevenueDebtsLabel.isVisible = false
+                binding.layoutRevenueDebtsList.isVisible = false
+            }
+            is RevenueUiState.Success -> {
+                val stats = state.statistics
+                val periodStat = stats.periods.firstOrNull { it.period == stats.debtPeriod }
+                    ?: stats.periods.lastOrNull()
+                val fmt = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
+
+                fun formatMoney(raw: String?): String {
+                    val value = raw?.toLongOrNull() ?: return "---"
+                    return "${fmt.format(value)} đ"
+                }
+
+                binding.tvRevenueIssuedTotal.text = formatMoney(periodStat?.issuedTotal ?: "0")
+                if (stats.collectionUnavailable) {
+                    binding.tvRevenueNetCollected.text = "Tạm ẩn"
+                    binding.tvRevenueOutstanding.text = "Tạm ẩn"
+                    binding.tvRevenueNotice.text = "Số liệu thanh toán tạm thời chưa khả dụng."
+                    binding.tvRevenueNotice.isVisible = true
+                } else {
+                    binding.tvRevenueNetCollected.text = formatMoney(periodStat?.netCollectedAmount ?: "0")
+                    binding.tvRevenueOutstanding.text = formatMoney(periodStat?.outstandingAmount ?: "0")
+                    binding.tvRevenueNotice.isVisible = false
+                }
+
+                val debts = stats.debts?.items.orEmpty()
+                binding.layoutRevenueDebtsList.removeAllViews()
+                if (debts.isEmpty()) {
+                    binding.dividerRevenueDebts.isVisible = false
+                    binding.tvRevenueDebtsLabel.isVisible = false
+                    binding.layoutRevenueDebtsList.isVisible = false
+                } else {
+                    binding.dividerRevenueDebts.isVisible = true
+                    binding.tvRevenueDebtsLabel.isVisible = true
+                    binding.layoutRevenueDebtsList.isVisible = true
+                    val ctx = requireContext()
+                    debts.forEachIndexed { idx, debt ->
+                        val row = LinearLayout(ctx).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = Gravity.CENTER_VERTICAL
+                            setPadding(0, dpToPx(6), 0, dpToPx(6))
+                            isClickable = true
+                            isFocusable = true
+                            setOnClickListener {
+                                val intent = Intent(ctx, LandlordInvoiceDetailActivity::class.java).apply {
+                                    putExtra(LandlordInvoiceDetailActivity.EXTRA_INVOICE_ID, debt.invoiceId)
+                                }
+                                startActivity(intent)
+                            }
+                        }
+                        val leftCol = LinearLayout(ctx).apply {
+                            orientation = LinearLayout.VERTICAL
+                            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        }
+                        val roomTv = TextView(ctx).apply {
+                            text = "${debt.roomName} · ${debt.buildingName}"
+                            textSize = 13f
+                            setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_text_primary))
+                            paint.isFakeBoldText = true
+                        }
+                        val codeTv = TextView(ctx).apply {
+                            text = debt.invoiceCode
+                            textSize = 11f
+                            setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_text_muted))
+                        }
+                        leftCol.addView(roomTv)
+                        leftCol.addView(codeTv)
+
+                        val amountTv = TextView(ctx).apply {
+                            text = formatMoney(debt.outstandingAmount)
+                            textSize = 13f
+                            setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_error))
+                            paint.isFakeBoldText = true
+                        }
+                        row.addView(leftCol)
+                        row.addView(amountTv)
+                        binding.layoutRevenueDebtsList.addView(row)
+
+                        if (idx < debts.lastIndex) {
+                            val divider = View(ctx).apply {
+                                layoutParams = LinearLayout.LayoutParams(
+                                    LinearLayout.LayoutParams.MATCH_PARENT,
+                                    dpToPx(1)
+                                )
+                                setBackgroundColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_divider))
+                            }
+                            binding.layoutRevenueDebtsList.addView(divider)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun dpToPx(dp: Int): Int {

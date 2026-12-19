@@ -39,9 +39,12 @@ class RoomViewModelFactory(private val context: Context) : ViewModelProvider.Fac
             val billingSettingApiService = NetworkClient.createService<BillingSettingApiService>(
                 tokenProvider = tokenProvider
             )
+            val rawMediaApiService = NetworkClient.createService<MediaApiService>(
+                tokenProvider = { null }
+            )
             val roomRepository = LandlordRoomRepositoryImpl(roomApiService)
             val buildingRepository = LandlordBuildingRepositoryImpl(buildingApiService)
-            val mediaRepository = LandlordMediaRepositoryImpl(mediaApiService)
+            val mediaRepository = LandlordMediaRepositoryImpl(mediaApiService, rawMediaApiService)
             val policySettingRepository = LandlordPolicySettingRepositoryImpl(
                 ratePolicyApiService = ratePolicyApiService,
                 billingSettingApiService = billingSettingApiService

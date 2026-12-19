@@ -145,17 +145,27 @@
                                 app:iconGravity="textStart" />
 
                             <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnCopyPhone"
+                                android:id="@+id/btnChatTenant"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
                                 android:layout_height="48dp"
                                 android:layout_marginStart="@dimen/spacing_xs"
                                 android:layout_weight="1"
                                 android:fontFamily="@font/be_vietnam_pro"
-                                android:text="@string/tenant_detail_copy_phone"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:maxLines="1"
+                                android:minHeight="0dp"
+                                android:text="Nhắn tin"
+                                android:textColor="@color/rentify_primary"
                                 android:textSize="13sp"
-                                app:icon="@drawable/ic_copy"
-                                app:iconGravity="textStart" />
+                                app:cornerRadius="24dp"
+                                app:icon="@drawable/ic_nav_chat_regular"
+                                app:iconGravity="textStart"
+                                app:iconPadding="8dp"
+                                app:iconSize="16dp"
+                                app:iconTint="@color/rentify_primary"
+                                app:strokeColor="@color/rentify_primary" />
                         </LinearLayout>
 
                         <com.google.android.material.button.MaterialButton

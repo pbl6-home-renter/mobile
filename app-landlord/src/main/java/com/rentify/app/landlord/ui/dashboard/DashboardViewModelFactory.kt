@@ -10,6 +10,7 @@ import com.rentify.app.core.network.api.ContractApiService
 import com.rentify.app.core.network.api.InvoiceApiService
 import com.rentify.app.core.network.api.IssueApiService
 import com.rentify.app.core.network.api.NotificationApiService
+import com.rentify.app.core.network.api.StatisticsApiService
 import com.rentify.app.core.network.client.NetworkClient
 import com.rentify.app.landlord.data.repository.LandlordBuildingRepositoryImpl
 import com.rentify.app.landlord.data.repository.LandlordContractRepositoryImpl
@@ -42,6 +43,7 @@ class DashboardViewModelFactory(private val context: Context) : ViewModelProvide
             val notificationRepository = LandlordNotificationRepositoryImpl(
                 NetworkClient.createService<NotificationApiService>(tokenProvider = tokenProvider)
             )
+            val statisticsApiService = NetworkClient.createService<StatisticsApiService>(tokenProvider = tokenProvider)
             val cacheStore = LocalCacheStore(context.applicationContext)
             val repository = LandlordDashboardRepositoryImpl(
                 buildingRepository = buildingRepository,
@@ -49,6 +51,7 @@ class DashboardViewModelFactory(private val context: Context) : ViewModelProvide
                 issueRepository = issueRepository,
                 invoiceRepository = invoiceRepository,
                 notificationRepository = notificationRepository,
+                statisticsApiService = statisticsApiService,
                 cacheStore = cacheStore,
                 userIdProvider = { tokenDataStore.userId.first() }
             )

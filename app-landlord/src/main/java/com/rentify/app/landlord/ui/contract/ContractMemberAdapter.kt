@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.contract.ContractMemberListResponseDto
 import com.rentify.app.core.ui.extension.toDisplayDate
+import com.rentify.app.core.ui.view.RentifyAvatarView
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.ui.common.StatusPalette
 
@@ -32,6 +33,7 @@ class ContractMemberAdapter(
         itemView: View,
         private val onMemberLeaveClick: (ContractMemberListResponseDto) -> Unit
     ) : RecyclerView.ViewHolder(itemView) {
+        private val avatarView: RentifyAvatarView = itemView.findViewById(R.id.avatarMember)
         private val tvName: TextView = itemView.findViewById(R.id.tvMemberName)
         private val tvStatusBadge: TextView = itemView.findViewById(R.id.tvMemberStatusBadge)
         private val tvPhone: TextView = itemView.findViewById(R.id.tvMemberPhone)
@@ -39,7 +41,13 @@ class ContractMemberAdapter(
         private val btnLeave: Button = itemView.findViewById(R.id.btnMemberLeave)
 
         fun bind(item: ContractMemberListResponseDto) {
-            tvName.text = item.tenantName ?: "Thành viên"
+            val displayName = item.tenantName ?: "Thành viên"
+            avatarView.bindPersonal(
+                userId = item.tenantId ?: item.id,
+                displayName = displayName,
+                avatarUrl = null
+            )
+            tvName.text = displayName
             tvPhone.text = "SĐT: ${item.tenantPhone ?: "Chưa có"}"
             tvJoinedAt.text = "Vào ở: ${item.joinedAt.toDisplayDate()}"
 
@@ -54,10 +62,10 @@ class ContractMemberAdapter(
             tvStatusBadge.setTextColor(textColor)
             tvStatusBadge.background = GradientDrawable().apply {
                 setColor(bgColor)
-                cornerRadius = 10f
+                cornerRadius = 24f
             }
 
-            if (isActive && !item.tenantId.isNullOrEmpty()) {
+            if (isActive) {
                 btnLeave.visibility = View.VISIBLE
                 btnLeave.setOnClickListener {
                     onMemberLeaveClick(item)

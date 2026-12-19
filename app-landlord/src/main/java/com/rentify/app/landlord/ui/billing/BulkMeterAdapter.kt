@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
+import com.rentify.app.core.network.dto.billing.RatePolicyResponseDto
 import com.rentify.app.core.network.dto.meter.MeterReadingListResponseDto
 import com.rentify.app.core.network.dto.room.RoomMyListResponseDto
 import com.rentify.app.landlord.databinding.ItemLandlordMeterEntryBinding
@@ -24,7 +25,11 @@ data class RoomMeterEntry(
     var initialElectricityReading: String = "",
     var initialWaterReading: String = "",
     var electricityEvidenceUrls: List<String> = emptyList(),
-    var waterEvidenceUrls: List<String> = emptyList()
+    var waterEvidenceUrls: List<String> = emptyList(),
+    var electricityMetered: Boolean = true,
+    var waterMetered: Boolean = true,
+    var electricityNonMeteredLabel: String = "",
+    var waterNonMeteredLabel: String = ""
 )
 
 class BulkMeterAdapter(
@@ -33,6 +38,13 @@ class BulkMeterAdapter(
 ) : RecyclerView.Adapter<BulkMeterAdapter.ViewHolder>() {
 
     private val items = mutableListOf<RoomMeterEntry>()
+    private var isReadOnly: Boolean = false
+
+    fun setReadOnly(readOnly: Boolean) {
+        if (isReadOnly == readOnly) return
+        isReadOnly = readOnly
+        notifyDataSetChanged()
+    }
 
     fun submitRooms(rooms: List<RoomMyListResponseDto>) {
         items.clear()
@@ -60,6 +72,7 @@ class BulkMeterAdapter(
                 entry.electricityEvidenceUrls = elec.evidenceMediaUrls
             } else {
                 entry.prevElectricityReading = "0"
+                entry.electricityReading = ""
                 entry.electricityReadingId = null
                 entry.initialElectricityReading = ""
                 entry.electricityEvidenceUrls = emptyList()
@@ -72,12 +85,61 @@ class BulkMeterAdapter(
                 entry.waterEvidenceUrls = water.evidenceMediaUrls
             } else {
                 entry.prevWaterReading = "0"
+                entry.waterReading = ""
                 entry.waterReadingId = null
                 entry.initialWaterReading = ""
                 entry.waterEvidenceUrls = emptyList()
             }
         }
         notifyDataSetChanged()
+    }
+
+    fun applyRatePolicies(buildingId: String, policies: List<RatePolicyResponseDto>) {
+        val buildingPolicy = policies.firstOrNull {
+            it.scope.equals("building", ignoreCase = true) && it.buildingId == buildingId && it.isActive
+        }
+        items.forEach { entry ->
+            val roomPolicy = policies.firstOrNull {
+                it.scope.equals("room", ignoreCase = true) && it.roomId == entry.roomId && it.isActive
+            }
+            val elecRate = roomPolicy?.rates?.firstOrNull { it.type.equals("electricity", ignoreCase = true) }
+                ?: buildingPolicy?.rates?.firstOrNull { it.type.equals("electricity", ignoreCase = true) }
+            val waterRate = roomPolicy?.rates?.firstOrNull { it.type.equals("water", ignoreCase = true) }
+                ?: buildingPolicy?.rates?.firstOrNull { it.type.equals("water", ignoreCase = true) }
+
+            val isElecMetered = elecRate == null ||
+                elecRate.billingUnit.equals("kwh", ignoreCase = true) ||
+                elecRate.billingUnit.equals("per_kwh", ignoreCase = true)
+            if (!isElecMetered && elecRate != null) {
+                entry.electricityMetered = false
+                entry.electricityNonMeteredLabel = "Điện: ${formatNonMeteredUnit(elecRate.billingUnit)}"
+            } else {
+                entry.electricityMetered = true
+                entry.electricityNonMeteredLabel = ""
+            }
+
+            val isWaterMetered = waterRate == null ||
+                waterRate.billingUnit.equals("m3", ignoreCase = true) ||
+                waterRate.billingUnit.equals("per_m3", ignoreCase = true)
+            if (!isWaterMetered && waterRate != null) {
+                entry.waterMetered = false
+                entry.waterNonMeteredLabel = "Nước: ${formatNonMeteredUnit(waterRate.billingUnit)}"
+            } else {
+                entry.waterMetered = true
+                entry.waterNonMeteredLabel = ""
+            }
+        }
+        notifyDataSetChanged()
+    }
+
+    private fun formatNonMeteredUnit(billingUnit: String): String {
+        return when (billingUnit.lowercase()) {
+            "person", "per_person" -> "Theo đầu người (không cần chốt)"
+            "room", "per_room", "fixed" -> "Trọn gói phòng (không cần chốt)"
+            "m2" -> "Theo diện tích (không cần chốt)"
+            "vehicle" -> "Theo số xe (không cần chốt)"
+            else -> "Không tính theo chỉ số"
+        }
     }
 
     fun getEntries(): List<RoomMeterEntry> = items.toList()
@@ -144,6 +206,19 @@ class BulkMeterAdapter(
                 binding.etWaterReading.setText(entry.waterReading)
             }
 
+            binding.tvPrevElectricity.isVisible = entry.electricityMetered
+            binding.tilElectricity.isVisible = entry.electricityMetered
+            binding.tvElectricityNonMetered.isVisible = !entry.electricityMetered
+            binding.tvElectricityNonMetered.text = entry.electricityNonMeteredLabel
+
+            binding.tvPrevWater.isVisible = entry.waterMetered
+            binding.tilWater.isVisible = entry.waterMetered
+            binding.tvWaterNonMetered.isVisible = !entry.waterMetered
+            binding.tvWaterNonMetered.text = entry.waterNonMeteredLabel
+
+            binding.etElectricityReading.isEnabled = !isReadOnly && entry.electricityMetered
+            binding.etWaterReading.isEnabled = !isReadOnly && entry.waterMetered
+            binding.btnDetailedEntry.isVisible = !isReadOnly && (entry.electricityMetered || entry.waterMetered)
             binding.btnDetailedEntry.setOnClickListener {
                 onDetailedEntryClick(entry)
             }

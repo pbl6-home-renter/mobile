@@ -33,13 +33,14 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:src="@drawable/ic_issue_other"
+                android:visibility="gone"
                 app:tint="@color/rentify_primary" />
 
             <TextView
                 android:id="@+id/tvIssueTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_smd"
+                android:layout_marginEnd="@dimen/spacing_sm"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:fontFamily="@font/be_vietnam_pro"

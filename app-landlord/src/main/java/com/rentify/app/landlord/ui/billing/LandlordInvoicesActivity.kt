@@ -6,7 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -71,7 +71,7 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
                 startActivity(intent)
             },
             onQuickMarkPaidClick = { invoice ->
-                AlertDialog.Builder(this)
+                MaterialAlertDialogBuilder(this)
                     .setTitle("Xác nhận thu đủ")
                     .setMessage("Đánh dấu hóa đơn ${invoice.code.ifBlank { invoice.roomName }} đã thanh toán đủ?")
                     .setPositiveButton("Xác nhận") { _, _ ->
@@ -133,19 +133,37 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
             pList.add(fmt.format(c.time))
         }
         periodsList = pList
-        val periodLabels = listOf("Tất cả kỳ") + pList
-        binding.actvFilterInvoicePeriod.setAdapter(
-            ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, periodLabels)
-        )
-        binding.actvFilterInvoicePeriod.setText("Tất cả kỳ", false)
-        binding.actvFilterInvoicePeriod.setOnItemClickListener { _, _, position, _ ->
-            currentPeriodFilter = if (position == 0) null else periodsList.getOrNull(position - 1)
-            loadInvoices()
+        binding.tvFilterPeriodLabel.text = "Tất cả kỳ"
+
+        binding.btnFilterInvoicePeriod.setOnClickListener {
+            val labels = (listOf("Tất cả kỳ") + periodsList).toTypedArray()
+            val selectedIdx = if (currentPeriodFilter == null) 0 else (periodsList.indexOf(currentPeriodFilter) + 1).coerceAtLeast(0)
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Chọn kỳ hóa đơn")
+                .setSingleChoiceItems(labels, selectedIdx) { dialog, which ->
+                    currentPeriodFilter = if (which == 0) null else periodsList.getOrNull(which - 1)
+                    binding.tvFilterPeriodLabel.text = labels.getOrNull(which) ?: "Tất cả kỳ"
+                    dialog.dismiss()
+                    loadInvoices()
+                }
+                .setNegativeButton("Đóng", null)
+                .show()
         }
 
-        binding.actvFilterInvoiceBuilding.setOnItemClickListener { _, _, position, _ ->
-            currentBuildingFilter = if (position == 0) null else buildingsList.getOrNull(position - 1)?.id
-            loadInvoices()
+        binding.btnFilterInvoiceBuilding.setOnClickListener {
+            val labels = (listOf("Tất cả tòa nhà") + buildingsList.map { it.name }).toTypedArray()
+            val selectedIdx = if (currentBuildingFilter == null) 0 else (buildingsList.indexOfFirst { it.id == currentBuildingFilter } + 1).coerceAtLeast(0)
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Lọc theo tòa nhà")
+                .setSingleChoiceItems(labels, selectedIdx) { dialog, which ->
+                    val building = if (which == 0) null else buildingsList.getOrNull(which - 1)
+                    currentBuildingFilter = building?.id
+                    binding.tvFilterBuildingLabel.text = building?.name ?: "Tất cả tòa nhà"
+                    dialog.dismiss()
+                    loadInvoices()
+                }
+                .setNegativeButton("Đóng", null)
+                .show()
         }
 
         binding.chipGroupFilter.setOnCheckedStateChangeListener { _, checkedIds ->
@@ -179,7 +197,7 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
             return
         }
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Phát hành hóa đơn")
             .setMessage("Bạn có chắc chắn muốn phát hành ${pendingInvoices.size} hóa đơn đang chờ?")
             .setPositiveButton("Phát hành") { _, _ ->
@@ -206,7 +224,7 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
             selectedBuildingId = buildingsList.getOrNull(position)?.id
         }
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Lập hóa đơn") { _, _ ->
                 val buildingId = selectedBuildingId
@@ -234,14 +252,8 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
                     buildingViewModel.buildingListState.collect { state ->
                         if (state is BuildingListUiState.Success) {
                             buildingsList = state.buildings
-                            val labels = listOf("Tất cả tòa nhà") + buildingsList.map { it.name }
-                            binding.actvFilterInvoiceBuilding.setAdapter(
-                                ArrayAdapter(
-                                    this@LandlordInvoicesActivity,
-                                    android.R.layout.simple_dropdown_item_1line,
-                                    labels
-                                )
-                            )
+                            val matchedName = buildingsList.firstOrNull { it.id == currentBuildingFilter }?.name
+                            binding.tvFilterBuildingLabel.text = matchedName ?: "Tất cả tòa nhà"
                         }
                     }
                 }

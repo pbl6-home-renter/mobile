@@ -82,14 +82,6 @@ data class BuildingRatePolicyItemDto(
 )
 
 @JsonClass(generateAdapter = true)
-data class BuildingAmenitiesDto(
-    @field:Json(name = "elevator") val elevator: Boolean? = false,
-    @field:Json(name = "parking") val parking: Boolean? = false,
-    @field:Json(name = "securityCamera") val securityCamera: Boolean? = false,
-    @field:Json(name = "fingerprintLock") val fingerprintLock: Boolean? = false
-)
-
-@JsonClass(generateAdapter = true)
 data class BuildingMyDetailResponseDto(
     @field:Json(name = "id") val id: String,
     @field:Json(name = "name") val name: String = "",
@@ -102,7 +94,6 @@ data class BuildingMyDetailResponseDto(
     @field:Json(name = "occupancyRate") val occupancyRate: String = "0%",
     @field:Json(name = "status") val status: String = "pending",
     @field:Json(name = "reviewNote") val reviewNote: String? = null,
-    @field:Json(name = "amenities") val amenities: BuildingAmenitiesDto? = null,
     @field:Json(name = "ownershipCertificateUrls") val ownershipCertificateUrls: List<String> = emptyList(),
     @field:Json(name = "vietQrConfigured") val vietQrConfigured: Boolean = false,
     @field:Json(name = "ratePolicies") val ratePolicies: List<BuildingRatePolicyItemDto> = emptyList(),

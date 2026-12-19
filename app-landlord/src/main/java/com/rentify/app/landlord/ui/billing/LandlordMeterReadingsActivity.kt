@@ -17,6 +17,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.chip.ChipGroup
+import com.rentify.app.core.network.dto.billing.RatePolicyResponseDto
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.meter.BulkMeterReadingCreateRequestDto
 import com.rentify.app.core.network.dto.meter.BulkMeterReadingItemDto
@@ -24,6 +25,7 @@ import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
+import com.rentify.app.core.ui.extension.showErrorDialog
 import com.rentify.app.core.ui.extension.showMessage
 import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.landlord.R
@@ -59,6 +61,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
     private lateinit var adapter: BulkMeterAdapter
     private var buildingsList: List<BuildingMyListResponseDto> = emptyList()
     private var selectedBuildingId: String? = null
+    private var currentRatePolicies: List<RatePolicyResponseDto> = emptyList()
 
     private val calendar: Calendar = Calendar.getInstance()
     private var currentPeriod: String = formatCalendarPeriod(calendar)
@@ -107,14 +110,15 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
             calendar.add(Calendar.MONTH, -1)
             currentPeriod = formatCalendarPeriod(calendar)
             updatePeriodLabel()
-            reloadBuildingMeters()
+            reloadPeriodReadings()
         }
 
         binding.btnNextMonth.setOnClickListener {
+            if (currentPeriod >= todayPeriod()) return@setOnClickListener
             calendar.add(Calendar.MONTH, 1)
             currentPeriod = formatCalendarPeriod(calendar)
             updatePeriodLabel()
-            reloadBuildingMeters()
+            reloadPeriodReadings()
         }
 
         adapter = BulkMeterAdapter(
@@ -147,18 +151,53 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         showEmptyState(true, "Vui lòng chọn tòa nhà để ghi chỉ số")
     }
 
+    private fun todayPeriod(): String {
+        return SimpleDateFormat("yyyy-MM", Locale.US).format(Calendar.getInstance().time)
+    }
+
     private fun formatCalendarPeriod(cal: Calendar): String {
-        return SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(cal.time)
+        return SimpleDateFormat("yyyy-MM", Locale.US).format(cal.time)
     }
 
     private fun updatePeriodLabel() {
-        binding.tvPeriod.text = "Kỳ: $currentPeriod"
+        binding.tvPeriod.text = currentPeriod
+        val today = todayPeriod()
+        val isAtOrAfterCurrent = currentPeriod >= today
+        binding.btnNextMonth.isEnabled = !isAtOrAfterCurrent
+        binding.btnNextMonth.alpha = if (isAtOrAfterCurrent) 0.35f else 1f
+        val isPastPeriod = currentPeriod < today
+        binding.btnSubmitBulkMeters.visibility = if (isPastPeriod) View.GONE else View.VISIBLE
+        if (::adapter.isInitialized) {
+            adapter.setReadOnly(isPastPeriod)
+        }
     }
 
     private fun setupBuildingDropdown() {
-        binding.actvBuilding.setOnItemClickListener { _, _, position, _ ->
-            val building = buildingsList.getOrNull(position) ?: return@setOnItemClickListener
-            selectedBuildingId = building.id
+        binding.btnSelectBuilding.setOnClickListener {
+            if (buildingsList.isEmpty()) return@setOnClickListener
+            val names = buildingsList.map { it.name }.toTypedArray()
+            val currentIdx = buildingsList.indexOfFirst { it.id == selectedBuildingId }.coerceAtLeast(0)
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle("Chọn tòa nhà")
+                .setSingleChoiceItems(names, currentIdx) { dialog, which ->
+                    val building = buildingsList.getOrNull(which)
+                    if (building != null) {
+                        binding.tvSelectedBuilding.text = building.name
+                        selectedBuildingId = building.id
+                        reloadBuildingMeters()
+                    }
+                    dialog.dismiss()
+                }
+                .setNegativeButton("Đóng", null)
+                .show()
+        }
+    }
+
+    private fun reloadPeriodReadings() {
+        if (selectedBuildingId == null) return
+        if (adapter.itemCount > 0) {
+            billingViewModel.loadMeterReadings(period = currentPeriod)
+        } else {
             reloadBuildingMeters()
         }
     }
@@ -168,6 +207,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         showEmptyState(false)
         binding.progressBar.visibility = View.VISIBLE
         roomViewModel.loadRooms(buildingId = bId)
+        roomViewModel.loadRatePoliciesForBuilding(bId)
         billingViewModel.loadMeterReadings(period = currentPeriod)
     }
 
@@ -197,11 +237,15 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         val tvTitle = sheetView.findViewById<TextView>(R.id.tvDetailedMeterTitle)
         val chipGroupType = sheetView.findViewById<ChipGroup>(R.id.chipGroupMeterType)
         val tvContextPeriod = sheetView.findViewById<TextView>(R.id.tvMeterContextPeriod)
-        val tvContextPrev = sheetView.findViewById<TextView>(R.id.tvMeterContextPrev)
+        val etPrevReading = sheetView.findViewById<RentifyTextField>(R.id.etDetailedPrevReading)
         val etReading = sheetView.findViewById<RentifyTextField>(R.id.etDetailedCurrentReading)
+        val tvConsumption = sheetView.findViewById<TextView>(R.id.tvDetailedConsumption)
         val cbBaseline = sheetView.findViewById<MaterialCheckBox>(R.id.cbIsBaseline)
         val tvPhotoStatus = sheetView.findViewById<TextView>(R.id.tvMeterPhotoStatus)
-        val btnSelectPhoto = sheetView.findViewById<MaterialButton>(R.id.btnSelectMeterPhoto)
+        val ivPhotoPlaceholder = sheetView.findViewById<android.widget.ImageView>(R.id.ivMeterPhotoPlaceholder)
+        val ivPhotoPreview = sheetView.findViewById<android.widget.ImageView>(R.id.ivMeterPhotoPreview)
+        val tvPhotoActionTitle = sheetView.findViewById<TextView>(R.id.tvMeterPhotoActionTitle)
+        val btnSelectPhoto = sheetView.findViewById<View>(R.id.btnSelectMeterPhoto)
         val btnCancel = sheetView.findViewById<MaterialButton>(R.id.btnCancelDetailedMeter)
         val btnSave = sheetView.findViewById<MaterialButton>(R.id.btnSaveDetailedMeter)
 
@@ -212,21 +256,69 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         tvTitle.text = "Nhập chỉ số - ${entry.roomName}"
         tvContextPeriod.text = "Kỳ ghi nhận: $currentPeriod"
 
-        var selectedType = "electricity"
+        etPrevReading.editText.apply {
+            isFocusable = false
+            isClickable = false
+            isCursorVisible = false
+        }
+        etPrevReading.alpha = 0.78f
 
-        fun syncTypeUi() {
-            if (selectedType == "electricity") {
-                tvContextPrev.text = "Chỉ số cũ: ${entry.prevElectricityReading} (kWh)"
-                etReading.textInputLayout.hint = "Chỉ số mới (kWh) *"
-                etReading.text = entry.electricityReading
+        var selectedType = if (!entry.electricityMetered && entry.waterMetered) "water" else "electricity"
+        val chipElec = sheetView.findViewById<View>(R.id.chipTypeElectricity)
+        val chipWater = sheetView.findViewById<View>(R.id.chipTypeWater)
+        chipElec.visibility = if (entry.electricityMetered) View.VISIBLE else View.GONE
+        chipWater.visibility = if (entry.waterMetered) View.VISIBLE else View.GONE
+        chipGroupType.check(if (selectedType == "water") R.id.chipTypeWater else R.id.chipTypeElectricity)
+
+        fun updateConsumptionHint() {
+            val unit = if (selectedType == "electricity") "kWh" else "m³"
+            if (cbBaseline.isChecked) {
+                tvConsumption.visibility = View.VISIBLE
+                tvConsumption.text = "Đặt mốc đầu kỳ mới (không tính tiêu thụ)"
+                tvConsumption.setTextColor(StatusPalette.infoText(this@LandlordMeterReadingsActivity))
+                return
+            }
+            val prevNum = etPrevReading.text.trim().toDoubleOrNull()
+            val currNum = etReading.text.trim().toDoubleOrNull()
+            if (prevNum != null && currNum != null) {
+                val diff = currNum - prevNum
+                tvConsumption.visibility = View.VISIBLE
+                if (diff >= 0) {
+                    val diffStr = if (diff % 1.0 == 0.0) diff.toLong().toString() else String.format(Locale.US, "%.2f", diff)
+                    tvConsumption.text = "Tiêu thụ dự kiến: $diffStr $unit"
+                    tvConsumption.setTextColor(StatusPalette.successText(this@LandlordMeterReadingsActivity))
+                } else {
+                    tvConsumption.text = "Chỉ số mới đang nhỏ hơn chỉ số cũ"
+                    tvConsumption.setTextColor(StatusPalette.dangerText(this@LandlordMeterReadingsActivity))
+                }
             } else {
-                tvContextPrev.text = "Chỉ số cũ: ${entry.prevWaterReading} (m³)"
-                etReading.textInputLayout.hint = "Chỉ số mới (m³) *"
-                etReading.text = entry.waterReading
+                tvConsumption.visibility = View.GONE
             }
         }
 
+        fun syncTypeUi() {
+            val unit = if (selectedType == "electricity") "kWh" else "m³"
+            etPrevReading.textInputLayout.suffixText = unit
+            etReading.textInputLayout.suffixText = unit
+            etReading.textInputLayout.hint = "Chỉ số mới *"
+            if (selectedType == "electricity") {
+                etPrevReading.text = entry.prevElectricityReading
+                etReading.text = entry.electricityReading
+            } else {
+                etPrevReading.text = entry.prevWaterReading
+                etReading.text = entry.waterReading
+            }
+            updateConsumptionHint()
+        }
+
         syncTypeUi()
+
+        etReading.editText.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) = updateConsumptionHint()
+        })
+        cbBaseline.setOnCheckedChangeListener { _, _ -> updateConsumptionHint() }
 
         chipGroupType.setOnCheckedStateChangeListener { _, checkedIds ->
             selectedType = if (checkedIds.contains(R.id.chipTypeWater)) "water" else "electricity"
@@ -234,8 +326,17 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         }
 
         onPhotoPickedCallback = { fileName ->
-            tvPhotoStatus.text = "Đã chọn ảnh công tơ: $fileName"
+            tvPhotoStatus.text = fileName
             tvPhotoStatus.setTextColor(StatusPalette.successText(this@LandlordMeterReadingsActivity))
+            tvPhotoActionTitle.text = "Chạm để đổi ảnh công tơ"
+            pendingPhotoBytes?.let { bytes ->
+                val bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (bmp != null) {
+                    ivPhotoPlaceholder.visibility = View.GONE
+                    ivPhotoPreview.visibility = View.VISIBLE
+                    ivPhotoPreview.setImageBitmap(bmp)
+                }
+            }
         }
 
         btnSelectPhoto.setOnClickListener {
@@ -302,7 +403,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         val updates = mutableListOf<Pair<String, String>>()
 
         entries.forEach { entry ->
-            if (entry.electricityReading.isNotBlank()) {
+            if (entry.electricityMetered && entry.electricityReading.isNotBlank()) {
                 val existingElecId = entry.electricityReadingId
                 if (existingElecId == null) {
                     newReadings.add(
@@ -316,7 +417,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
                     updates.add(existingElecId to entry.electricityReading)
                 }
             }
-            if (entry.waterReading.isNotBlank()) {
+            if (entry.waterMetered && entry.waterReading.isNotBlank()) {
                 val existingWaterId = entry.waterReadingId
                 if (existingWaterId == null) {
                     newReadings.add(
@@ -358,7 +459,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
                     billingViewModel.hasPendingDraftInvoiceWarning.collect { hasWarning ->
                         if (hasWarning) {
                             billingViewModel.clearPendingDraftInvoiceWarning()
-                            androidx.appcompat.app.AlertDialog.Builder(this@LandlordMeterReadingsActivity)
+                            com.google.android.material.dialog.MaterialAlertDialogBuilder(this@LandlordMeterReadingsActivity)
                                 .setTitle("Cần tính lại hóa đơn nháp")
                                 .setMessage("Kỳ $currentPeriod đã có hóa đơn chờ phát hành. Bạn nên mở Danh sách Hóa đơn và lập lại hóa đơn để cập nhật số điện nước mới.")
                                 .setPositiveButton("Mở Hóa đơn") { _, _ ->
@@ -375,15 +476,8 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
                         when (state) {
                             is BuildingListUiState.Success -> {
                                 buildingsList = state.buildings
-                                val names = buildingsList.map { it.name }
-                                val arrayAdapter = ArrayAdapter(
-                                    this@LandlordMeterReadingsActivity,
-                                    android.R.layout.simple_dropdown_item_1line,
-                                    names
-                                )
-                                binding.actvBuilding.setAdapter(arrayAdapter)
                                 if (buildingsList.isNotEmpty() && selectedBuildingId == null) {
-                                    binding.actvBuilding.setText(buildingsList[0].name, false)
+                                    binding.tvSelectedBuilding.text = buildingsList[0].name
                                     selectedBuildingId = buildingsList[0].id
                                     reloadBuildingMeters()
                                 }
@@ -403,6 +497,10 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
                                 } else {
                                     showEmptyState(false)
                                     adapter.submitRooms(state.rooms)
+                                    val bId = selectedBuildingId
+                                    if (bId != null && currentRatePolicies.isNotEmpty()) {
+                                        adapter.applyRatePolicies(bId, currentRatePolicies)
+                                    }
                                     val currentReadings = (billingViewModel.meterReadingsState.value as? MeterReadingsUiState.Success)?.readings
                                     if (currentReadings != null) {
                                         adapter.applyExistingReadings(currentReadings)
@@ -419,6 +517,16 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
                             RoomListUiState.Loading -> {
                                 binding.progressBar.visibility = View.VISIBLE
                             }
+                        }
+                    }
+                }
+
+                launch {
+                    roomViewModel.buildingAndRoomRatePolicies.collect { policies ->
+                        currentRatePolicies = policies
+                        val bId = selectedBuildingId
+                        if (bId != null && adapter.itemCount > 0) {
+                            adapter.applyRatePolicies(bId, policies)
                         }
                     }
                 }
@@ -444,7 +552,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
                             }
                             is BillingActionUiState.Error -> {
                                 binding.progressBar.visibility = View.GONE
-                                showError(state.message)
+                                showErrorDialog(state.message)
                                 billingViewModel.resetActionState()
                             }
                             BillingActionUiState.Idle -> {}
@@ -462,7 +570,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
                             is BulkMeterUiState.Success -> {
                                 binding.btnSubmitBulkMeters.isEnabled = true
                                 binding.btnSubmitBulkMeters.text = "Lưu tất cả"
-                                AlertDialog.Builder(this@LandlordMeterReadingsActivity)
+                                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@LandlordMeterReadingsActivity)
                                     .setTitle("Thành công")
                                     .setMessage("Đã ghi nhận chỉ số cho ${state.response.totalRoomsRecorded} phòng (Kỳ ${state.response.recordedMonth}).\nTổng điện: ${state.response.totalElectricityUsage} kWh\nTổng nước: ${state.response.totalWaterUsage} m³")
                                     .setPositiveButton("Đóng") { _, _ ->
@@ -475,7 +583,8 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
                             is BulkMeterUiState.Error -> {
                                 binding.btnSubmitBulkMeters.isEnabled = true
                                 binding.btnSubmitBulkMeters.text = "Lưu tất cả"
-                                showError(state.message)
+                                showErrorDialog(state.message)
+                                billingViewModel.resetBulkMeterState()
                             }
                             BulkMeterUiState.Idle -> {
                                 binding.btnSubmitBulkMeters.isEnabled = true

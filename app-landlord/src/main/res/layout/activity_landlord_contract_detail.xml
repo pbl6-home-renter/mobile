@@ -5,7 +5,7 @@
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/rentify_background"
+    android:background="@color/rentify_surface"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
@@ -13,541 +13,706 @@
         style="@style/Widget.Rentify.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:title="Chi tiết Hợp đồng" />
+        app:title="Chi tiết hợp đồng" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/rentify_divider" />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/swipeRefresh"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <androidx.core.widget.NestedScrollView
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefresh"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:padding="@dimen/spacing_md">
+            android:layout_height="match_parent">
 
-            <LinearLayout
+            <androidx.core.widget.NestedScrollView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="32dp">
 
-                <!-- 1. Thông tin hợp đồng -->
-                <com.google.android.material.card.MaterialCardView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/spacing_md"
-                    app:cardBackgroundColor="@color/rentify_surface"
-                    app:cardCornerRadius="@dimen/radius_lg"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/rentify_divider"
-                    app:strokeWidth="1dp">
+                    android:orientation="vertical">
+
+                    <!-- 1. Định danh & Trạng thái -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvDetailRoomName"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/be_vietnam_pro_bold"
+                            android:textColor="@color/rentify_text_primary"
+                            android:textSize="20sp"
+                            tools:text="Phòng DTN 101" />
+
+                        <TextView
+                            android:id="@+id/tvDetailStatusBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:textSize="11sp"
+                            tools:text="Đang hiệu lực" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_md">
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvDetailBuildingName"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/be_vietnam_pro"
+                            android:maxLines="1"
+                            android:textColor="@color/rentify_text_secondary"
+                            android:textSize="13sp"
+                            android:visibility="gone"
+                            tools:text="Dãy trọ của Thái Bảo"
+                            tools:visibility="visible" />
+
+                        <TextView
+                            android:id="@+id/tvDetailContractCode"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/be_vietnam_pro"
+                            android:textColor="@color/rentify_text_muted"
+                            android:textSize="12sp"
+                            tools:text="HD-596687" />
+                    </LinearLayout>
+
+                    <!-- Lưới 2x2: Tài chính & Thời hạn -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal">
 
                         <LinearLayout
-                            android:layout_width="match_parent"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
                             <TextView
-                                android:id="@+id/tvDetailContractCode"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:textColor="@color/rentify_text_primary"
-                                android:textSize="18sp"
-                                android:textStyle="bold"
-                                tools:text="HD-596687" />
-
-                            <TextView
-                                android:id="@+id/tvDetailStatusBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/be_vietnam_pro"
-                                android:paddingHorizontal="@dimen/spacing_smd"
-                                android:paddingVertical="@dimen/spacing_xs"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                tools:text="Đang hiệu lực" />
-                        </LinearLayout>
+                                android:text="Giá thuê / tháng"
+                                android:textColor="@color/rentify_text_muted"
+                                android:textSize="11sp" />
 
-                        <TextView
-                            android:id="@+id/tvDetailRoomName"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_sm"
-                            android:fontFamily="@font/be_vietnam_pro"
-                            android:textColor="@color/rentify_primary"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            tools:text="Phòng DTN 101" />
-
-                        <TextView
-                            android:id="@+id/tvDetailTenantInfo"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xs"
-                            android:fontFamily="@font/be_vietnam_pro"
-                            android:textColor="@color/rentify_text_secondary"
-                            android:textSize="13sp"
-                            tools:text="Người đại diện: Trần Thị B • SĐT: 0901 234 567" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginVertical="@dimen/spacing_smd"
-                            android:background="@color/rentify_divider" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:layout_width="0dp"
+                            <TextView
+                                android:id="@+id/tvDetailRentPrice"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="@font/be_vietnam_pro"
-                                    android:text="Giá thuê / tháng"
-                                    android:textColor="@color/rentify_text_muted"
-                                    android:textSize="12sp" />
-
-                                <TextView
-                                    android:id="@+id/tvDetailRentPrice"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="@dimen/spacing_2xs"
-                                    android:fontFamily="@font/be_vietnam_pro"
-                                    android:textColor="@color/rentify_primary"
-                                    android:textSize="15sp"
-                                    android:textStyle="bold"
-                                    tools:text="3.500.000 đ" />
-                            </LinearLayout>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="@font/be_vietnam_pro"
-                                    android:text="Tiền đặt cọc"
-                                    android:textColor="@color/rentify_text_muted"
-                                    android:textSize="12sp" />
-
-                                <TextView
-                                    android:id="@+id/tvDetailDepositAmount"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="@dimen/spacing_2xs"
-                                    android:fontFamily="@font/be_vietnam_pro"
-                                    android:textColor="@color/rentify_text_primary"
-                                    android:textSize="15sp"
-                                    android:textStyle="bold"
-                                    tools:text="3.500.000 đ" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginVertical="@dimen/spacing_smd"
-                            android:background="@color/rentify_divider" />
-
-                        <TextView
-                            android:id="@+id/tvDetailDuration"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/be_vietnam_pro"
-                            android:textColor="@color/rentify_text_secondary"
-                            android:textSize="13sp"
-                            tools:text="Thời hạn hợp đồng: 01/10/2026 → 01/10/2027" />
-
-                        <TextView
-                            android:id="@+id/tvDetailVehicleCount"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xs"
-                            android:fontFamily="@font/be_vietnam_pro"
-                            android:textColor="@color/rentify_text_secondary"
-                            android:textSize="13sp"
-                            tools:text="Số xe gửi: 1 xe" />
-
-                        <TextView
-                            android:id="@+id/tvDetailContractNote"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xs"
-                            android:fontFamily="@font/be_vietnam_pro"
-                            android:textColor="@color/rentify_text_secondary"
-                            android:textSize="13sp"
-                            tools:text="Ghi chú: Không có ghi chú" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_smd"
-                            android:orientation="horizontal">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnEditContractMeta"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="44dp"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="Sửa số xe &amp; ghi chú"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="@font/be_vietnam_pro_bold"
                                 android:textColor="@color/rentify_primary"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="12dp"
-                                app:strokeColor="@color/rentify_primary" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnCheckoutAndSettle"
-                                style="@style/Widget.Rentify.PillButton"
-                                android:minHeight="0dp"
-                                android:layout_width="0dp"
-                                android:layout_height="44dp"
-                                android:layout_marginStart="@dimen/spacing_sm"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="Trả phòng (Checkout)"
-                                android:textColor="@color/rentify_error"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                android:visibility="gone" />
+                                android:textSize="15sp"
+                                tools:text="12.000.000 đ" />
                         </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/be_vietnam_pro"
+                                android:text="Tiền đặt cọc"
+                                android:textColor="@color/rentify_text_muted"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvDetailDepositAmount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="@font/be_vietnam_pro_semibold"
+                                android:textColor="@color/rentify_text_primary"
+                                android:textSize="14sp"
+                                tools:text="1.000.000 đ" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/be_vietnam_pro"
+                                android:text="Thời hạn"
+                                android:textColor="@color/rentify_text_muted"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvDetailDuration"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="@font/be_vietnam_pro_medium"
+                                android:maxLines="1"
+                                android:textColor="@color/rentify_text_primary"
+                                android:textSize="13sp"
+                                tools:text="18/11/2026 → 30/11/2026" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:gravity="end"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/be_vietnam_pro"
+                                android:text="Số xe gửi"
+                                android:textColor="@color/rentify_text_muted"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvDetailVehicleCount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="@font/be_vietnam_pro_medium"
+                                android:maxLines="1"
+                                android:textColor="@color/rentify_text_primary"
+                                android:textSize="13sp"
+                                tools:text="1 xe" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvDetailContractNote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:textColor="@color/rentify_text_secondary"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        tools:text="Ghi chú: Không có ghi chú" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="16dp"
+                        android:background="@color/rentify_divider" />
+
+                    <!-- 2. Người đại diện & Liên hệ (tách 2 dòng, không dùng dấu •) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:text="Người đại diện"
+                        android:textColor="@color/rentify_text_muted"
+                        android:textSize="11sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvDetailTenantName"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:fontFamily="@font/be_vietnam_pro_semibold"
+                                android:maxLines="1"
+                                android:textColor="@color/rentify_text_primary"
+                                android:textSize="15sp"
+                                tools:text="Nam Nguyen" />
+
+                            <TextView
+                                android:id="@+id/tvDetailTenantPhone"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="@font/be_vietnam_pro"
+                                android:textColor="@color/rentify_text_secondary"
+                                android:textSize="13sp"
+                                tools:text="0961521943" />
+                        </LinearLayout>
+
+                        <ImageButton
+                            android:id="@+id/btnCallRepresentative"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/bg_chat_header_icon_btn"
+                            android:contentDescription="Gọi người đại diện"
+                            android:padding="9dp"
+                            android:src="@drawable/ic_phone_outline"
+                            android:visibility="gone"
+                            app:tint="@color/rentify_primary"
+                            tools:visibility="visible" />
+
+                        <ImageButton
+                            android:id="@+id/btnChatRepresentative"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_chat_header_icon_btn"
+                            android:contentDescription="Nhắn tin người đại diện"
+                            android:padding="9dp"
+                            android:src="@drawable/ic_nav_chat_regular"
+                            android:visibility="gone"
+                            app:tint="@color/rentify_primary"
+                            tools:visibility="visible" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutContractChatActions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEditContractMeta"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minHeight="0dp"
+                            android:text="Sửa ghi chú"
+                            android:textColor="@color/rentify_primary"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            app:cornerRadius="20dp"
+                            app:strokeColor="@color/rentify_primary" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnOpenContractChat"
                             style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="match_parent"
+                            android:layout_width="0dp"
                             android:layout_height="44dp"
-                            android:layout_marginTop="@dimen/spacing_sm"
-                            android:fontFamily="@font/be_vietnam_pro"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:minHeight="0dp"
                             android:text="@string/chat_contract_group"
                             android:textColor="@color/rentify_primary"
                             android:textSize="13sp"
-                            android:textStyle="bold"
-                            app:cornerRadius="12dp"
+                            app:cornerRadius="22dp"
                             app:icon="@drawable/ic_group"
                             app:iconGravity="textStart"
+                            app:iconPadding="8dp"
+                            app:iconSize="18dp"
                             app:strokeColor="@color/rentify_primary" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
 
-                <!-- 2. Tài liệu & Kích hoạt hợp đồng (3 bước như Web) -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardContractDocuments"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/spacing_md"
-                    app:cardBackgroundColor="@color/rentify_surface"
-                    app:cardCornerRadius="@dimen/radius_lg"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/rentify_divider"
-                    app:strokeWidth="1dp">
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="18dp"
+                        android:background="@color/rentify_divider" />
 
+                    <!-- 3. Thành viên hợp đồng -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_md">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/be_vietnam_pro"
-                            android:text="Tài liệu &amp; Kích hoạt hợp đồng"
-                            android:textColor="@color/rentify_text_primary"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <!-- Step 1: Áp mẫu hợp đồng -->
                         <LinearLayout
-                            android:layout_width="match_parent"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_smd"
-                            android:background="@color/rentify_soft_surface"
-                            android:orientation="vertical"
-                            android:padding="@dimen/spacing_smd">
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="1. Áp mẫu hợp đồng"
+                                android:fontFamily="@font/be_vietnam_pro_bold"
+                                android:text="Thành viên hợp đồng"
                                 android:textColor="@color/rentify_text_primary"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/spacing_xs"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <com.google.android.material.textfield.TextInputLayout
-                                    android:id="@+id/tilContractTemplate"
-                                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginEnd="@dimen/spacing_xs"
-                                    android:layout_weight="1"
-                                    android:hint="Chọn mẫu hợp đồng..."
-                                    app:boxBackgroundColor="@color/rentify_surface"
-                                    app:boxCornerRadiusBottomEnd="10dp"
-                                    app:boxCornerRadiusBottomStart="10dp"
-                                    app:boxCornerRadiusTopEnd="10dp"
-                                    app:boxCornerRadiusTopStart="10dp">
-
-                                    <AutoCompleteTextView
-                                        android:id="@+id/actvContractTemplate"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:fontFamily="@font/be_vietnam_pro"
-                                        android:inputType="none"
-                                        android:paddingVertical="@dimen/spacing_sm"
-                                        android:textColor="@color/rentify_text_primary"
-                                        android:textSize="12sp" />
-                                </com.google.android.material.textfield.TextInputLayout>
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btnApplyTemplate"
-                                    style="@style/Widget.Rentify.PillButton"
-                                    android:minHeight="0dp"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="44dp"
-                                    android:fontFamily="@font/be_vietnam_pro"
-                                    android:text="Áp mẫu"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/tvAppliedTemplateInfo"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/spacing_2xs"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:textColor="@color/rentify_text_secondary"
-                                android:textSize="11sp"
-                                tools:text="Mẫu hiện tại: Chưa áp dụng mẫu" />
-                        </LinearLayout>
-
-                        <!-- Step 2: Sinh bản nháp PDF -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_sm"
-                            android:background="@color/rentify_soft_surface"
-                            android:orientation="vertical"
-                            android:padding="@dimen/spacing_smd">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="2. Sinh bản nháp PDF"
-                                android:textColor="@color/rentify_text_primary"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tvDraftPdfHint"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/spacing_2xs"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="Hãy áp dụng mẫu trước khi tạo bản nháp PDF."
-                                android:textColor="@color/rentify_text_secondary"
-                                android:textSize="12sp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnGenerateDraftPdf"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="match_parent"
-                                android:layout_height="42dp"
-                                android:layout_marginTop="@dimen/spacing_xs"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="Sinh &amp; Tải bản nháp PDF"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="10dp" />
-                        </LinearLayout>
-
-                        <!-- Step 3: Upload bản ký & Kích hoạt -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_sm"
-                            android:background="@color/rentify_soft_surface"
-                            android:orientation="vertical"
-                            android:padding="@dimen/spacing_smd">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="3. Upload bản ký &amp; Kích hoạt"
-                                android:textColor="@color/rentify_text_primary"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <!-- Hiển thị khi đã active -->
-                            <TextView
-                                android:id="@+id/tvContractActiveNotice"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/spacing_xs"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="Đã kích hoạt — Hợp đồng này đang có hiệu lực. Phòng đang ở trạng thái Đang thuê (Occupied)."
-                                android:textColor="@color/rentify_success"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                android:visibility="gone" />
-
-                            <!-- Hiển thị khi còn ở trạng thái draft / signed -->
-                            <LinearLayout
-                                android:id="@+id/layoutUploadAndActivate"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/spacing_xs"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:id="@+id/tvSignedFileStatus"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="@font/be_vietnam_pro"
-                                    android:text="Tải lên bản hợp đồng đã ký (PDF, PNG, JPEG, WebP ≤ 10 MB)"
-                                    android:textColor="@color/rentify_text_secondary"
-                                    android:textSize="12sp" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btnSelectSignedFile"
-                                    style="@style/Widget.Rentify.PillButton"
-                                    android:minHeight="0dp"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="42dp"
-                                    android:layout_marginTop="@dimen/spacing_xs"
-                                    android:fontFamily="@font/be_vietnam_pro"
-                                    android:text="Chọn file tải lên"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btnActivateContract"
-                                    style="@style/Widget.Rentify.PillButton"
-                                    android:minHeight="0dp"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="46dp"
-                                    android:layout_marginTop="@dimen/spacing_sm"
-                                    android:fontFamily="@font/be_vietnam_pro"
-                                    android:text="Kích hoạt hợp đồng"
-                                    android:textSize="13sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- 3. Thành viên hợp đồng -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/spacing_lg"
-                    app:cardBackgroundColor="@color/rentify_surface"
-                    app:cardCornerRadius="@dimen/radius_lg"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/rentify_divider"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_md">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                                android:textSize="15sp" />
 
                             <TextView
                                 android:id="@+id/tvMembersTitleCount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="@font/be_vietnam_pro"
+                                android:textColor="@color/rentify_text_secondary"
+                                android:textSize="13sp"
+                                tools:text="Đang ở (1)" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnAddMember"
+                            style="@style/Widget.Rentify.PillButton"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:contentDescription="Thêm thành viên"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:padding="0dp"
+                            android:text="+"
+                            android:textSize="20sp" />
+                    </LinearLayout>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvContractMembers"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:nestedScrollingEnabled="false" />
+
+                    <TextView
+                        android:id="@+id/tvEmptyMembers"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:text="Chưa có thành viên ở ghép nào được đăng ký."
+                        android:textColor="@color/rentify_text_muted"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="18dp"
+                        android:background="@color/rentify_divider" />
+
+                    <!-- 4. Tài liệu & Kích hoạt hợp đồng -->
+                    <LinearLayout
+                        android:id="@+id/cardContractDocuments"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:id="@+id/layoutDocHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingVertical="4dp">
+
+                            <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="Thành viên hợp đồng"
+                                android:fontFamily="@font/be_vietnam_pro_bold"
+                                android:text="Tài liệu &amp; Kích hoạt hợp đồng"
                                 android:textColor="@color/rentify_text_primary"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
+                                android:textSize="15sp" />
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnAddMember"
-                                style="@style/Widget.Rentify.PillButton"
-                                android:minHeight="0dp"
-                                android:layout_width="wrap_content"
-                                android:layout_height="36dp"
-                                android:fontFamily="@font/be_vietnam_pro"
-                                android:text="+ Thêm thành viên"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
+                            <ImageView
+                                android:id="@+id/ivDocChevron"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_chevron_down"
+                                app:tint="@color/rentify_text_muted" />
                         </LinearLayout>
 
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/rvContractMembers"
+                        <LinearLayout
+                            android:id="@+id/layoutDocBody"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_smd"
-                            android:nestedScrollingEnabled="false" />
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/tvEmptyMembers"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_sm"
-                            android:fontFamily="@font/be_vietnam_pro"
-                            android:text="Chưa có thành viên ở ghép nào được đăng ký."
-                            android:textColor="@color/rentify_text_muted"
-                            android:textSize="13sp"
-                            android:visibility="gone" />
+                            <TextView
+                                android:id="@+id/tvNoTemplateNotice"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:fontFamily="@font/be_vietnam_pro"
+                                android:text="Hệ thống chưa có mẫu hợp đồng sẵn. Bạn có thể tải trực tiếp bản đã ký bên dưới để kích hoạt."
+                                android:textColor="@color/rentify_text_secondary"
+                                android:textSize="12sp"
+                                android:visibility="gone" />
 
+                            <!-- Step 1 & 2: chỉ hiện khi có mẫu hợp đồng & hợp đồng là draft / signed -->
+                            <LinearLayout
+                                android:id="@+id/layoutDocSteps12"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+
+                                <!-- Step 1: Áp mẫu hợp đồng -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="12dp"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                                        android:text="1. Áp mẫu hợp đồng"
+                                        android:textColor="@color/rentify_text_primary"
+                                        android:textSize="13sp" />
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="8dp"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+
+                                        <com.google.android.material.textfield.TextInputLayout
+                                            android:id="@+id/tilContractTemplate"
+                                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginEnd="8dp"
+                                            android:layout_weight="1"
+                                            android:hint="Mẫu hợp đồng"
+                                            app:boxBackgroundColor="@color/rentify_surface"
+                                            app:boxCornerRadiusBottomEnd="12dp"
+                                            app:boxCornerRadiusBottomStart="12dp"
+                                            app:boxCornerRadiusTopEnd="12dp"
+                                            app:boxCornerRadiusTopStart="12dp">
+
+                                            <AutoCompleteTextView
+                                                android:id="@+id/actvContractTemplate"
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:fontFamily="@font/be_vietnam_pro"
+                                                android:inputType="none"
+                                                android:paddingVertical="10dp"
+                                                android:textColor="@color/rentify_text_primary"
+                                                android:textSize="13sp" />
+                                        </com.google.android.material.textfield.TextInputLayout>
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/btnApplyTemplate"
+                                            style="@style/Widget.Rentify.PillButton"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="44dp"
+                                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                                            android:minHeight="0dp"
+                                            android:text="Áp mẫu"
+                                            android:textSize="12sp" />
+                                    </LinearLayout>
+
+                                    <TextView
+                                        android:id="@+id/tvAppliedTemplateInfo"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="6dp"
+                                        android:fontFamily="@font/be_vietnam_pro"
+                                        android:textColor="@color/rentify_text_secondary"
+                                        android:textSize="12sp"
+                                        tools:text="Mẫu hiện tại: Chưa áp dụng mẫu" />
+                                </LinearLayout>
+
+                                <!-- Step 2: Sinh bản nháp PDF -->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="14dp"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                                        android:text="2. Sinh bản nháp PDF"
+                                        android:textColor="@color/rentify_text_primary"
+                                        android:textSize="13sp" />
+
+                                    <TextView
+                                        android:id="@+id/tvDraftPdfHint"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="4dp"
+                                        android:fontFamily="@font/be_vietnam_pro"
+                                        android:text="Áp dụng mẫu trước khi tạo bản nháp PDF."
+                                        android:textColor="@color/rentify_text_secondary"
+                                        android:textSize="12sp" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnGenerateDraftPdf"
+                                        style="@style/Widget.Material3.Button.OutlinedButton"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="44dp"
+                                        android:layout_marginTop="8dp"
+                                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                                        android:text="Sinh &amp; Tải bản nháp PDF"
+                                        android:textSize="13sp"
+                                        app:cornerRadius="22dp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <!-- Step 3: Upload bản ký & Kích hoạt -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                                    android:text="Bản ký &amp; Kích hoạt"
+                                    android:textColor="@color/rentify_text_primary"
+                                    android:textSize="13sp" />
+
+                                <TextView
+                                    android:id="@+id/tvContractActiveNotice"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                                    android:text="Đã kích hoạt — Hợp đồng này đang có hiệu lực."
+                                    android:textColor="@color/rentify_success"
+                                    android:textSize="12sp"
+                                    android:visibility="gone" />
+
+                                <LinearLayout
+                                    android:id="@+id/layoutUploadAndActivate"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvSignedFileStatus"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="@font/be_vietnam_pro"
+                                        android:text="Bản hợp đồng đã ký (PDF hoặc ảnh ≤ 10 MB)"
+                                        android:textColor="@color/rentify_text_secondary"
+                                        android:textSize="12sp" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnSelectSignedFile"
+                                        style="@style/Widget.Material3.Button.OutlinedButton"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="44dp"
+                                        android:layout_marginTop="10dp"
+                                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        android:minHeight="0dp"
+                                        android:text="Chọn file bản ký tải lên"
+                                        android:textColor="@color/rentify_primary"
+                                        android:textSize="13sp"
+                                        app:cornerRadius="22dp"
+                                        app:strokeColor="@color/rentify_primary" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/btnActivateContract"
+                                        style="@style/Widget.Rentify.PillButton"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="46dp"
+                                        android:layout_marginTop="10dp"
+                                        android:fontFamily="@font/be_vietnam_pro_bold"
+                                        android:minHeight="0dp"
+                                        android:text="Kích hoạt hợp đồng"
+                                        android:textSize="13sp"
+                                        app:cornerRadius="23dp" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
 
-                <com.rentify.app.landlord.ui.component.LandlordLoadingView
-                    android:id="@+id/progressBar"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:visibility="gone" />
+                    <!-- 5. Trả phòng (Checkout) tách riêng ở cuối -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCheckoutAndSettle"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="24dp"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Trả phòng"
+                        android:textColor="@color/rentify_error"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        app:cornerRadius="22dp"
+                        app:strokeColor="@color/rentify_error"
+                        app:strokeWidth="1dp" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-            </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        <FrameLayout
+            android:id="@+id/progressBar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#66FFFFFF"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+
+            <com.rentify.app.landlord.ui.component.LandlordLoadingView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center" />
+        </FrameLayout>
+    </FrameLayout>
 </LinearLayout>

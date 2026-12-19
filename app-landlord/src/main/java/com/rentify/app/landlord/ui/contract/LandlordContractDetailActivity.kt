@@ -6,7 +6,8 @@ import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
 import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
 import com.rentify.app.landlord.ui.chat.ContextChatViewModel
 import com.rentify.app.landlord.ui.chat.ContextChatEvent
-import android.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
@@ -26,12 +27,10 @@ import com.rentify.app.core.network.dto.contract.ContractDetailResponseDto
 import com.rentify.app.core.network.dto.contract.ContractMemberAddRequestDto
 import com.rentify.app.core.network.dto.contract.ContractMemberLeaveRequestDto
 import com.rentify.app.core.network.dto.contract.ContractTemplateItemDto
-import com.rentify.app.core.network.dto.contract.DepositSettlementDeductionDto
-import com.rentify.app.core.network.dto.contract.DepositSettlementPayoutAccountDto
-import com.rentify.app.core.network.dto.contract.DepositSettlementRequestDto
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
+import com.rentify.app.core.ui.extension.showErrorDialog
 import com.rentify.app.core.ui.extension.showMessage
 import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.extension.toDisplayDate
@@ -39,10 +38,10 @@ import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityLandlordContractDetailBinding
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import com.rentify.app.landlord.ui.common.StatusPalette
-import com.rentify.app.core.ui.component.RentifyDropdownField
 
 class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDetailBinding>(
     ActivityLandlordContractDetailBinding::inflate
@@ -61,6 +60,7 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
     private var selectedTemplateKey: String? = null
     private var uploadedSignedContractMediaId: String? = null
     private var pendingDraftPdfBytes: ByteArray? = null
+    private var isDocSectionExpanded: Boolean? = null
 
     private val pickSignedFileLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -81,7 +81,7 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
                 }
                 showSuccess("Đã lưu file bản nháp PDF thành công!")
             } catch (e: Exception) {
-                showError("Lỗi lưu file PDF: ${e.message}")
+                showErrorDialog("Lỗi lưu file PDF: ${e.message}", title = "Không thể lưu file")
             }
         }
         pendingDraftPdfBytes = null
@@ -129,7 +129,13 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         }
 
         binding.btnCheckoutAndSettle.setOnClickListener {
-            showDepositSettlementBottomSheet()
+            showConfirmCheckoutDialog()
+        }
+
+        binding.layoutDocHeader.setOnClickListener {
+            val next = !(isDocSectionExpanded ?: true)
+            isDocSectionExpanded = next
+            applyDocSectionExpanded(next)
         }
 
         viewModel.loadContractDetail(contractId)
@@ -181,12 +187,8 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
 
     private fun setupMembersRecyclerView() {
         memberAdapter = ContractMemberAdapter { member ->
-            val tenantId = member.tenantId
-            if (tenantId.isNullOrBlank()) {
-                showMessage("Thành viên chưa liên kết tài khoản hệ thống; vui lòng cập nhật qua ghi chú hợp đồng.")
-                return@ContractMemberAdapter
-            }
-            showConfirmLeaveDialog(tenantId, member.tenantName ?: "thành viên")
+            val leaveTargetId = member.tenantId?.takeIf { it.isNotBlank() } ?: member.id
+            showConfirmLeaveDialog(leaveTargetId, member.tenantName ?: "thành viên", member.joinedAt)
         }
 
         binding.rvContractMembers.apply {
@@ -196,6 +198,14 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
     }
 
     override fun observeData() {
+        contextChatViewModel.isLoading.collectWhenStarted { loading ->
+            if (loading) {
+                binding.progressBar.visibility = View.VISIBLE
+            } else if (viewModel.actionState.value !is ContractActionUiState.Loading) {
+                binding.progressBar.visibility = View.GONE
+            }
+        }
+
         contextChatViewModel.events.collectWhenStarted { event ->
             when (event) {
                 is ContextChatEvent.Open -> startActivity(
@@ -204,21 +214,20 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
                         .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_TITLE, event.title)
                         .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_KIND, event.kind)
                 )
-                is ContextChatEvent.Error -> showError(event.message)
+                is ContextChatEvent.Error -> showErrorDialog(event.message)
             }
         }
 
         viewModel.contractTemplates.collectWhenStarted { templates ->
             templatesList = templates
+            val isDraftOrSigned = currentContract?.status?.lowercase() in listOf("draft", "signed")
             if (templates.isEmpty()) {
-                val emptyAdapter = ArrayAdapter(
-                    this,
-                    android.R.layout.simple_dropdown_item_1line,
-                    listOf("Không tìm thấy mẫu hợp đồng phù hợp")
-                )
-                binding.actvContractTemplate.setAdapter(emptyAdapter)
                 selectedTemplateKey = null
+                binding.layoutDocSteps12.visibility = View.GONE
+                binding.tvNoTemplateNotice.visibility = if (isDraftOrSigned) View.VISIBLE else View.GONE
             } else {
+                binding.tvNoTemplateNotice.visibility = View.GONE
+                binding.layoutDocSteps12.visibility = if (isDraftOrSigned) View.VISIBLE else View.GONE
                 val labels = templates.map { "${it.title} (${it.version})".trim() }
                 val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, labels)
                 binding.actvContractTemplate.setAdapter(adapter)
@@ -230,6 +239,21 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
                 } else if (selectedTemplateKey == null) {
                     binding.actvContractTemplate.setText(labels[0], false)
                     selectedTemplateKey = templates[0].templateKey
+                }
+            }
+        }
+
+        viewModel.roomLocationInfo.collectWhenStarted { info ->
+            if (info != null) {
+                val (rName, bName) = info
+                if (!rName.isNullOrBlank()) {
+                    binding.tvDetailRoomName.text = rName
+                }
+                if (!bName.isNullOrBlank()) {
+                    binding.tvDetailBuildingName.visibility = View.VISIBLE
+                    binding.tvDetailBuildingName.text = bName
+                } else {
+                    binding.tvDetailBuildingName.visibility = View.GONE
                 }
             }
         }
@@ -260,7 +284,7 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
                 is ContractMembersUiState.Success -> {
                     memberAdapter.submitList(state.members)
                     val activeCount = state.members.count { it.status.equals("active", ignoreCase = true) }
-                    binding.tvMembersTitleCount.text = "Thành viên hợp đồng • Đang ở ($activeCount)"
+                    binding.tvMembersTitleCount.text = "Đang ở ($activeCount)"
                     binding.tvEmptyMembers.visibility = if (state.members.isEmpty()) View.VISIBLE else View.GONE
                 }
                 else -> {}
@@ -281,7 +305,7 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
                 }
                 is ContractActionUiState.Error -> {
                     binding.progressBar.visibility = View.GONE
-                    showError(state.message)
+                    showErrorDialog(state.message)
                     viewModel.resetActionState()
                 }
                 is ContractActionUiState.Idle -> {
@@ -293,16 +317,18 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
 
     private fun bindContractDetail(contract: ContractDetailResponseDto) {
         val codeText = "HĐ-${contract.id.take(6).uppercase()}"
-        binding.toolbar.title = codeText
+        binding.toolbar.title = "Chi tiết hợp đồng"
         binding.tvDetailContractCode.text = codeText
 
-        val (badgeText, textColor, bgColor) = when (contract.status.lowercase()) {
-            "active" -> Triple("Đang hiệu lực", StatusPalette.successText(this@LandlordContractDetailActivity), StatusPalette.successBg(this@LandlordContractDetailActivity))
-            "signed" -> Triple("Đã ký", StatusPalette.infoText(this@LandlordContractDetailActivity), StatusPalette.infoBg(this@LandlordContractDetailActivity))
-            "draft" -> Triple("Bản nháp", StatusPalette.warningText(this@LandlordContractDetailActivity), StatusPalette.warningBg(this@LandlordContractDetailActivity))
-            "suspended" -> Triple("Tạm dừng", StatusPalette.warningText(this@LandlordContractDetailActivity), StatusPalette.warningBg(this@LandlordContractDetailActivity))
-            "expired" -> Triple("Hết hạn", StatusPalette.purpleText(this@LandlordContractDetailActivity), StatusPalette.purpleBg(this@LandlordContractDetailActivity))
-            "terminated" -> Triple("Đã chấm dứt", StatusPalette.dangerText(this@LandlordContractDetailActivity), StatusPalette.dangerBg(this@LandlordContractDetailActivity))
+        val isOverdue = ContractUiHelper.isContractOverdue(contract.status, contract.endDate)
+        val (badgeText, textColor, bgColor) = when {
+            isOverdue -> Triple("Quá hạn", StatusPalette.warningText(this@LandlordContractDetailActivity), StatusPalette.warningBg(this@LandlordContractDetailActivity))
+            contract.status.equals("active", ignoreCase = true) -> Triple("Đang hiệu lực", StatusPalette.successText(this@LandlordContractDetailActivity), StatusPalette.successBg(this@LandlordContractDetailActivity))
+            contract.status.equals("signed", ignoreCase = true) -> Triple("Đã ký", StatusPalette.infoText(this@LandlordContractDetailActivity), StatusPalette.infoBg(this@LandlordContractDetailActivity))
+            contract.status.equals("draft", ignoreCase = true) -> Triple("Bản nháp", StatusPalette.warningText(this@LandlordContractDetailActivity), StatusPalette.warningBg(this@LandlordContractDetailActivity))
+            contract.status.equals("suspended", ignoreCase = true) -> Triple("Tạm dừng", StatusPalette.warningText(this@LandlordContractDetailActivity), StatusPalette.warningBg(this@LandlordContractDetailActivity))
+            contract.status.equals("expired", ignoreCase = true) -> Triple("Hết hạn", StatusPalette.purpleText(this@LandlordContractDetailActivity), StatusPalette.purpleBg(this@LandlordContractDetailActivity))
+            contract.status.equals("terminated", ignoreCase = true) -> Triple("Đã chấm dứt", StatusPalette.dangerText(this@LandlordContractDetailActivity), StatusPalette.dangerBg(this@LandlordContractDetailActivity))
             else -> Triple(contract.status, StatusPalette.neutralText(this@LandlordContractDetailActivity), StatusPalette.neutralBg(this@LandlordContractDetailActivity))
         }
 
@@ -313,19 +339,60 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
             cornerRadius = 16f
         }
 
-        binding.tvDetailRoomName.text = roomName.takeIf { it.isNotBlank() }?.let { "Phòng $it" } ?: "Phòng (Mã: ${contract.roomId.take(8)})"
-        val name = contract.tenantName ?: "Chưa rõ tên"
-        val phone = contract.tenantPhone ?: "Chưa rõ SĐT"
-        binding.tvDetailTenantInfo.text = "Người đại diện: $name • SĐT: $phone"
+        val info = viewModel.roomLocationInfo.value
+        val fallbackRoom = roomName.takeIf { it.isNotBlank() }?.let { "Phòng $it" } ?: "Phòng (Mã: ${contract.roomId.take(8)})"
+        binding.tvDetailRoomName.text = info?.first?.takeIf { it.isNotBlank() } ?: fallbackRoom
+        val buildingName = info?.second
+        if (!buildingName.isNullOrBlank()) {
+            binding.tvDetailBuildingName.visibility = View.VISIBLE
+            binding.tvDetailBuildingName.text = buildingName
+        } else {
+            binding.tvDetailBuildingName.visibility = View.GONE
+        }
+
+        val name = contract.tenantName?.takeIf { it.isNotBlank() } ?: "Chưa rõ tên"
+        val phone = contract.tenantPhone?.takeIf { it.isNotBlank() } ?: "Chưa có SĐT"
+        binding.tvDetailTenantName.text = name
+        binding.tvDetailTenantPhone.text = phone
+
+        val cleanPhone = contract.tenantPhone?.trim().orEmpty()
+        if (cleanPhone.isNotEmpty()) {
+            binding.btnCallRepresentative.visibility = View.VISIBLE
+            binding.btnCallRepresentative.setOnClickListener {
+                startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$cleanPhone")))
+            }
+        } else {
+            binding.btnCallRepresentative.visibility = View.GONE
+        }
+
+        val repTenantId = contract.tenantId?.trim().orEmpty()
+        binding.btnChatRepresentative.visibility = View.VISIBLE
+        if (repTenantId.isNotEmpty()) {
+            binding.btnChatRepresentative.alpha = 1f
+            binding.btnChatRepresentative.setOnClickListener {
+                contextChatViewModel.openDirectChat(repTenantId, contract.tenantName)
+            }
+        } else {
+            binding.btnChatRepresentative.alpha = 0.45f
+            binding.btnChatRepresentative.setOnClickListener {
+                showMessage("Người đại diện chưa liên kết tài khoản trên ứng dụng nên chưa thể nhắn tin trực tiếp.")
+            }
+        }
 
         val priceStr = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).format(contract.rentPrice.toLong())
         val depositStr = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).format(contract.depositAmount.toLong())
         binding.tvDetailRentPrice.text = "$priceStr đ"
         binding.tvDetailDepositAmount.text = "$depositStr đ"
 
-        binding.tvDetailDuration.text = "Thời hạn hợp đồng: ${contract.startDate.toDisplayDate()} → ${contract.endDate.toDisplayDate()}"
-        binding.tvDetailVehicleCount.text = "Số xe gửi: ${contract.vehicleCount ?: 0} xe"
-        binding.tvDetailContractNote.text = "Ghi chú: ${contract.description?.takeIf { it.isNotBlank() } ?: "Không có ghi chú"}"
+        binding.tvDetailDuration.text = "${contract.startDate.toDisplayDate()} → ${contract.endDate.toDisplayDate()}"
+        binding.tvDetailVehicleCount.text = "${contract.vehicleCount ?: 0} xe"
+        val noteText = contract.description?.trim().orEmpty()
+        if (noteText.isNotEmpty()) {
+            binding.tvDetailContractNote.visibility = View.VISIBLE
+            binding.tvDetailContractNote.text = "Ghi chú: $noteText"
+        } else {
+            binding.tvDetailContractNote.visibility = View.GONE
+        }
 
         val hasTemplate = !contract.templateKey.isNullOrBlank()
         binding.tvAppliedTemplateInfo.text = if (hasTemplate) {
@@ -344,11 +411,27 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         val isDraftOrSigned = contract.status.equals("draft", ignoreCase = true) ||
             contract.status.equals("signed", ignoreCase = true)
 
-        binding.btnEditContractMeta.text = if (isDraftOrSigned) "Sửa hợp đồng" else "Sửa số xe & ghi chú"
+        val isDraft = contract.status.equals("draft", ignoreCase = true)
+        binding.btnEditContractMeta.visibility = View.GONE
+        binding.layoutContractChatActions.visibility = if (isActive) View.VISIBLE else View.GONE
+        binding.btnOpenContractChat.visibility = if (isActive) View.VISIBLE else View.GONE
         binding.btnCheckoutAndSettle.visibility = if (isActive) View.VISIBLE else View.GONE
+        val hasTemplates = templatesList.isNotEmpty()
+        binding.layoutDocSteps12.visibility = if (isDraftOrSigned && hasTemplates) View.VISIBLE else View.GONE
+        binding.tvNoTemplateNotice.visibility = if (isDraftOrSigned && !hasTemplates) View.VISIBLE else View.GONE
+
+        if (isDocSectionExpanded == null) {
+            isDocSectionExpanded = isDraftOrSigned
+        }
+        applyDocSectionExpanded(isDocSectionExpanded == true)
 
         if (isActive) {
             binding.tvContractActiveNotice.visibility = View.VISIBLE
+            if (isOverdue) {
+                binding.tvContractActiveNotice.text =
+                    "Hợp đồng đã quá hạn (${contract.endDate.toDisplayDate()}). Vui lòng thực hiện Trả phòng nếu khách đã kết thúc thuê."
+                binding.tvContractActiveNotice.setTextColor(StatusPalette.warningText(this))
+            }
             binding.layoutUploadAndActivate.visibility = View.GONE
         } else if (isDraftOrSigned) {
             binding.tvContractActiveNotice.visibility = View.GONE
@@ -357,6 +440,11 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
             binding.tvContractActiveNotice.visibility = View.GONE
             binding.layoutUploadAndActivate.visibility = View.GONE
         }
+    }
+
+    private fun applyDocSectionExpanded(expanded: Boolean) {
+        binding.layoutDocBody.visibility = if (expanded) View.VISIBLE else View.GONE
+        binding.ivDocChevron.rotation = if (expanded) 180f else 0f
     }
 
     private fun showEditContractBottomSheet() {
@@ -370,6 +458,8 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         val btnCancel = sheetView.findViewById<MaterialButton>(R.id.btnCancelEditContract)
         val btnSave = sheetView.findViewById<MaterialButton>(R.id.btnSaveEditContract)
 
+        val isDraft = contract.status.equals("draft", ignoreCase = true)
+        etVehicle.visibility = if (isDraft) View.GONE else View.VISIBLE
         etVehicle.text = (contract.vehicleCount ?: 0).toString()
         etNote.text = contract.description ?: ""
 
@@ -378,8 +468,13 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         }
 
         btnSave.setOnClickListener {
-            val vehicleCount = etVehicle.text.trim().toIntOrNull()?.coerceAtLeast(0) ?: 0
-            val description = etNote.text.trim()
+            val vehicleCount = if (isDraft) null else (etVehicle.text.trim().toIntOrNull()?.coerceAtLeast(0) ?: 0)
+            val description = etNote.text.trim().takeIf { it.isNotEmpty() }
+            if (isDraft && description == null) {
+                etNote.setError("Vui lòng nhập ghi chú cho hợp đồng nháp")
+                return@setOnClickListener
+            }
+            etNote.setError(null)
             viewModel.updateContract(contractId, vehicleCount, description)
             dialog.dismiss()
         }
@@ -393,11 +488,11 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
             val contentType = contentResolver.getType(uri) ?: "application/pdf"
             val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
             if (bytes == null || bytes.isEmpty()) {
-                showError("Không thể đọc tệp hợp đồng đã chọn")
+                showErrorDialog("Không thể đọc tệp hợp đồng đã chọn", title = "Tệp không hợp lệ")
                 return
             }
             if (bytes.size > 10 * 1024 * 1024) {
-                showError("Tệp vượt quá giới hạn 10 MB")
+                showErrorDialog("Tệp vượt quá giới hạn 10 MB", title = "Tệp quá lớn")
                 return
             }
             val ext = when {
@@ -419,12 +514,12 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
                 binding.btnSelectSignedFile.text = "Đổi file bản ký khác"
             }
         } catch (e: Exception) {
-            showError("Lỗi đọc tệp: ${e.message}")
+            showErrorDialog("Lỗi đọc tệp: ${e.message}", title = "Không thể đọc tệp")
         }
     }
 
     private fun showActivateConfirmDialog(mediaId: String) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Kích hoạt Hợp đồng")
             .setMessage("Xác nhận kích hoạt hợp đồng này với bản ký đã tải lên và chuyển phòng sang trạng thái Đang thuê?")
             .setPositiveButton("Kích hoạt") { _, _ ->
@@ -447,6 +542,38 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
 
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
         etJoinedAt.text = today
+        etJoinedAt.editText.apply {
+            isFocusable = false
+            isCursorVisible = false
+            setOnClickListener {
+                val calendar = Calendar.getInstance()
+                val parts = etJoinedAt.text.split("-")
+                if (parts.size == 3) {
+                    val y = parts[0].toIntOrNull()
+                    val m = parts[1].toIntOrNull()
+                    val d = parts[2].toIntOrNull()
+                    if (y != null && m != null && d != null) {
+                        calendar.set(y, m - 1, d)
+                    }
+                }
+                DatePickerDialog(
+                    this@LandlordContractDetailActivity,
+                    { _, selectedYear, selectedMonth, selectedDay ->
+                        etJoinedAt.text = String.format(
+                            Locale.US,
+                            "%04d-%02d-%02d",
+                            selectedYear,
+                            selectedMonth + 1,
+                            selectedDay
+                        )
+                        etJoinedAt.setError(null)
+                    },
+                    calendar.get(Calendar.YEAR),
+                    calendar.get(Calendar.MONTH),
+                    calendar.get(Calendar.DAY_OF_MONTH)
+                ).show()
+            }
+        }
 
         btnSubmit.setOnClickListener {
             val name = etName.text.trim()
@@ -475,117 +602,108 @@ class LandlordContractDetailActivity : BaseActivity<ActivityLandlordContractDeta
         dialog.enableClearFocusOnTouchOutside()
     }
 
-    private fun showConfirmLeaveDialog(tenantId: String, memberName: String) {
-        val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-        AlertDialog.Builder(this)
+    private fun showConfirmLeaveDialog(tenantId: String, memberName: String, memberJoinedAt: String?) {
+        val contract = currentContract
+        val isOverdue = ContractUiHelper.isContractOverdue(contract?.status, contract?.endDate)
+        val endDateApi = ContractUiHelper.normalizeDate(contract?.endDate)
+
+        if (!isOverdue || endDateApi == null) {
+            val today = ContractUiHelper.todayApiDate()
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Xác nhận rời phòng")
+                .setMessage("Bạn chắc chắn xóa thành viên $memberName khỏi phòng?")
+                .setPositiveButton("Đồng ý") { _, _ ->
+                    viewModel.leaveContract(tenantId, ContractMemberLeaveRequestDto(contractId, leftOn = today))
+                }
+                .setNegativeButton("Hủy", null)
+                .show()
+            return
+        }
+
+        val density = resources.displayMetrics.density
+        val padH = (24 * density).toInt()
+        val padTop = (12 * density).toInt()
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(padH, padTop, padH, 0)
+        }
+
+        val hintText = android.widget.TextView(this).apply {
+            text = "Hợp đồng đã hết hạn vào ${endDateApi.toDisplayDate()}. Vui lòng chọn ngày rời phòng của $memberName trong thời hạn hợp đồng:"
+            textSize = 14f
+        }
+        container.addView(hintText)
+
+        val dateField = RentifyTextField(this).apply {
+            editText.hint = "Ngày rời phòng"
+            text = endDateApi
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (12 * density).toInt()
+            }
+        }
+
+        val minMillis = listOfNotNull(
+            ContractUiHelper.parseDateToLocalMillis(contract?.startDate),
+            ContractUiHelper.parseDateToLocalMillis(memberJoinedAt)
+        ).maxOrNull()
+        val maxMillis = ContractUiHelper.parseDateToLocalMillis(endDateApi)
+
+        dateField.editText.apply {
+            isFocusable = false
+            isCursorVisible = false
+            setOnClickListener {
+                val cal = Calendar.getInstance()
+                ContractUiHelper.parseDateToLocalMillis(dateField.text)?.let { cal.timeInMillis = it }
+                DatePickerDialog(
+                    this@LandlordContractDetailActivity,
+                    { _, y, m, d ->
+                        dateField.text = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d)
+                    },
+                    cal.get(Calendar.YEAR),
+                    cal.get(Calendar.MONTH),
+                    cal.get(Calendar.DAY_OF_MONTH)
+                ).apply {
+                    minMillis?.let { datePicker.minDate = it }
+                    maxMillis?.let { datePicker.maxDate = it }
+                }.show()
+            }
+        }
+        container.addView(dateField)
+
+        MaterialAlertDialogBuilder(this)
             .setTitle("Xác nhận rời phòng")
-            .setMessage("Ghi nhận thành viên '$memberName' rời khỏi phòng vào ngày hôm nay ($today)?")
+            .setView(container)
             .setPositiveButton("Đồng ý") { _, _ ->
-                viewModel.leaveContract(tenantId, ContractMemberLeaveRequestDto(contractId, leftOn = today))
+                val chosenDate = dateField.text.trim().ifEmpty { endDateApi }
+                viewModel.leaveContract(tenantId, ContractMemberLeaveRequestDto(contractId, leftOn = chosenDate))
             }
             .setNegativeButton("Hủy", null)
             .show()
     }
 
-    private fun showDepositSettlementBottomSheet() {
-        val contract = currentContract ?: return
-        val dialog = BottomSheetDialog(this)
-        val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_deposit_settlement, null)
-        dialog.setContentView(sheetView)
+    private fun showConfirmCheckoutDialog() {
+        val now = Date()
+        val todayApi = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }.format(now)
+        val todayDisplay = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(now)
 
-        val etDeposit = sheetView.findViewById<RentifyTextField>(R.id.etOriginalDeposit)
-        val etDeductions = sheetView.findViewById<RentifyTextField>(R.id.etDeductionsAmount)
-        val etReason = sheetView.findViewById<RentifyTextField>(R.id.etDeductionsReason)
-        val etRefund = sheetView.findViewById<RentifyTextField>(R.id.etRefundAmount)
-        val actvPayment = sheetView.findViewById<RentifyDropdownField>(R.id.actvPaymentMethod)
-        val layoutBankFields = sheetView.findViewById<LinearLayout>(R.id.layoutRefundBankFields)
-        val etBankCode = sheetView.findViewById<RentifyTextField>(R.id.etRefundBankCode)
-        val etAccNumber = sheetView.findViewById<RentifyTextField>(R.id.etRefundAccountNumber)
-        val etAccHolder = sheetView.findViewById<RentifyTextField>(R.id.etRefundAccountHolder)
-        val etNote = sheetView.findViewById<RentifyTextField>(R.id.etSettlementNote)
-        val btnSubmit = sheetView.findViewById<Button>(R.id.btnSubmitSettlement)
-        val pbLoading = sheetView.findViewById<ProgressBar>(R.id.pbSettlementLoading)
-
-        etDeposit.text = contract.depositAmount.toLong().toString()
-        etDeductions.text = "0"
-        etRefund.text = contract.depositAmount.toLong().toString()
-
-        val paymentOptions = listOf("Tiền mặt" to "CASH", "Chuyển khoản" to "BANK_TRANSFER")
-        var selectedPaymentMethod = "CASH"
-        actvPayment.setItems(paymentOptions.map { it.first })
-        actvPayment.text = paymentOptions[0].first
-        actvPayment.setOnItemClickListener { _, _, position, _ ->
-            selectedPaymentMethod = paymentOptions.getOrNull(position)?.second ?: "CASH"
-            layoutBankFields.visibility = if (selectedPaymentMethod == "BANK_TRANSFER") View.VISIBLE else View.GONE
-        }
-
-        btnSubmit.setOnClickListener {
-            val deposit = etDeposit.text.trim().toDoubleOrNull() ?: contract.depositAmount
-            val deductions = etDeductions.text.trim().toDoubleOrNull() ?: 0.0
-            val reason = etReason.text.trim().takeIf { it.isNotEmpty() } ?: "Khấu trừ chi phí phát sinh"
-            val refund = etRefund.text.trim().toDoubleOrNull() ?: (deposit - deductions)
-            val note = etNote.text.trim().takeIf { it.isNotEmpty() }
-
-            val payoutAccount: DepositSettlementPayoutAccountDto? = if (selectedPaymentMethod == "BANK_TRANSFER") {
-                val bankCode = etBankCode.text.trim()
-                val accNumber = etAccNumber.text.trim()
-                val accHolder = etAccHolder.text.trim().uppercase()
-
-                if (bankCode.isEmpty()) {
-                    etBankCode.setError("Vui lòng nhập mã ngân hàng")
-                    return@setOnClickListener
-                } else etBankCode.setError(null)
-
-                if (accNumber.isEmpty()) {
-                    etAccNumber.setError("Vui lòng nhập số tài khoản")
-                    return@setOnClickListener
-                } else etAccNumber.setError(null)
-
-                if (accHolder.isEmpty()) {
-                    etAccHolder.setError("Vui lòng nhập tên chủ tài khoản")
-                    return@setOnClickListener
-                } else etAccHolder.setError(null)
-
-                DepositSettlementPayoutAccountDto(
-                    bankCode = bankCode,
-                    accountNumber = accNumber,
-                    accountHolderName = accHolder
-                )
-            } else {
-                null
-            }
-
-            btnSubmit.isEnabled = false
-            pbLoading.visibility = View.VISIBLE
-
-            val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-            viewModel.completeCheckout(contractId, completedOn = today)
-
-            val settlementReq = DepositSettlementRequestDto(
-                contractId = contractId,
-                originalDeposit = deposit,
-                deductions = if (deductions > 0) {
-                    listOf(
-                        DepositSettlementDeductionDto(
-                            category = "OTHER",
-                            amount = deductions,
-                            description = reason
-                        )
-                    )
-                } else {
-                    emptyList()
-                },
-                refundAmount = refund,
-                paymentMethod = selectedPaymentMethod,
-                refundPayoutAccount = payoutAccount,
-                note = note
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Xác nhận trả phòng")
+            .setMessage(
+                "Xác nhận hoàn tất trả phòng cho hợp đồng này vào ngày $todayDisplay?\n\n" +
+                    "Lưu ý: Hóa đơn tháng hiện tại cần được phát hành và thanh toán xong trước khi trả phòng. " +
+                    "Sau khi hoàn tất, phòng sẽ chuyển sang trạng thái Bảo trì."
             )
-            viewModel.depositSettlement(contractId, settlementReq)
-            dialog.dismiss()
-        }
-
-        dialog.show()
-        dialog.enableClearFocusOnTouchOutside()
+            .setPositiveButton("Xác nhận") { _, _ ->
+                viewModel.completeCheckout(contractId, completedOn = todayApi)
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
     }
 
     companion object {

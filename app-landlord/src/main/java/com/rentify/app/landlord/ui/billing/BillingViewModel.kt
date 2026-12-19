@@ -146,7 +146,11 @@ class BillingViewModel(
                 }
                 is NetworkResult.ApiError -> {
                     _bulkMeterState.value = BulkMeterUiState.Error(
-                        result.error?.message ?: "Lỗi ghi nhận chỉ số hàng loạt"
+                        mapMeterErrorMessage(
+                            result.error?.code,
+                            result.error?.message,
+                            "Lỗi ghi nhận chỉ số hàng loạt"
+                        )
                     )
                 }
                 is NetworkResult.NetworkError -> {
@@ -242,9 +246,17 @@ class BillingViewModel(
                     loadInvoices()
                 }
                 is NetworkResult.ApiError -> {
-                    _actionState.value = BillingActionUiState.Error(
-                        result.error?.message ?: "Lỗi phát hành hóa đơn"
-                    )
+                    val code = result.error?.code.orEmpty()
+                    val msg = when {
+                        code.contains("ZERO", ignoreCase = true) ->
+                            "Không thể phát hành hóa đơn có tổng tiền bằng 0đ."
+                        code == "INVOICE_IDS_REQUIRED" ->
+                            "Vui lòng chọn ít nhất một hóa đơn để phát hành."
+                        code == "INVOICE_IDS_TOO_LARGE" ->
+                            "Số lượng hóa đơn phát hành cùng lúc vượt quá giới hạn cho phép."
+                        else -> result.error?.message ?: "Lỗi phát hành hóa đơn"
+                    }
+                    _actionState.value = BillingActionUiState.Error(msg)
                 }
                 is NetworkResult.NetworkError -> {
                     _actionState.value = BillingActionUiState.Error("Lỗi kết nối mạng")
@@ -284,11 +296,22 @@ class BillingViewModel(
     }
 
     fun cancelInvoice(invoiceId: String, reason: String) {
+        val trimmedReason = reason.trim()
+        if (trimmedReason.isEmpty()) {
+            _actionState.value = BillingActionUiState.Error("Vui lòng nhập lý do hủy hóa đơn")
+            return
+        }
         _actionState.value = BillingActionUiState.Loading
         viewModelScope.launch {
-            when (val result = invoiceRepository.cancelInvoice(invoiceId, reason)) {
+            when (val result = invoiceRepository.cancelInvoice(invoiceId, trimmedReason)) {
                 is NetworkResult.Success -> {
-                    _actionState.value = BillingActionUiState.Success("Hóa đơn đã được hủy thành công")
+                    val status = result.data.data?.status
+                    val msg = if (status.equals("pending", ignoreCase = true)) {
+                        "Yêu cầu hủy hóa đơn đang được xử lý, vui lòng kiểm tra lại sau."
+                    } else {
+                        "Hóa đơn đã được hủy thành công"
+                    }
+                    _actionState.value = BillingActionUiState.Success(msg)
                     loadInvoiceDetail(invoiceId)
                 }
                 is NetworkResult.ApiError -> {
@@ -624,7 +647,11 @@ class BillingViewModel(
                     }
                     is NetworkResult.ApiError -> {
                         _actionState.value = BillingActionUiState.Error(
-                            result.error?.message ?: "Cập nhật chỉ số thất bại"
+                            mapMeterErrorMessage(
+                                result.error?.code,
+                                result.error?.message,
+                                "Cập nhật chỉ số thất bại"
+                            )
                         )
                     }
                     is NetworkResult.NetworkError -> {
@@ -666,7 +693,11 @@ class BillingViewModel(
                 }
                 is NetworkResult.ApiError -> {
                     _actionState.value = BillingActionUiState.Error(
-                        result.error?.message ?: "Lưu chỉ số thất bại"
+                        mapMeterErrorMessage(
+                            result.error?.code,
+                            result.error?.message,
+                            "Lưu chỉ số thất bại"
+                        )
                     )
                 }
                 is NetworkResult.NetworkError -> {
@@ -708,6 +739,22 @@ class BillingViewModel(
 
     fun resetActionState() {
         _actionState.value = BillingActionUiState.Idle
+    }
+
+    private fun mapMeterErrorMessage(code: String?, fallbackMsg: String?, defaultMsg: String): String {
+        return when (code.orEmpty()) {
+            "BASELINE_REQUIRED" ->
+                "Phòng chưa có chỉ số đầu kỳ (bàn giao). Vui lòng tích \"Chỉ số bàn giao / Thay đồng hồ mới\" cho lần nhập đầu tiên."
+            "CURRENT_READING_INVALID" ->
+                "Chỉ số mới không hợp lệ (không được nhỏ hơn chỉ số cũ)."
+            "DUPLICATE_METER_READING" ->
+                "Phòng này đã có chỉ số trong kỳ đang chọn."
+            "PERIOD_ALREADY_INVOICED" ->
+                "Kỳ này đã lập hóa đơn nên không thể thay đổi chỉ số."
+            "FORBIDDEN", "ACCOUNT_LOCKED" ->
+                "Tài khoản không có quyền thực hiện thao tác này."
+            else -> fallbackMsg?.takeIf { it.isNotBlank() } ?: defaultMsg
+        }
     }
 
     fun resetBulkMeterState() {

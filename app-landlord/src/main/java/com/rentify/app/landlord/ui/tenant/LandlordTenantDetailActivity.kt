@@ -1,7 +1,5 @@
 package com.rentify.app.landlord.ui.tenant
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -13,10 +11,15 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
+import com.rentify.app.core.ui.extension.showMessage
 import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityLandlordTenantDetailBinding
+import com.rentify.app.landlord.ui.chat.ContextChatEvent
+import com.rentify.app.landlord.ui.chat.ContextChatViewModel
+import com.rentify.app.landlord.ui.chat.ContextChatViewModelFactory
+import com.rentify.app.landlord.ui.chat.LandlordChatDetailActivity
 import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import com.rentify.app.landlord.ui.contract.LandlordContractDetailActivity
 import com.rentify.app.landlord.ui.moderation.ReportUserBottomSheetHelper
@@ -26,6 +29,10 @@ class LandlordTenantDetailActivity : BaseActivity<ActivityLandlordTenantDetailBi
 ) {
     private val viewModel: TenantDetailViewModel by viewModels {
         TenantViewModelFactory(this)
+    }
+
+    private val contextChatViewModel: ContextChatViewModel by viewModels {
+        ContextChatViewModelFactory(this)
     }
 
     private val membershipAdapter by lazy {
@@ -71,6 +78,18 @@ class LandlordTenantDetailActivity : BaseActivity<ActivityLandlordTenantDetailBi
     }
 
     override fun observeData() {
+        contextChatViewModel.events.collectWhenStarted { event ->
+            when (event) {
+                is ContextChatEvent.Open -> startActivity(
+                    Intent(this, LandlordChatDetailActivity::class.java)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_ID, event.conversationId)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_TITLE, event.title)
+                        .putExtra(LandlordChatDetailActivity.EXTRA_CONVERSATION_KIND, event.kind)
+                )
+                is ContextChatEvent.Error -> showError(event.message)
+            }
+        }
+
         viewModel.uiState.collectWhenStarted { state ->
             binding.progressBar.isVisible = state is UiState.Loading
             binding.layoutErrorState.root.isVisible = state is UiState.Error
@@ -98,16 +117,21 @@ class LandlordTenantDetailActivity : BaseActivity<ActivityLandlordTenantDetailBi
         val phone = model.phone
         binding.tvPhone.text = phone ?: getString(R.string.tenant_detail_phone_unknown)
         binding.btnCall.isEnabled = phone != null
-        binding.btnCopyPhone.isEnabled = phone != null
         binding.btnCall.setOnClickListener {
             phone?.let { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$it"))) }
-        }
-        binding.btnCopyPhone.setOnClickListener {
-            phone?.let { copyPhone(it) }
         }
 
         val reportUserId = model.reportTargetUserId
         val reportContractId = model.reportContextContractId
+        val canDirectChat = detail.isLinked && !reportUserId.isNullOrBlank()
+        binding.btnChatTenant.alpha = if (canDirectChat) 1f else 0.55f
+        binding.btnChatTenant.setOnClickListener {
+            if (canDirectChat) {
+                contextChatViewModel.openDirectChat(reportUserId!!, name)
+            } else {
+                showMessage("Khách thuê chưa liên kết tài khoản trên ứng dụng nên chưa thể nhắn tin trực tiếp.")
+            }
+        }
         binding.btnReportTenant.isVisible = !reportUserId.isNullOrBlank() && !LandlordAccountLockState.isLocked
         binding.btnReportTenant.setOnClickListener {
             if (!reportUserId.isNullOrBlank()) {
@@ -129,12 +153,6 @@ class LandlordTenantDetailActivity : BaseActivity<ActivityLandlordTenantDetailBi
         }
 
         membershipAdapter.submitList(model.memberships)
-    }
-
-    private fun copyPhone(phone: String) {
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("phone", phone))
-        showSuccess(getString(R.string.tenant_detail_phone_copied))
     }
 
     companion object {
