@@ -24,7 +24,8 @@ interface LandlordDashboardRepository {
     suspend fun getDashboard(): NetworkResult<LandlordDashboardMetrics>
     suspend fun getRevenueStatistics(
         period: String,
-        buildingId: String? = null
+        buildingId: String? = null,
+        debtPageSize: Int = 5
     ): NetworkResult<RevenueStatisticsResponseDto?>
     suspend fun hasUnreadNotifications(): Boolean
     suspend fun markNotificationRead(notificationId: String): Boolean

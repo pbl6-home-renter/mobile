@@ -112,7 +112,7 @@ class BulkMeterAdapter(
                 elecRate.billingUnit.equals("per_kwh", ignoreCase = true)
             if (!isElecMetered && elecRate != null) {
                 entry.electricityMetered = false
-                entry.electricityNonMeteredLabel = "Điện: ${formatNonMeteredUnit(elecRate.billingUnit)}"
+                entry.electricityNonMeteredLabel = "Điện · ${formatNonMeteredUnit(elecRate.billingUnit)}"
             } else {
                 entry.electricityMetered = true
                 entry.electricityNonMeteredLabel = ""
@@ -123,7 +123,7 @@ class BulkMeterAdapter(
                 waterRate.billingUnit.equals("per_m3", ignoreCase = true)
             if (!isWaterMetered && waterRate != null) {
                 entry.waterMetered = false
-                entry.waterNonMeteredLabel = "Nước: ${formatNonMeteredUnit(waterRate.billingUnit)}"
+                entry.waterNonMeteredLabel = "Nước · ${formatNonMeteredUnit(waterRate.billingUnit)}"
             } else {
                 entry.waterMetered = true
                 entry.waterNonMeteredLabel = ""
@@ -134,11 +134,11 @@ class BulkMeterAdapter(
 
     private fun formatNonMeteredUnit(billingUnit: String): String {
         return when (billingUnit.lowercase()) {
-            "person", "per_person" -> "Theo đầu người (không cần chốt)"
-            "room", "per_room", "fixed" -> "Trọn gói phòng (không cần chốt)"
-            "m2" -> "Theo diện tích (không cần chốt)"
-            "vehicle" -> "Theo số xe (không cần chốt)"
-            else -> "Không tính theo chỉ số"
+            "person", "per_person" -> "Theo đầu người"
+            "room", "per_room", "fixed" -> "Trọn gói"
+            "m2" -> "Theo diện tích"
+            "vehicle" -> "Theo số xe"
+            else -> "Không chốt chỉ số"
         }
     }
 

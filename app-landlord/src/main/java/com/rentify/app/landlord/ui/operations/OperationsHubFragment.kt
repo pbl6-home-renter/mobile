@@ -7,6 +7,7 @@ import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.landlord.databinding.FragmentOperationsHubBinding
 import com.rentify.app.landlord.ui.billing.LandlordInvoicesActivity
 import com.rentify.app.landlord.ui.billing.LandlordMeterReadingsActivity
+import com.rentify.app.landlord.ui.billing.LandlordRevenueActivity
 import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import com.rentify.app.landlord.ui.contract.LandlordContractsActivity
 import com.rentify.app.landlord.ui.tenant.LandlordTenantsActivity
@@ -15,6 +16,10 @@ class OperationsHubFragment : BaseFragment<FragmentOperationsHubBinding>(Fragmen
 
     override fun initView() {
         binding.root.applySystemBarsPadding(top = true, bottom = false)
+
+        binding.cardHubRevenue.setOnClickListener {
+            startActivity(Intent(requireContext(), LandlordRevenueActivity::class.java))
+        }
 
         binding.cardHubContracts.setOnClickListener {
             startActivity(Intent(requireContext(), LandlordContractsActivity::class.java))

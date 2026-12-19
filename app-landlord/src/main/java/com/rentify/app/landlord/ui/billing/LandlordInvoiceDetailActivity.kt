@@ -9,7 +9,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -34,6 +34,9 @@ import com.rentify.app.landlord.databinding.ActivityLandlordInvoiceDetailBinding
 import com.rentify.app.landlord.databinding.BottomSheetRecordReceiptBinding
 import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import com.rentify.app.landlord.ui.common.StatusPalette
+import com.rentify.app.landlord.ui.property.RoomDetailUiState
+import com.rentify.app.landlord.ui.property.RoomViewModel
+import com.rentify.app.landlord.ui.property.RoomViewModelFactory
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -52,8 +55,13 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
         BillingViewModelFactory(this)
     }
 
+    private val roomViewModel: RoomViewModel by viewModels {
+        RoomViewModelFactory(this)
+    }
+
     private var invoiceId: String? = null
     private var currentInvoiceDetail: InvoiceDetailResponseDto? = null
+    private var loadedRoomIdForBuilding: String? = null
 
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
@@ -83,9 +91,17 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
         val numberFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
 
         binding.tvInvoiceCode.text = detail.code.ifBlank { "HĐ-${detail.id.take(8)}" }
-        binding.tvPeriod.text = "Kỳ thanh toán: ${detail.period}"
+        binding.tvPeriod.text = detail.period
         binding.tvRoomName.text = detail.roomName.ifBlank { "Phòng" }
         binding.tvTenantName.text = detail.tenantName ?: "Chưa có tên"
+        val phone = detail.tenantPhone?.trim().orEmpty()
+        binding.tvTenantPhone.isVisible = phone.isNotEmpty()
+        binding.tvTenantPhone.text = phone
+
+        if (detail.roomId.isNotBlank() && loadedRoomIdForBuilding != detail.roomId) {
+            loadedRoomIdForBuilding = detail.roomId
+            roomViewModel.loadRoomDetail(detail.roomId)
+        }
 
         // Status badge
         val (statusText, textColor, bgColor) = when (detail.invoiceStatus.lowercase()) {
@@ -467,7 +483,7 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
     }
 
     private fun showMarkPaidDialog(invoiceId: String) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Xác nhận thu đủ")
             .setMessage("Xác nhận hóa đơn này đã được thu đủ? Hóa đơn sẽ chuyển sang trạng thái Đã thanh toán.")
             .setPositiveButton("Xác nhận") { _, _ -> billingViewModel.markInvoicePaid(invoiceId) }
@@ -498,7 +514,7 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
         container.addView(etFeeAmount)
         container.addView(etNote)
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Cập nhật phí khác & ghi chú")
             .setView(container)
             .setPositiveButton("Lưu") { _, _ ->
@@ -597,7 +613,7 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
             setPadding(48, 32, 48, 32)
         }
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Hủy hóa đơn")
             .setMessage("Hóa đơn sau khi hủy sẽ không thể hoàn tác. Bạn có chắc chắn muốn hủy?")
             .setView(input)
@@ -616,6 +632,16 @@ class LandlordInvoiceDetailActivity : BaseActivity<ActivityLandlordInvoiceDetail
     override fun observeData() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    roomViewModel.roomDetailState.collect { state ->
+                        if (state is RoomDetailUiState.Success) {
+                            val bName = state.room.buildingName.trim()
+                            binding.tvBuildingName.isVisible = bName.isNotEmpty()
+                            binding.tvBuildingName.text = bName
+                        }
+                    }
+                }
+
                 launch {
                     billingViewModel.invoiceDetailState.collect { state ->
                         binding.progressBar.visibility = View.GONE

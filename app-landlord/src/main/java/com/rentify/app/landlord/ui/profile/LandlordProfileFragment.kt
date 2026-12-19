@@ -23,10 +23,10 @@ import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.BottomSheetEditLandlordProfileBinding
-import com.rentify.app.landlord.databinding.BottomSheetReceivingAccountBinding
 import com.rentify.app.landlord.databinding.DialogChangePasswordBinding
 import com.rentify.app.landlord.databinding.FragmentLandlordProfileBinding
 import com.rentify.app.landlord.ui.common.LandlordAccountLockState
+import com.rentify.app.landlord.ui.common.ReceivingAccountBottomSheetHelper
 import com.rentify.app.landlord.ui.moderation.LockedAccountBannerHelper
 import com.rentify.app.landlord.ui.notification.LandlordNotificationsActivity
 import kotlinx.coroutines.launch
@@ -70,7 +70,6 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
     override fun initView() {
         binding.root.applySystemBarsPadding(top = true, bottom = false)
 
-        binding.btnEditProfileTop.setOnSingleClickListener { showEditProfileBottomSheet() }
         binding.btnEditProfile.setOnSingleClickListener { showEditProfileBottomSheet() }
         binding.cardPayoutAccount.setOnSingleClickListener {
             if (LandlordAccountLockState.isLocked) {
@@ -84,7 +83,7 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
             }
         }
 
-        binding.btnChangeAvatar.setOnSingleClickListener {
+        binding.avatarView.setOnSingleClickListener {
             pickAvatarLauncher.launch("image/*")
         }
 
@@ -222,40 +221,16 @@ class LandlordProfileFragment : BaseFragment<FragmentLandlordProfileBinding>(Fra
     }
 
     private fun showReceivingAccountBottomSheet() {
-        val sheetBinding = BottomSheetReceivingAccountBinding.inflate(LayoutInflater.from(requireContext()))
-        val dialog = BottomSheetDialog(requireContext())
-        dialog.setContentView(sheetBinding.root)
-        dialog.setOnDismissListener { if (receivingAccountDialog === dialog) receivingAccountDialog = null }
-        receivingAccountDialog = dialog
-
         val account = (viewModel.receivingAccountState.value as? UiState.Success)?.data
-        sheetBinding.etReceivingBankCode.text = account?.bankCode.orEmpty()
-        sheetBinding.etReceivingAccountNumber.text = account?.accountNumber.orEmpty()
-        sheetBinding.tvReceivingAccountName.isVisible = account != null
-        sheetBinding.tvReceivingAccountName.text = account?.let {
-            getString(R.string.profile_receiving_account_name, it.accountName)
-        }
-
-        sheetBinding.btnSaveReceivingAccount.setOnSingleClickListener {
-            val bankCode = sheetBinding.etReceivingBankCode.text.trim().uppercase()
-            val accountNumber = sheetBinding.etReceivingAccountNumber.text.trim()
-            val bankCodeError = when {
-                bankCode.isBlank() -> getString(R.string.profile_receiving_bank_required)
-                bankCode.length !in 2..20 -> "Mã ngân hàng phải từ 2 đến 20 ký tự"
-                else -> null
-            }
-            sheetBinding.etReceivingBankCode.setError(bankCodeError)
-            sheetBinding.etReceivingAccountNumber.setError(
-                if (!ACCOUNT_NUMBER_REGEX.matches(accountNumber)) getString(R.string.profile_receiving_number_invalid) else null
-            )
-            if (bankCodeError != null || !ACCOUNT_NUMBER_REGEX.matches(accountNumber)) {
-                return@setOnSingleClickListener
-            }
+        val dialog = ReceivingAccountBottomSheetHelper.show(
+            context = requireContext(),
+            currentAccount = account,
+            dismissOnSave = false
+        ) { bankCode, accountNumber ->
             viewModel.saveReceivingAccount(bankCode, accountNumber)
         }
-
-        dialog.show()
-        dialog.enableClearFocusOnTouchOutside()
+        dialog.setOnDismissListener { if (receivingAccountDialog === dialog) receivingAccountDialog = null }
+        receivingAccountDialog = dialog
     }
 
     private fun showChangePasswordDialog() {

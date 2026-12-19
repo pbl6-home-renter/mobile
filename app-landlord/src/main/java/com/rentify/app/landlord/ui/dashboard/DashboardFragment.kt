@@ -3,8 +3,11 @@ package com.rentify.app.landlord.ui.dashboard
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.net.ConnectivityManager
 import android.net.Network
+import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -32,6 +35,7 @@ import com.rentify.app.landlord.databinding.FragmentDashboardBinding
 import com.rentify.app.landlord.ui.billing.LandlordInvoiceDetailActivity
 import com.rentify.app.landlord.ui.billing.LandlordInvoicesActivity
 import com.rentify.app.landlord.ui.billing.LandlordMeterReadingsActivity
+import com.rentify.app.landlord.ui.billing.LandlordRevenueActivity
 import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import com.rentify.app.landlord.ui.contract.LandlordContractsActivity
 import com.rentify.app.landlord.ui.moderation.LockedAccountBannerHelper
@@ -109,13 +113,11 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
             startActivity(LandlordNotificationsActivity.newIntent(requireContext()))
         }
 
-        binding.btnFilterRevenueBuilding.setOnSingleClickListener {
-            showRevenueBuildingFilterDialog()
+        val openRevenueDetail = {
+            startActivity(Intent(requireContext(), LandlordRevenueActivity::class.java))
         }
-
-        binding.btnFilterRevenuePeriod.setOnSingleClickListener {
-            showRevenuePeriodFilterDialog()
-        }
+        binding.btnViewAllRevenue.setOnSingleClickListener { openRevenueDetail() }
+        binding.cardRevenueSummary.setOnSingleClickListener { openRevenueDetail() }
 
         binding.btnQuickAddBuilding.setOnSingleClickListener {
             if (LandlordAccountLockState.isLocked) {
@@ -196,12 +198,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                 }
                 launch {
                     viewModel.selectedRevenuePeriod.collect { period ->
-                        binding.btnFilterRevenuePeriod.text = "${formatPeriodLabel(period)} ▾"
-                    }
-                }
-                launch {
-                    viewModel.selectedRevenueBuildingId.collect { buildingId ->
-                        updateRevenueBuildingLabel(buildingId)
+                        binding.tvRevenueScope.text = "${formatPeriodLabel(period)} · Tất cả tòa nhà"
                     }
                 }
                 launch {
@@ -224,7 +221,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                             setContentVisible(true)
                             val metrics = state.metrics
                             currentBuildings = metrics.buildings
-                            updateRevenueBuildingLabel(viewModel.selectedRevenueBuildingId.value)
                             binding.tvOccupancyRate.text = metrics.occupancyRate.ifBlank { "0%" }
                             binding.tvTotalBuildings.text = metrics.totalBuildings.toString()
                             binding.tvTotalRooms.text = metrics.totalRooms.toString()
@@ -274,6 +270,20 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         }
     }
 
+    private fun createDashboardRow(ctx: Context, onClick: () -> Unit): LinearLayout {
+        val outValue = TypedValue()
+        ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dpToPx(10), 0, dpToPx(10))
+            setBackgroundResource(outValue.resourceId)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+        }
+    }
+
     private fun renderRecentIssues(issues: List<IssueReportListResponseDto>?) {
         binding.layoutRecentIssuesList.removeAllViews()
         if (issues.isNullOrEmpty()) {
@@ -290,18 +300,11 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         val ctx = requireContext()
 
         issues.forEachIndexed { index, issue ->
-            val row = LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, dpToPx(8), 0, dpToPx(8))
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    val intent = Intent(ctx, LandlordIssueDetailActivity::class.java).apply {
-                        putExtra(LandlordIssueDetailActivity.EXTRA_ISSUE_ID, issue.id)
-                    }
-                    startActivity(intent)
+            val row = createDashboardRow(ctx) {
+                val intent = Intent(ctx, LandlordIssueDetailActivity::class.java).apply {
+                    putExtra(LandlordIssueDetailActivity.EXTRA_ISSUE_ID, issue.id)
                 }
+                startActivity(intent)
             }
 
             val textContainer = LinearLayout(ctx).apply {
@@ -314,39 +317,47 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                 textSize = 14f
                 setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_text_primary))
                 paint.isFakeBoldText = true
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
             }
 
-            val roomLabel = buildString {
-                if (issue.roomName.isNotBlank()) append("Phòng ${issue.roomName}")
-                if (issue.buildingName.isNotBlank()) {
-                    if (isNotEmpty()) append(" · ")
-                    append(issue.buildingName)
-                }
-            }.ifBlank { "Cần kiểm tra" }
+            val roomLabel = if (issue.roomName.isNotBlank()) "Phòng ${issue.roomName}" else "Cần kiểm tra"
 
             val subTv = TextView(ctx).apply {
                 text = roomLabel
                 textSize = 12f
                 setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_text_secondary))
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dpToPx(2) }
             }
 
             textContainer.addView(titleTv)
             textContainer.addView(subTv)
 
-            val statusLabel = when (issue.status.lowercase()) {
-                "in_progress" -> "Đang xử lý"
-                else -> "Mới tiếp nhận"
-            }
-            val statusColor = when (issue.status.lowercase()) {
-                "in_progress" -> CoreUiR.color.rentify_primary
-                else -> CoreUiR.color.rentify_warning
-            }
+            val isInProgress = issue.status.equals("in_progress", ignoreCase = true)
+            val statusLabel = if (isInProgress) "Đang xử lý" else "Mới tiếp nhận"
+            val statusTextColor = if (isInProgress) CoreUiR.color.rentify_primary else CoreUiR.color.rentify_warning_text
+            val statusBgColor = if (isInProgress) CoreUiR.color.rentify_primary_container else CoreUiR.color.rentify_warning_surface
 
             val statusTv = TextView(ctx).apply {
                 text = statusLabel
                 textSize = 11f
-                setTextColor(ContextCompat.getColor(ctx, statusColor))
+                setTextColor(ContextCompat.getColor(ctx, statusTextColor))
                 paint.isFakeBoldText = true
+                setPadding(dpToPx(10), dpToPx(4), dpToPx(10), dpToPx(4))
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dpToPx(999).toFloat()
+                    setColor(ContextCompat.getColor(ctx, statusBgColor))
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginStart = dpToPx(12) }
             }
 
             row.addView(textContainer)
@@ -380,18 +391,11 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         val nf = NumberFormat.getNumberInstance(Locale("vi", "VN"))
 
         invoices.forEachIndexed { index, invoice ->
-            val row = LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, dpToPx(8), 0, dpToPx(8))
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    val intent = Intent(ctx, LandlordInvoiceDetailActivity::class.java).apply {
-                        putExtra(LandlordInvoiceDetailActivity.EXTRA_INVOICE_ID, invoice.id)
-                    }
-                    startActivity(intent)
+            val row = createDashboardRow(ctx) {
+                val intent = Intent(ctx, LandlordInvoiceDetailActivity::class.java).apply {
+                    putExtra(LandlordInvoiceDetailActivity.EXTRA_INVOICE_ID, invoice.id)
                 }
+                startActivity(intent)
             }
 
             val textContainer = LinearLayout(ctx).apply {
@@ -400,13 +404,16 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
             }
 
             val titleTv = TextView(ctx).apply {
-                text = "${invoice.code.ifBlank { "Hóa đơn" }} · Phòng ${invoice.roomName.ifBlank { "--" }}"
+                text = if (invoice.roomName.isNotBlank()) "Phòng ${invoice.roomName}" else "Hóa đơn"
                 textSize = 14f
                 setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_text_primary))
                 paint.isFakeBoldText = true
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
             }
 
-            val statusText = when (invoice.invoiceStatus.lowercase()) {
+            val normalizedStatus = invoice.invoiceStatus.lowercase()
+            val statusText = when (normalizedStatus) {
                 "paid" -> "Đã thanh toán"
                 "issued" -> "Đã phát hành"
                 "overdue" -> "Quá hạn"
@@ -418,16 +425,32 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                 text = "Kỳ ${invoice.period} · $statusText"
                 textSize = 12f
                 setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_text_secondary))
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dpToPx(2) }
             }
 
             textContainer.addView(titleTv)
             textContainer.addView(subTv)
 
+            val amountColor = when (normalizedStatus) {
+                "paid" -> CoreUiR.color.rentify_success
+                "overdue" -> CoreUiR.color.rentify_error
+                else -> CoreUiR.color.rentify_primary
+            }
+
             val amountTv = TextView(ctx).apply {
                 text = "${nf.format(invoice.totalAmountLong)} đ"
-                textSize = 13f
-                setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_primary))
+                textSize = 14f
+                setTextColor(ContextCompat.getColor(ctx, amountColor))
                 paint.isFakeBoldText = true
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginStart = dpToPx(12) }
             }
 
             row.addView(textContainer)
@@ -484,55 +507,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
         super.onDestroyView()
     }
 
-    private fun updateRevenueBuildingLabel(buildingId: String?) {
-        val label = if (buildingId.isNullOrBlank()) {
-            "Tất cả tòa nhà"
-        } else {
-            currentBuildings.firstOrNull { it.id == buildingId }?.name ?: "Tòa nhà"
-        }
-        binding.btnFilterRevenueBuilding.text = "$label ▾"
-    }
-
-    private fun showRevenueBuildingFilterDialog() {
-        val options = mutableListOf<Pair<String, String?>>("Tất cả tòa nhà" to null)
-        currentBuildings.forEach { options.add(it.name to it.id) }
-        val labels = options.map { it.first }.toTypedArray()
-        val currentId = viewModel.selectedRevenueBuildingId.value
-        val checkedIdx = options.indexOfFirst { it.second == currentId }.coerceAtLeast(0)
-
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Chọn tòa nhà")
-            .setSingleChoiceItems(labels, checkedIdx) { dialog, which ->
-                val selectedId = options[which].second
-                viewModel.setRevenueFilter(viewModel.selectedRevenuePeriod.value, selectedId)
-                dialog.dismiss()
-            }
-            .setNegativeButton("Đóng", null)
-            .show()
-    }
-
-    private fun showRevenuePeriodFilterDialog() {
-        val apiFormat = SimpleDateFormat("yyyy-MM", Locale.US)
-        val cal = Calendar.getInstance()
-        val periods = mutableListOf<String>()
-        repeat(12) {
-            periods.add(apiFormat.format(cal.time))
-            cal.add(Calendar.MONTH, -1)
-        }
-        val labels = periods.map { formatPeriodLabel(it) }.toTypedArray()
-        val currentPeriod = viewModel.selectedRevenuePeriod.value
-        val checkedIdx = periods.indexOf(currentPeriod).coerceAtLeast(0)
-
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Chọn tháng thống kê")
-            .setSingleChoiceItems(labels, checkedIdx) { dialog, which ->
-                viewModel.setRevenueFilter(periods[which], viewModel.selectedRevenueBuildingId.value)
-                dialog.dismiss()
-            }
-            .setNegativeButton("Đóng", null)
-            .show()
-    }
-
     private fun formatPeriodLabel(period: String): String {
         val parts = period.split("-")
         return if (parts.size == 2) "Tháng ${parts[1]}/${parts[0]}" else period
@@ -545,9 +519,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                 binding.tvRevenueNetCollected.text = "..."
                 binding.tvRevenueOutstanding.text = "..."
                 binding.tvRevenueNotice.isVisible = false
-                binding.dividerRevenueDebts.isVisible = false
-                binding.tvRevenueDebtsLabel.isVisible = false
-                binding.layoutRevenueDebtsList.isVisible = false
             }
             is RevenueUiState.Error -> {
                 binding.tvRevenueIssuedTotal.text = "---"
@@ -555,9 +526,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                 binding.tvRevenueOutstanding.text = "---"
                 binding.tvRevenueNotice.text = state.message
                 binding.tvRevenueNotice.isVisible = true
-                binding.dividerRevenueDebts.isVisible = false
-                binding.tvRevenueDebtsLabel.isVisible = false
-                binding.layoutRevenueDebtsList.isVisible = false
             }
             is RevenueUiState.Success -> {
                 val stats = state.statistics
@@ -580,72 +548,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(FragmentDashboa
                     binding.tvRevenueNetCollected.text = formatMoney(periodStat?.netCollectedAmount ?: "0")
                     binding.tvRevenueOutstanding.text = formatMoney(periodStat?.outstandingAmount ?: "0")
                     binding.tvRevenueNotice.isVisible = false
-                }
-
-                val debts = stats.debts?.items.orEmpty()
-                binding.layoutRevenueDebtsList.removeAllViews()
-                if (debts.isEmpty()) {
-                    binding.dividerRevenueDebts.isVisible = false
-                    binding.tvRevenueDebtsLabel.isVisible = false
-                    binding.layoutRevenueDebtsList.isVisible = false
-                } else {
-                    binding.dividerRevenueDebts.isVisible = true
-                    binding.tvRevenueDebtsLabel.isVisible = true
-                    binding.layoutRevenueDebtsList.isVisible = true
-                    val ctx = requireContext()
-                    debts.forEachIndexed { idx, debt ->
-                        val row = LinearLayout(ctx).apply {
-                            orientation = LinearLayout.HORIZONTAL
-                            gravity = Gravity.CENTER_VERTICAL
-                            setPadding(0, dpToPx(6), 0, dpToPx(6))
-                            isClickable = true
-                            isFocusable = true
-                            setOnClickListener {
-                                val intent = Intent(ctx, LandlordInvoiceDetailActivity::class.java).apply {
-                                    putExtra(LandlordInvoiceDetailActivity.EXTRA_INVOICE_ID, debt.invoiceId)
-                                }
-                                startActivity(intent)
-                            }
-                        }
-                        val leftCol = LinearLayout(ctx).apply {
-                            orientation = LinearLayout.VERTICAL
-                            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                        }
-                        val roomTv = TextView(ctx).apply {
-                            text = "${debt.roomName} · ${debt.buildingName}"
-                            textSize = 13f
-                            setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_text_primary))
-                            paint.isFakeBoldText = true
-                        }
-                        val codeTv = TextView(ctx).apply {
-                            text = debt.invoiceCode
-                            textSize = 11f
-                            setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_text_muted))
-                        }
-                        leftCol.addView(roomTv)
-                        leftCol.addView(codeTv)
-
-                        val amountTv = TextView(ctx).apply {
-                            text = formatMoney(debt.outstandingAmount)
-                            textSize = 13f
-                            setTextColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_error))
-                            paint.isFakeBoldText = true
-                        }
-                        row.addView(leftCol)
-                        row.addView(amountTv)
-                        binding.layoutRevenueDebtsList.addView(row)
-
-                        if (idx < debts.lastIndex) {
-                            val divider = View(ctx).apply {
-                                layoutParams = LinearLayout.LayoutParams(
-                                    LinearLayout.LayoutParams.MATCH_PARENT,
-                                    dpToPx(1)
-                                )
-                                setBackgroundColor(ContextCompat.getColor(ctx, CoreUiR.color.rentify_divider))
-                            }
-                            binding.layoutRevenueDebtsList.addView(divider)
-                        }
-                    }
                 }
             }
         }

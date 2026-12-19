@@ -10,24 +10,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFamily="@font/be_vietnam_pro_medium"
-        android:text="Gửi lời nhắc tự động (Bot Reminder)"
+        android:text="Gửi lời nhắc"
         android:textColor="@color/rentify_text"
         android:textSize="18sp" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_xs"
-        android:fontFamily="@font/be_vietnam_pro"
-        android:text="Rentify Bot sẽ tự động tổng hợp thông tin và gửi tin nhắn nhắc nhở trực tiếp vào cuộc trò chuyện."
-        android:textColor="@color/rentify_text_secondary"
-        android:textSize="13sp" />
 
     <com.rentify.app.core.ui.component.RentifyDropdownField
         android:id="@+id/actvTemplateType"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_ml"
+        android:layout_marginTop="@dimen/spacing_md"
         app:hint="Loại lời nhắc" />
 
     <com.rentify.app.core.ui.component.RentifyDropdownField

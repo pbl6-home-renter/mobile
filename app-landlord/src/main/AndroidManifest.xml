@@ -99,6 +99,9 @@
         <activity
             android:name=".ui.billing.LandlordInvoicesActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.billing.LandlordRevenueActivity"
+            android:exported="false" />
 
         <activity
             android:name=".ui.billing.LandlordInvoiceDetailActivity"

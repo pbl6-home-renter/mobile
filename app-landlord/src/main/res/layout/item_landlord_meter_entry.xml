@@ -106,6 +106,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:baselineAligned="false"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <!-- Electricity Reading Input -->
@@ -139,16 +140,22 @@
                 android:id="@+id/tvElectricityNonMetered"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
                 android:layout_marginEnd="@dimen/spacing_sm"
                 android:layout_weight="1"
                 android:background="@drawable/bg_rounded_surface"
                 android:backgroundTint="#F8FAFC"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:padding="12dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/be_vietnam_pro_medium"
+                android:gravity="center"
+                android:maxLines="2"
+                android:minHeight="48dp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="10dp"
                 android:textColor="@color/rentify_text_secondary"
                 android:textSize="12sp"
                 android:visibility="gone"
-                tools:text="Điện: Trọn gói (không cần chốt)" />
+                tools:text="Điện · Trọn gói" />
 
             <!-- Water Reading Input -->
             <com.google.android.material.textfield.TextInputLayout
@@ -182,15 +189,21 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/spacing_sm"
+                android:layout_marginTop="3dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_rounded_surface"
                 android:backgroundTint="#F8FAFC"
-                android:fontFamily="@font/be_vietnam_pro"
-                android:padding="12dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/be_vietnam_pro_medium"
+                android:gravity="center"
+                android:maxLines="2"
+                android:minHeight="48dp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="10dp"
                 android:textColor="@color/rentify_text_secondary"
                 android:textSize="12sp"
                 android:visibility="gone"
-                tools:text="Nước: Theo đầu người (không cần chốt)" />
+                tools:text="Nước · Theo đầu người" />
         </LinearLayout>
 
         <TextView

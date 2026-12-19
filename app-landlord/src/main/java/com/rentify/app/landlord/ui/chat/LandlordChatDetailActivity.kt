@@ -13,7 +13,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.Lifecycle
@@ -387,7 +387,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
         }
 
         btnLeave.setOnClickListener {
-            AlertDialog.Builder(this)
+            MaterialAlertDialogBuilder(this)
                 .setTitle("Rời khỏi nhóm")
                 .setMessage("Bạn có chắc chắn muốn rời khỏi nhóm trò chuyện này?")
                 .setPositiveButton("Rời nhóm") { _, _ ->
@@ -471,7 +471,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
             selectedResourceId = currentResourceIds.getOrNull(position)
         }
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Gửi lời nhắc") { _, _ ->
                 val resourceId = selectedResourceId
@@ -527,7 +527,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
                                 val summary = results.joinToString("\n\n") { item ->
                                     "${item.senderName}: ${item.contentPreview ?: "[Đính kèm]"}"
                                 }
-                                AlertDialog.Builder(this@LandlordChatDetailActivity)
+                                MaterialAlertDialogBuilder(this@LandlordChatDetailActivity)
                                     .setTitle("Kết quả tìm kiếm (${results.size})")
                                     .setMessage(summary)
                                     .setPositiveButton("Đóng", null)
@@ -605,7 +605,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
         if (canReport) {
             options.add("Báo cáo vi phạm")
         }
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(binding.tvConversationTitle.text)
             .setItems(options.toTypedArray()) { _, which ->
                 when (which) {
@@ -636,7 +636,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
             hint = "Nhập từ khóa (ít nhất 2 ký tự)"
             setPadding(48, 32, 48, 32)
         }
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Tìm kiếm trong hội thoại")
             .setView(input)
             .setNegativeButton("Hủy", null)

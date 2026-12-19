@@ -8,7 +8,7 @@ import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -183,7 +183,7 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
         dialogBinding.tvDialogSubtitle.text = "Phân công thợ sửa chữa hoặc ghi chú kế hoạch kiểm tra sự cố."
         dialogBinding.etRepairCost.visibility = View.GONE
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Tiếp nhận") { _, _ ->
                 val assignedTo = dialogBinding.etAssignedTo.text.trim()
@@ -208,7 +208,7 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
         dialogBinding.etAssignedTo.text = detail.assignedTo ?: ""
         dialogBinding.etResolutionNote.text = detail.resolutionNote ?: ""
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Lưu cập nhật") { _, _ ->
                 val assignedTo = dialogBinding.etAssignedTo.text.trim()
@@ -232,7 +232,7 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
         dialogBinding.etAssignedTo.text = detail.assignedTo ?: ""
         dialogBinding.etResolutionNote.text = detail.resolutionNote ?: ""
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Hoàn tất") { _, _ ->
                 val assignedTo = dialogBinding.etAssignedTo.text.trim()
@@ -253,7 +253,7 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
     }
 
     private fun showCancelIssueDialog(issueId: String) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Hủy sự cố")
             .setMessage("Bạn có chắc chắn muốn hủy báo cáo sự cố này không?")
             .setPositiveButton("Hủy sự cố") { _, _ ->

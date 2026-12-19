@@ -166,7 +166,7 @@ class LandlordMeterReadingsActivity : BaseActivity<ActivityLandlordMeterReadings
         binding.btnNextMonth.isEnabled = !isAtOrAfterCurrent
         binding.btnNextMonth.alpha = if (isAtOrAfterCurrent) 0.35f else 1f
         val isPastPeriod = currentPeriod < today
-        binding.btnSubmitBulkMeters.visibility = if (isPastPeriod) View.GONE else View.VISIBLE
+        binding.layoutBottomActionBar.visibility = if (isPastPeriod) View.GONE else View.VISIBLE
         if (::adapter.isInitialized) {
             adapter.setReadOnly(isPastPeriod)
         }

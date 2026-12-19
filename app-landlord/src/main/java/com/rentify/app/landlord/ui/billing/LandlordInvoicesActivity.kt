@@ -267,8 +267,15 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
                             is InvoicesUiState.Success -> {
                                 allLoadedInvoices = state.invoices
                                 val pendingCount = state.invoices.count { it.invoiceStatus == "pending" }
-                                binding.tvPendingCount.text = "Hóa đơn chờ phát hành: $pendingCount"
+                                binding.chipPending.text = if (pendingCount > 0) {
+                                    "Chờ phát hành ($pendingCount)"
+                                } else {
+                                    "Chờ phát hành"
+                                }
+                                binding.btnIssueAll.isVisible = pendingCount > 0
                                 binding.btnIssueAll.isEnabled = pendingCount > 0
+                                binding.batchActionBar.isVisible =
+                                    binding.btnReviewReceipts.isVisible || binding.btnIssueAll.isVisible
 
                                 adapter.submitList(state.invoices)
                                 binding.layoutErrorState.root.isVisible = false
@@ -296,6 +303,8 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
                     billingViewModel.reviewReceipts.collect { items ->
                         binding.btnReviewReceipts.isVisible = !LandlordAccountLockState.isLocked && items.isNotEmpty()
                         binding.btnReviewReceipts.text = "Tra soát (${items.size})"
+                        binding.batchActionBar.isVisible =
+                            binding.btnReviewReceipts.isVisible || binding.btnIssueAll.isVisible
                     }
                 }
 

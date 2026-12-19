@@ -104,7 +104,8 @@ class LandlordDashboardRepositoryImpl(
 
     override suspend fun getRevenueStatistics(
         period: String,
-        buildingId: String?
+        buildingId: String?,
+        debtPageSize: Int
     ): NetworkResult<RevenueStatisticsResponseDto?> {
         val service = statisticsApiService ?: return NetworkResult.Success(null)
         return when (
@@ -115,7 +116,7 @@ class LandlordDashboardRepositoryImpl(
                     buildingId = buildingId,
                     debtPeriod = period,
                     debtPage = 1,
-                    debtPageSize = 5
+                    debtPageSize = debtPageSize
                 )
             }
         ) {
