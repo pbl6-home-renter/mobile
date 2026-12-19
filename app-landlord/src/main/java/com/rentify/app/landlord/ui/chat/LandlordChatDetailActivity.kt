@@ -190,7 +190,7 @@ class LandlordChatDetailActivity : BaseActivity<ActivityLandlordChatDetailBindin
             val members = detail?.members.orEmpty()
             val activeMembersCount = members.count { it.status.equals("active", ignoreCase = true) }
             if (activeMembersCount > 0) {
-                binding.tvConversationSubtitle.text = "$activeMembersCount thành viên • Chạm xem nhóm"
+                binding.tvConversationSubtitle.text = "$activeMembersCount thành viên"
             }
             val otherMembers = RentifyAvatarView.selectGroupAvatarMembers(
                 currentUserId = viewModel.currentUserId.value,

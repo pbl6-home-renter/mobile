@@ -71,25 +71,22 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/be_vietnam_pro"
                     android:text="Đang hoạt động"
-                    android:textColor="@color/rentify_success"
+                    android:textColor="@color/rentify_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
         <!-- Bot Reminder Quick Action -->
-        <com.google.android.material.button.MaterialButton
+        <ImageButton
             android:id="@+id/btnBotReminder"
-            style="@style/Widget.Rentify.PillButton"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:fontFamily="@font/be_vietnam_pro"
-            android:paddingHorizontal="@dimen/spacing_smd"
-            android:minHeight="0dp"
-            android:text="Bot nhắc"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            app:icon="@drawable/ic_ai_sparkle"
-            app:iconSize="14dp" />
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Gửi lời nhắc"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_ai_sparkle"
+            app:tint="@color/rentify_text_primary" />
     </LinearLayout>
 
     <!-- Message List Container -->
