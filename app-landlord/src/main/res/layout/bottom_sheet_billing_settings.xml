@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_rounded_surface"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="20dp">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_badge_pill"
+        android:backgroundTint="#CBD5E1" />
+
+    <TextView
+        android:id="@+id/tvBillingSheetTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/be_vietnam_pro_semibold"
+        android:text="Lịch thu tiền &amp; nhắc nợ"
+        android:textColor="@color/rentify_text_primary"
+        android:textSize="18sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.rentify.app.core.ui.component.RentifyTextField
+            android:id="@+id/etPaymentDueDay"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:imeOptions="actionNext"
+            android:inputType="number"
+            app:hint="Ngày thu tiền" />
+
+        <com.rentify.app.core.ui.component.RentifyTextField
+            android:id="@+id/etRemindDay"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:imeOptions="actionDone"
+            android:inputType="number"
+            app:hint="Ngày nhắc nợ" />
+    </LinearLayout>
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupDueDayQuick"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        app:chipSpacingHorizontal="8dp"
+        app:singleLine="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDueDay1"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/be_vietnam_pro_medium"
+            android:text="Ngày 1"
+            android:textColor="@color/sl_filter_chip_text"
+            android:textSize="12sp"
+            app:checkedIconVisible="false"
+            app:chipBackgroundColor="@color/sl_filter_chip_bg"
+            app:chipCornerRadius="16dp"
+            app:chipMinHeight="32dp"
+            app:chipStrokeColor="@color/sl_filter_chip_stroke"
+            app:chipStrokeWidth="0.75dp"
+            app:ensureMinTouchTargetSize="false" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDueDay5"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/be_vietnam_pro_medium"
+            android:text="Ngày 5"
+            android:textColor="@color/sl_filter_chip_text"
+            android:textSize="12sp"
+            app:checkedIconVisible="false"
+            app:chipBackgroundColor="@color/sl_filter_chip_bg"
+            app:chipCornerRadius="16dp"
+            app:chipMinHeight="32dp"
+            app:chipStrokeColor="@color/sl_filter_chip_stroke"
+            app:chipStrokeWidth="0.75dp"
+            app:ensureMinTouchTargetSize="false" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDueDay10"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/be_vietnam_pro_medium"
+            android:text="Ngày 10"
+            android:textColor="@color/sl_filter_chip_text"
+            android:textSize="12sp"
+            app:checkedIconVisible="false"
+            app:chipBackgroundColor="@color/sl_filter_chip_bg"
+            app:chipCornerRadius="16dp"
+            app:chipMinHeight="32dp"
+            app:chipStrokeColor="@color/sl_filter_chip_stroke"
+            app:chipStrokeWidth="0.75dp"
+            app:ensureMinTouchTargetSize="false" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDueDay15"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/be_vietnam_pro_medium"
+            android:text="Ngày 15"
+            android:textColor="@color/sl_filter_chip_text"
+            android:textSize="12sp"
+            app:checkedIconVisible="false"
+            app:chipBackgroundColor="@color/sl_filter_chip_bg"
+            app:chipCornerRadius="16dp"
+            app:chipMinHeight="32dp"
+            app:chipStrokeColor="@color/sl_filter_chip_stroke"
+            app:chipStrokeWidth="0.75dp"
+            app:ensureMinTouchTargetSize="false" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardBotReminder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        app:cardBackgroundColor="#F8FAFC"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="0dp"
+        app:strokeColor="#E2E8F0"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:text="Bot nhắc nộp tiền tự động"
+                    android:textColor="@color/rentify_text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:text="Tự động gửi tin nhắn nhắc vào chat phòng khi đến hạn"
+                    android:textColor="@color/rentify_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchBotEnabled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnInheritBuildingBilling"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="10dp"
+        android:fontFamily="@font/be_vietnam_pro_medium"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="Dùng lịch mặc định của tòa nhà"
+        android:textColor="#3978E8"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingVertical="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelBillingSetting"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Hủy"
+            android:textColor="@color/rentify_text_secondary"
+            android:textSize="14sp"
+            app:cornerRadius="23dp"
+            app:strokeColor="#CBD5E1"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveBillingSetting"
+            style="@style/Widget.Rentify.PillButton"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Lưu cấu hình"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

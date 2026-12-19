@@ -2,12 +2,16 @@ package com.rentify.app.core.ui.base
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
 import com.rentify.app.core.ui.component.LoadingDialog
+import com.rentify.app.core.ui.extension.applyImeBottomInset
+import com.rentify.app.core.ui.extension.clearFocusOnTouchOutside
 import com.rentify.app.core.ui.extension.enableRentifyEdgeToEdge
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -26,6 +30,7 @@ abstract class BaseActivity<VB : ViewBinding>(
         super.onCreate(savedInstanceState)
         _binding = inflate(layoutInflater)
         setContentView(binding.root)
+        findViewById<View>(android.R.id.content).applyImeBottomInset()
         initView()
         observeData()
     }
@@ -58,6 +63,11 @@ abstract class BaseActivity<VB : ViewBinding>(
         val dialog = loadingDialog ?: (supportFragmentManager.findFragmentByTag(LoadingDialog.TAG) as? LoadingDialog)
         dialog?.dismissAllowingStateLoss()
         loadingDialog = null
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.action == MotionEvent.ACTION_DOWN) window.clearFocusOnTouchOutside(ev)
+        return super.dispatchTouchEvent(ev)
     }
 
     override fun onDestroy() {

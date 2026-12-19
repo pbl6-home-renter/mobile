@@ -37,6 +37,7 @@ android {
 }
 
 dependencies {
+    api(project(":core-data"))
     api(libs.androidx.core.ktx)
     api(libs.androidx.appcompat)
     api(libs.androidx.activity.ktx)
@@ -45,6 +46,11 @@ dependencies {
     api(libs.androidx.lifecycle.viewmodel.ktx)
     api(libs.material)
     api(libs.androidx.recyclerview)
+    api(libs.androidx.viewpager2)
+    api(libs.coil)
+    api(libs.androidx.swiperefreshlayout)
+    api(platform(libs.firebase.bom))
+    api(libs.firebase.messaging)
 
     implementation(libs.kotlinx.coroutines.android)
 

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/spacing_ml">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/be_vietnam_pro_medium"
+        android:text="Lập hóa đơn theo kỳ"
+        android:textColor="@color/rentify_text"
+        android:textSize="18sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:text="Hệ thống sẽ tính toán tiền phòng, điện nước và dịch vụ cho toàn bộ phòng trong tòa nhà."
+        android:textColor="@color/rentify_text_secondary"
+        android:textSize="13sp" />
+
+    <com.rentify.app.core.ui.component.RentifyDropdownField
+        android:id="@+id/actvDialogBuilding"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_ml"
+        app:hint="Chọn tòa nhà" />
+
+    <com.rentify.app.core.ui.component.RentifyTextField
+        android:id="@+id/etDialogPeriod"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_md"
+        android:imeOptions="actionDone"
+        android:inputType="text"
+        app:hint="Kỳ lập hóa đơn (YYYY-MM)" />
+
+</LinearLayout>

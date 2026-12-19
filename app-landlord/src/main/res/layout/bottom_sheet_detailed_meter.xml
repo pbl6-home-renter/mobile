@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet_rounded"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/spacing_ml"
+    android:paddingTop="12dp"
+    android:paddingBottom="@dimen/spacing_ml">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_bottom_sheet_drag_handle" />
+
+    <TextView
+        android:id="@+id/tvDetailedMeterTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/be_vietnam_pro_bold"
+        android:text="Nhập chỉ số - Phòng"
+        android:textColor="@color/rentify_text_primary"
+        android:textSize="18sp" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupMeterType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:chipSpacingHorizontal="8dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipTypeElectricity"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:fontFamily="@font/be_vietnam_pro_medium"
+            android:text="Điện (kWh)"
+            android:textColor="@color/sl_filter_chip_text"
+            android:textSize="12sp"
+            app:checkedIconVisible="false"
+            app:chipBackgroundColor="@color/sl_filter_chip_bg"
+            app:chipCornerRadius="18dp"
+            app:chipIconVisible="false"
+            app:chipMinHeight="34dp"
+            app:chipStrokeColor="@color/sl_filter_chip_stroke"
+            app:chipStrokeWidth="0.75dp"
+            app:ensureMinTouchTargetSize="false" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipTypeWater"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/be_vietnam_pro_medium"
+            android:text="Nước (m³)"
+            android:textColor="@color/sl_filter_chip_text"
+            android:textSize="12sp"
+            app:checkedIconVisible="false"
+            app:chipBackgroundColor="@color/sl_filter_chip_bg"
+            app:chipCornerRadius="18dp"
+            app:chipIconVisible="false"
+            app:chipMinHeight="34dp"
+            app:chipStrokeColor="@color/sl_filter_chip_stroke"
+            app:chipStrokeWidth="0.75dp"
+            app:ensureMinTouchTargetSize="false" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <TextView
+        android:id="@+id/tvMeterContextPeriod"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="@font/be_vietnam_pro_medium"
+        android:text="Kỳ ghi nhận: 2026-11"
+        android:textColor="@color/rentify_text_secondary"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.rentify.app.core.ui.component.RentifyTextField
+            android:id="@+id/etDetailedPrevReading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:inputType="numberDecimal"
+            app:hint="Chỉ số cũ" />
+
+        <com.rentify.app.core.ui.component.RentifyTextField
+            android:id="@+id/etDetailedCurrentReading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:imeOptions="actionDone"
+            android:inputType="numberDecimal"
+            app:hint="Chỉ số mới *" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvDetailedConsumption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/be_vietnam_pro_medium"
+        android:textColor="@color/rentify_primary"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/cbIsBaseline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/be_vietnam_pro_medium"
+        android:minHeight="0dp"
+        android:text="Chỉ số bàn giao / Thay đồng hồ mới"
+        android:textColor="@color/rentify_text_primary"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="-6dp"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:text="Dùng khi bàn giao phòng hoặc thay công tơ mới"
+        android:textColor="@color/rentify_text_secondary"
+        android:textSize="11sp" />
+
+    <LinearLayout
+        android:id="@+id/btnSelectMeterPhoto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_upload_dropzone"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="18dp">
+
+        <ImageView
+            android:id="@+id/ivMeterPhotoPlaceholder"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_image_outline"
+            app:tint="@color/rentify_primary" />
+
+        <ImageView
+            android:id="@+id/ivMeterPhotoPreview"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:contentDescription="Ảnh công tơ đã chọn"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvMeterPhotoActionTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:text="Chụp / Chọn ảnh công tơ"
+            android:textColor="@color/rentify_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvMeterPhotoStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:text="Tùy chọn (JPG, PNG, WebP)"
+            android:textColor="@color/rentify_text_muted"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelDetailedMeter"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:text="Hủy"
+            android:textColor="@color/rentify_text_secondary"
+            android:textSize="14sp"
+            app:cornerRadius="23dp"
+            app:strokeColor="#E2E8F0"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveDetailedMeter"
+            style="@style/Widget.Rentify.PillButton"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="Lưu chỉ số"
+            app:cornerRadius="23dp" />
+    </LinearLayout>
+</LinearLayout>

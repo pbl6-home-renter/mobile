@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/rentify_surface"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/be_vietnam_pro_semibold"
+        android:text="Cài đặt thông báo Push"
+        android:textColor="@color/rentify_text"
+        android:textSize="17sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:text="Chọn loại thông báo bạn muốn nhận trên thiết bị này"
+        android:textColor="@color/rentify_text_muted"
+        android:textSize="13sp" />
+
+    <LinearLayout
+        android:id="@+id/layoutPreferencesContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="vertical" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSavePreferences"
+        style="@style/Widget.Rentify.PillButton"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/be_vietnam_pro_semibold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="Lưu cài đặt"
+        android:textSize="14sp"
+        app:cornerRadius="23dp" />
+</LinearLayout>

@@ -1,0 +1,10 @@
+package com.rentify.app.core.network.dto.user
+
+import com.squareup.moshi.Json
+import com.squareup.moshi.JsonClass
+
+@JsonClass(generateAdapter = true)
+data class UserCurrentUpdateRequestDto(
+    @field:Json(name = "name") val name: String,
+    @field:Json(name = "phone") val phone: String
+)

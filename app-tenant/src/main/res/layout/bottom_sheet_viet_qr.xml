@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_rounded_surface"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/spacing_ml"
+    android:paddingTop="@dimen/spacing_smd"
+    android:paddingBottom="@dimen/spacing_lg">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_marginBottom="@dimen/spacing_md"
+        android:background="@drawable/bg_circle_icon_button"
+        android:backgroundTint="@color/rentify_divider" />
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/spacing_md">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:text="Thanh toán VietQR"
+            android:textColor="@color/rentify_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnCloseQr"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/bg_circle_icon_button"
+            android:contentDescription="Đóng"
+            android:padding="@dimen/spacing_sm"
+            android:src="@drawable/ic_close"
+            app:tint="@color/rentify_neutral" />
+    </RelativeLayout>
+
+    <!-- Invoice Summary Card -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/spacing_md"
+        app:cardBackgroundColor="@color/rentify_sub_card_invoice_bg"
+        app:cardCornerRadius="@dimen/radius_md"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_smd">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvQrInvoiceCode"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:textColor="@color/rentify_text_secondary"
+                    android:textSize="12sp"
+                    tools:text="Hóa đơn: INV-2026-10-001" />
+
+                <TextView
+                    android:id="@+id/tvQrInvoicePeriod"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:textColor="@color/rentify_sub_card_invoice_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="Kỳ: 2026-10" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvQrInvoiceAmount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:textColor="@color/rentify_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                tools:text="3.850.000 đ" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- QR Code Image Card -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="260dp"
+        android:layout_height="260dp"
+        app:cardBackgroundColor="@android:color/white"
+        app:cardCornerRadius="@dimen/radius_lg"
+        app:cardElevation="2dp"
+        app:strokeColor="@color/rentify_divider"
+        app:strokeWidth="1dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="@dimen/spacing_smd">
+
+            <ImageView
+                android:id="@+id/ivQrCodeImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Mã QR thanh toán"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_image_placeholder" />
+
+            <com.rentify.app.tenant.ui.component.TenantLoadingView
+                android:id="@+id/pbQrLoading"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/tvQrError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_md"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:gravity="center"
+        android:textColor="@color/rentify_error"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvQrBankInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_md"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:gravity="center"
+        android:textColor="@color/rentify_text_primary"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_md"
+        android:gravity="center"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:text="Mở ứng dụng Mobile Banking của ngân hàng bất kỳ để quét mã QR và thanh toán tự động."
+        android:textColor="@color/rentify_text_muted"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_ml"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenQrUrl"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="@dimen/spacing_sm"
+            android:layout_weight="1"
+            android:fontFamily="@font/be_vietnam_pro_medium"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Mở liên kết"
+            android:textColor="@color/rentify_text"
+            android:textSize="14sp"
+            app:cornerRadius="24dp"
+            app:strokeColor="@color/rentify_border" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDonePayment"
+            style="@style/Widget.Rentify.PillButton"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="@dimen/spacing_sm"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:text="Xong" />
+    </LinearLayout>
+
+</LinearLayout>
+

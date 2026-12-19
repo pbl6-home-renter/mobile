@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="84dp"
+    android:height="84dp"
+    android:viewportWidth="84"
+    android:viewportHeight="84">
+
+    <!-- Nền bo góc xanh nhạt -->
+    <path
+        android:fillColor="#EFF4FF"
+        android:pathData="M14,0 L70,0 A14,14 0 0,1 84,14 L84,70 A14,14 0 0,1 70,84 L14,84 A14,14 0 0,1 0,70 L0,14 A14,14 0 0,1 14,0 Z" />
+
+    <!-- Nền sàn -->
+    <path
+        android:fillColor="#DBEAFE"
+        android:pathData="M12,67 L72,67 A2,2 0 0,1 72,71 L12,71 A2,2 0 0,1 12,67 Z" />
+
+    <!-- Khung cửa ngoài -->
+    <path
+        android:fillColor="#93C5FD"
+        android:pathData="M34,15 L58,15 A3,3 0 0,1 61,18 L61,67 L31,67 L31,18 A3,3 0 0,1 34,15 Z" />
+
+    <!-- Cánh cửa chính -->
+    <path
+        android:fillColor="#3978E8"
+        android:pathData="M36,18 L56,18 A2,2 0 0,1 58,20 L58,67 L34,67 L34,20 A2,2 0 0,1 36,18 Z" />
+
+    <!-- Ô kính / bảng số phòng -->
+    <path
+        android:fillColor="#BFDBFE"
+        android:pathData="M43,25 L49,25 A1.5,1.5 0 0,1 50.5,26.5 L50.5,32 A1.5,1.5 0 0,1 49,33.5 L43,33.5 A1.5,1.5 0 0,1 41.5,32 L41.5,26.5 A1.5,1.5 0 0,1 43,25 Z" />
+
+    <!-- Tay nắm cửa -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,43 L41,43 A1.2,1.2 0 0,1 41,45.4 L37,45.4 A1.2,1.2 0 0,1 37,43 Z" />
+
+    <!-- Chậu cây nhỏ bên trái -->
+    <path
+        android:fillColor="#60A5FA"
+        android:pathData="M16,56 L26,56 L24.5,67 L17.5,67 Z" />
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M21,42 C17,42 15,47 18,52 C19.5,54 21,55 21,55 C21,55 22.5,54 24,52 C27,47 25,42 21,42 Z" />
+    <path
+        android:fillColor="#4ADE80"
+        android:pathData="M15,48 C12,48 11,51.5 14,54 C16,55.5 18,55.5 18,55.5 C18,55.5 18.5,53 17,50.5 C16.3,49 15.6,48 15,48 Z" />
+</vector>

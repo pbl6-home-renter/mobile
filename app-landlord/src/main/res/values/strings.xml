@@ -1,3 +1,150 @@
 <resources>
-    <string name="app_name">Rentify</string>
+    <string name="app_name">Rentify Host</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Bỏ qua</string>
+    <string name="onboarding_continue">Tiếp tục</string>
+    <string name="onboarding_start">Bắt đầu</string>
+
+    <!-- Slide 1 -->
+    <string name="onboarding_title_1">Quản lý phòng trọ tập trung</string>
+    <string name="onboarding_desc_1">Quản lý tòa nhà, phòng trọ và hợp đồng trên một ứng dụng.</string>
+
+    <!-- Slide 2 -->
+    <string name="onboarding_title_2">Hóa đơn tự động</string>
+    <string name="onboarding_desc_2">Chốt điện nước bằng camera, tự động tính tiền kèm mã VietQR.</string>
+
+    <!-- Slide 3 -->
+    <string name="onboarding_title_3">Kết nối trực tiếp với khách thuê</string>
+    <string name="onboarding_desc_3">Nhắn tin, xử lý sự cố và theo dõi công nợ dễ dàng.</string>
+
+    <!-- Auth -->
+    <string name="auth_login_subtitle">Chào mừng chủ trọ quay trở lại!</string>
+    <string name="nav_landlord_dashboard">Tổng quan</string>
+    <string name="nav_landlord_properties">Nhà &amp; Phòng</string>
+    <string name="nav_landlord_operations">Vận hành</string>
+    <string name="nav_landlord_chat">Tin nhắn</string>
+    <string name="nav_landlord_profile">Cá nhân</string>
+
+    <!-- Khách thuê -->
+    <string name="hub_tenants_title">Khách thuê</string>
+    <string name="hub_tenants_subtitle">Danh sách khách đang ở và lịch sử lưu trú</string>
+    <string name="tenant_list_title">Quản lý khách thuê</string>
+    <string name="tenant_search_hint">Tìm theo tên khách thuê</string>
+    <string name="tenant_filter_all">Tất cả</string>
+    <string name="tenant_filter_current">Đang ở</string>
+    <string name="tenant_filter_history">Đã rời</string>
+    <string name="tenant_status_current">Đang ở</string>
+    <string name="tenant_status_history">Đã rời</string>
+    <string name="tenant_linked">Đã liên kết</string>
+    <string name="tenant_unlinked">Chưa có tài khoản</string>
+    <string name="tenant_contract_count">%d hợp đồng</string>
+    <string name="tenant_unknown_name">Chưa rõ tên</string>
+    <string name="tenant_empty_title">Chưa có khách thuê nào</string>
+    <string name="tenant_empty_message">Khách thuê sẽ xuất hiện khi bạn tạo hợp đồng cho phòng.</string>
+    <string name="tenant_search_empty_title">Không tìm thấy khách thuê phù hợp</string>
+    <string name="tenant_error_title">Không thể tải danh sách</string>
+    <string name="tenant_retry">Thử lại</string>
+    <string name="tenant_detail_title">Thông tin khách thuê</string>
+    <string name="tenant_detail_call">Gọi điện</string>
+    <string name="tenant_detail_copy_phone">Sao chép SĐT</string>
+    <string name="tenant_detail_phone_unknown">Chưa có số điện thoại</string>
+    <string name="tenant_detail_phone_copied">Đã sao chép số điện thoại</string>
+    <string name="tenant_detail_history_title">Lịch sử thuê phòng &amp; hợp đồng</string>
+    <string name="tenant_membership_room">Phòng %s</string>
+    <string name="tenant_membership_room_unknown">Phòng chưa rõ tên</string>
+    <string name="tenant_membership_period">%1$s → %2$s</string>
+    <string name="tenant_membership_present">Hiện tại</string>
+    <string name="tenant_membership_in_residence">Đang lưu trú</string>
+    <string name="tenant_membership_left">Đã rời đi</string>
+    <string name="contract_status_active">Đang hiệu lực</string>
+    <string name="contract_status_signed">Đã ký</string>
+    <string name="contract_status_draft">Nháp</string>
+    <string name="contract_status_suspended">Tạm dừng</string>
+    <string name="contract_status_expired">Hết hạn</string>
+    <string name="contract_status_terminated">Đã thanh lý</string>
+
+    <!-- Tổng quan -->
+    <string name="dashboard_subtitle">Theo dõi tài sản, phòng trống và vận hành</string>
+    <string name="dashboard_notifications">Thông báo</string>
+    <string name="dashboard_kpi_active_contracts">Hợp đồng hiệu lực</string>
+    <string name="dashboard_kpi_active_contracts_hint">Đang có khách thuê</string>
+    <string name="dashboard_issues_empty">Không có sự cố nào đang chờ xử lý.</string>
+    <string name="dashboard_invoices_empty">Chưa có hóa đơn nào gần đây.</string>
+    <string name="dashboard_issues_error">Không tải được danh sách sự cố. Kéo xuống để thử lại.</string>
+    <string name="dashboard_invoices_error">Không tải được danh sách hóa đơn. Kéo xuống để thử lại.</string>
+
+    <!-- Thông báo -->
+    <string name="notification_badge_invoice">Hóa đơn</string>
+    <string name="notification_badge_issue">Sự cố</string>
+    <string name="notification_badge_system">Hệ thống</string>
+    <string name="notification_title_default">Thông báo hệ thống</string>
+    <string name="notification_empty_unread">Không có thông báo chưa đọc</string>
+    <string name="notification_empty_all">Chưa có thông báo nào</string>
+    <string name="notification_load_error">Không tải được thông báo</string>
+    <string name="chat_empty_title">Chưa có cuộc trò chuyện nào</string>
+    <string name="chat_empty_message">Các cuộc trò chuyện với khách thuê và nhóm cư dân sẽ xuất hiện tại đây</string>
+    <string name="notification_empty_message">Các thông báo về hóa đơn, sự cố và hệ thống sẽ hiển thị tại đây.</string>
+    <string name="notification_USER_ACCOUNT_LOCKED_TITLE">Tài khoản đã bị tạm khóa</string>
+    <string name="notification_USER_ACCOUNT_LOCKED_BODY">Tài khoản của bạn đã bị khóa bởi quản trị viên.</string>
+    <string name="notification_USER_ACCOUNT_UNLOCKED_TITLE">Tài khoản đã được mở khóa</string>
+    <string name="notification_USER_ACCOUNT_UNLOCKED_BODY">Tài khoản của bạn đã được mở khóa và hoạt động bình thường.</string>
+    <string name="notification_CONTRACT_SUSPENDED_TITLE">Hợp đồng bị tạm ngưng</string>
+    <string name="notification_CONTRACT_SUSPENDED_BODY">Một số hợp đồng đang bị tạm ngưng do trạng thái tài khoản.</string>
+    <string name="notification_CONTRACT_LOCK_DECISION_REQUIRED_TITLE">Cần xử lý hợp đồng tạm ngưng</string>
+    <string name="notification_CONTRACT_LOCK_DECISION_REQUIRED_BODY">Vui lòng kiểm tra và quyết định trạng thái hợp đồng sau khi mở khóa.</string>
+    <string name="notification_CONTRACT_RESTORED_TITLE">Hợp đồng đã được khôi phục</string>
+    <string name="notification_CONTRACT_RESTORED_BODY">Hợp đồng thuê phòng đã được khôi phục hiệu lực.</string>
+    <string name="notification_CONTRACT_TERMINATED_TITLE">Hợp đồng đã chấm dứt</string>
+    <string name="notification_CONTRACT_TERMINATED_BODY">Hợp đồng thuê phòng đã được chấm dứt.</string>
+
+    <!-- Hồ sơ -->
+    <string name="profile_logout_title">Đăng xuất</string>
+    <string name="profile_logout_message">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản Chủ trọ?</string>
+    <string name="profile_cancel">Hủy</string>
+    <string name="profile_default_name">Chủ nhà Rentify</string>
+    <string name="profile_phone_format">SĐT: %s</string>
+    <string name="profile_phone_empty">Chưa cập nhật số điện thoại</string>
+    <string name="profile_payout_format">%1$s · %2$s (%3$s)</string>
+    <string name="profile_payout_empty">Chưa cấu hình tài khoản ngân hàng mặc định.</string>
+    <string name="profile_avatar_read_error">Không thể đọc tệp ảnh</string>
+    <string name="profile_name_phone_required">Vui lòng nhập đầy đủ Họ tên và Số điện thoại</string>
+    <string name="profile_change_password_action">Đổi mật khẩu</string>
+
+    <!-- Nhóm chat theo ngữ cảnh -->
+    <string name="chat_building_group">Nhóm chat dãy trọ</string>
+    <string name="chat_contract_group">Nhóm chat phòng</string>
+
+    <!-- Push -->
+    <string name="notification_msg_issue_created_title">Sự cố mới</string>
+    <string name="notification_msg_issue_created_body">Có sự cố mới được báo cáo.</string>
+    <string name="notification_msg_issue_updated_title">Sự cố được cập nhật</string>
+    <string name="notification_msg_issue_updated_body">Một sự cố vừa được cập nhật.</string>
+    <string name="notification_msg_issue_cancelled_title">Sự cố đã hủy</string>
+    <string name="notification_msg_issue_cancelled_body">Một sự cố đã bị hủy.</string>
+    <string name="notification_msg_building_approved_title">Tòa nhà đã được duyệt</string>
+    <string name="notification_msg_building_approved_body">Tòa nhà của bạn đã được duyệt và có thể bắt đầu cho thuê.</string>
+    <string name="notification_msg_building_approved_body_named">Tòa nhà %1$s đã được duyệt và có thể bắt đầu cho thuê.</string>
+    <string name="notification_msg_building_rejected_title">Tòa nhà bị từ chối</string>
+    <string name="notification_msg_building_rejected_body">Tòa nhà của bạn chưa được duyệt.</string>
+    <string name="notification_msg_building_rejected_body_named">Tòa nhà %1$s chưa được duyệt.</string>
+    <string name="notification_msg_contract_activated_title">Hợp đồng đã kích hoạt</string>
+    <string name="notification_msg_contract_activated_body">Hợp đồng thuê phòng đã có hiệu lực.</string>
+    <string name="notification_msg_contract_checked_out_title">Hợp đồng đã trả phòng</string>
+    <string name="notification_msg_contract_checked_out_body">Hợp đồng đã hoàn tất trả phòng.</string>
+    <string name="notification_msg_contract_member_added_title">Thêm thành viên hợp đồng</string>
+    <string name="notification_msg_contract_member_added_body">Một thành viên mới đã được thêm vào hợp đồng.</string>
+    <string name="notification_msg_contract_member_linked_title">Thành viên đã liên kết tài khoản</string>
+    <string name="notification_msg_contract_member_linked_body">Một thành viên hợp đồng đã liên kết tài khoản Rentify.</string>
+    <string name="notification_msg_contract_member_left_title">Thành viên rời hợp đồng</string>
+    <string name="notification_msg_contract_member_left_body">Một thành viên đã rời khỏi hợp đồng.</string>
+    <string name="contract_empty_title">Chưa có hợp đồng nào</string>
+    <string name="contract_empty_message">Nhấn nút + để tạo hợp đồng mới.</string>
+    <string name="invoice_empty_title">Không có hóa đơn nào</string>
+    <string name="issue_empty_title">Không có sự cố nào cần xử lý</string>
+    <string name="profile_payout_loading">Đang tải tài khoản nhận tiền…</string>
+    <string name="profile_payout_load_error">Không tải được tài khoản nhận tiền. Chạm để thử lại.</string>
+    <string name="profile_receiving_account_name">Chủ tài khoản: %1$s</string>
+    <string name="profile_receiving_bank_required">Vui lòng nhập mã ngân hàng</string>
+    <string name="profile_receiving_number_invalid">Số tài khoản gồm 6–20 chữ số</string>
 </resources>

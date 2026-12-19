@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_rounded_surface"
+    android:orientation="vertical"
+    android:padding="@dimen/spacing_ml">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/be_vietnam_pro_medium"
+        android:text="Báo sự cố mới"
+        android:textColor="@color/rentify_text"
+        android:textSize="18sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:text="Chọn phòng và nhập thông tin sự cố cần theo dõi / xử lý."
+        android:textColor="@color/rentify_text_secondary"
+        android:textSize="13sp" />
+    <com.rentify.app.core.ui.component.RentifyDropdownField
+        android:id="@+id/actvIssueRoom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_ml"
+        app:hint="Chọn phòng *" />
+
+    <com.rentify.app.core.ui.component.RentifyTextField
+        android:id="@+id/etIssueTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_smd"
+        android:imeOptions="actionNext"
+        android:inputType="textCapSentences"
+        app:hint="Tiêu đề *" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_smd"
+        android:orientation="horizontal">
+
+        <com.rentify.app.core.ui.component.RentifyDropdownField
+            android:id="@+id/actvIssueCategory"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/spacing_sm"
+            android:layout_weight="1"
+            app:hint="Loại sự cố *" />
+
+        <com.rentify.app.core.ui.component.RentifyDropdownField
+            android:id="@+id/actvIssueUrgency"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_sm"
+            android:layout_weight="1"
+            app:hint="Mức độ khẩn cấp *" />
+    </LinearLayout>
+
+    <com.rentify.app.core.ui.component.RentifyTextField
+        android:id="@+id/etIssueDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_smd"
+        android:minLines="3"
+        android:imeOptions="actionDone"
+        android:inputType="textMultiLine"
+        app:hint="Mô tả chi tiết" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSubmitCreateIssue"
+        style="@style/Widget.Rentify.PillButton"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="@dimen/spacing_ml"
+        android:text="Báo sự cố" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCancelCreateIssue"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:text="Đóng"
+        android:textColor="@color/rentify_text_secondary"
+        android:textSize="14sp" />
+</LinearLayout>

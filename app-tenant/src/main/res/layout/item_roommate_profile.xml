@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground" xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/spacing_smd"
+    app:cardBackgroundColor="@color/rentify_surface"
+    app:cardCornerRadius="@dimen/radius_lg"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/rentify_border_soft"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_md">
+
+        <!-- Top Header: Avatar + Info + AI Match Badge -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.rentify.app.core.ui.view.RentifyAvatarView
+                android:id="@+id/ivAvatar"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                app:avatarSize="54dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_smd"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvNameAge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:maxLines="1"
+                    android:textColor="@color/rentify_text"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    tools:text="Nguyễn Thu Hà, 22 tuổi" />
+
+                <TextView
+                    android:id="@+id/tvOccupation"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_2xs"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:maxLines="1"
+                    android:textColor="@color/rentify_text_muted"
+                    android:textSize="12sp"
+                    tools:text="Sinh viên ĐH Bách Khoa" />
+            </LinearLayout>
+
+            <!-- AI Match Badge -->
+            <LinearLayout
+                android:id="@+id/layoutAiMatchBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_badge_role"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/spacing_smd"
+                android:paddingVertical="@dimen/spacing_xs">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:src="@drawable/ic_ai_sparkle"
+                    app:tint="@color/rentify_primary_gradient_start" />
+
+                <TextView
+                    android:id="@+id/tvMatchScore"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_xs"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:textColor="@color/rentify_primary_gradient_start"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="88% Hợp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="@dimen/spacing_smd"
+            android:background="@color/rentify_border_soft" />
+
+        <!-- Preferred Info: Budget & Area -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:text="Ngân sách tìm phòng"
+                    android:textColor="@color/rentify_text_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvBudget"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_2xs"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:textColor="@color/rentify_primary_gradient_start"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="1.500.000 - 2.500.000 đ" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_sm"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:text="Khu vực mong muốn"
+                    android:textColor="@color/rentify_text_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvArea"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_2xs"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:maxLines="1"
+                    android:textColor="@color/rentify_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="Liên Chiểu · ĐH Bách Khoa" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Lifestyle Tags -->
+        <LinearLayout
+            android:id="@+id/layoutTags"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_smd"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvTag1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/spacing_sm"
+                android:background="@drawable/bg_pill_badge_role"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:paddingHorizontal="@dimen/spacing_sm"
+                android:paddingVertical="@dimen/spacing_xs"
+                android:textColor="@color/rentify_text_secondary"
+                android:textSize="11sp"
+                android:visibility="gone"
+                tools:text="Sạch sẽ"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/tvTag2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/spacing_sm"
+                android:background="@drawable/bg_pill_badge_role"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:paddingHorizontal="@dimen/spacing_sm"
+                android:paddingVertical="@dimen/spacing_xs"
+                android:textColor="@color/rentify_text_secondary"
+                android:textSize="11sp"
+                android:visibility="gone"
+                tools:text="Không hút thuốc"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/tvTag3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_badge_role"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:paddingHorizontal="@dimen/spacing_sm"
+                android:paddingVertical="@dimen/spacing_xs"
+                android:textColor="@color/rentify_text_secondary"
+                android:textSize="11sp"
+                android:visibility="gone"
+                tools:text="Ngủ sớm"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <!-- Bio text -->
+        <TextView
+            android:id="@+id/tvBio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:ellipsize="end"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:maxLines="2"
+            android:textColor="@color/rentify_text_secondary"
+            android:textSize="12sp"
+            tools:text="Mình hòa đồng, sạch sẽ, không hút thuốc. Cần tìm bạn ở ghép share tiền phòng." />
+
+        <!-- Buttons Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnViewDetail"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="@dimen/spacing_sm"
+                android:layout_weight="1"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Xem chi tiết"
+                android:textColor="@color/rentify_text"
+                android:textSize="13sp"
+                app:cornerRadius="21dp"
+                app:strokeColor="@color/rentify_border" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSendRequest"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="@dimen/spacing_sm"
+                android:layout_weight="1"
+                android:backgroundTint="@color/rentify_primary_gradient_start"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Mời ghép đôi"
+                android:textColor="@color/rentify_on_primary"
+                android:textSize="13sp"
+                app:cornerRadius="21dp"
+                app:iconGravity="textStart"
+                app:iconSize="14dp"
+                app:iconTint="@color/rentify_on_primary" />
+        </LinearLayout>
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+
