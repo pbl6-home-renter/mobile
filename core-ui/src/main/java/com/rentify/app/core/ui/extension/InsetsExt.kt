@@ -8,6 +8,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import kotlin.math.max
 
 fun Activity.enableRentifyEdgeToEdge() {
     if (this is ComponentActivity) {
@@ -54,6 +56,18 @@ fun View.applyImePadding() {
             initialPaddingRight,
             initialPaddingBottom + imeInsets.bottom
         )
+        insets
+    }
+    requestApplyInsetsWhenAttached()
+}
+
+fun View.applyImeBottomInset() {
+    val initialPaddingBottom = paddingBottom
+
+    ViewCompat.setOnApplyWindowInsetsListener(this) { v, insets ->
+        val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+        val systemBarsBottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+        v.updatePadding(bottom = initialPaddingBottom + max(0, imeBottom - systemBarsBottom))
         insets
     }
     requestApplyInsetsWhenAttached()

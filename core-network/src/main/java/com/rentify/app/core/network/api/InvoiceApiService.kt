@@ -2,6 +2,7 @@ package com.rentify.app.core.network.api
 
 import com.rentify.app.core.network.dto.ApiListResponse
 import com.rentify.app.core.network.dto.ApiSingleResponse
+import com.rentify.app.core.network.dto.invoice.InvoiceCancelOutcomeDto
 import com.rentify.app.core.network.dto.invoice.InvoiceCancelRequestDto
 import com.rentify.app.core.network.dto.invoice.InvoiceDetailResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceGenerateRequestDto
@@ -11,10 +12,6 @@ import com.rentify.app.core.network.dto.invoice.InvoiceIssueResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceMyListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceUpdateExtrasRequestDto
-import com.rentify.app.core.network.dto.invoice.PaymentCreateIntentRequestDto
-import com.rentify.app.core.network.dto.invoice.PaymentCreateIntentResponseDto
-import com.rentify.app.core.network.dto.invoice.PaymentMyListResponseDto
-import com.rentify.app.core.network.dto.invoice.PaymentRecordCashRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -72,29 +69,19 @@ interface InvoiceApiService {
 
     @POST("invoices/{invoiceId}/cancel-invoice")
     suspend fun cancelInvoice(
+        @Header("Idempotency-Key") idempotencyKey: String,
         @Path("invoiceId") invoiceId: String,
         @Body request: InvoiceCancelRequestDto
+    ): Response<ApiSingleResponse<InvoiceCancelOutcomeDto>>
+
+    @POST("invoices/{invoiceId}/mark-paid")
+    suspend fun markInvoicePaid(
+        @Path("invoiceId") invoiceId: String
     ): Response<ApiSingleResponse<InvoiceDetailResponseDto>>
 
-    @POST("payments/record-cash-payment")
-    suspend fun recordCashPayment(
-        @Header("Idempotency-Key") idempotencyKey: String,
-        @Body request: PaymentRecordCashRequestDto
-    ): Response<ApiSingleResponse<Any>>
-
-    @GET("me/payments")
-    suspend fun getMyPayments(
-        @Query("filter[invoiceId]") invoiceId: String? = null,
-        @Query("filter[method]") method: String? = null,
-        @Query("filter[paymentStatus]") paymentStatus: String? = null,
-        @Query("pageNo") pageNo: Int = 1,
-        @Query("pageSize") pageSize: Int = 20,
-        @Query("format") format: String = "json"
-    ): Response<ApiListResponse<PaymentMyListResponseDto>>
-
-    @POST("payments/create-intent")
-    suspend fun createPaymentIntent(
-        @Header("Idempotency-Key") idempotencyKey: String,
-        @Body request: PaymentCreateIntentRequestDto
-    ): Response<ApiSingleResponse<PaymentCreateIntentResponseDto>>
+    @GET("invoices/{invoiceId}/cancel-requests/{requestId}")
+    suspend fun getCancelRequestStatus(
+        @Path("invoiceId") invoiceId: String,
+        @Path("requestId") requestId: String
+    ): Response<ApiSingleResponse<com.rentify.app.core.network.dto.payment.PaymentCancelOperationDto>>
 }

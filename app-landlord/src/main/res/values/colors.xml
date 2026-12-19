@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="landlord_header_text_soft">#E0E7FF</color>
+    <color name="landlord_header_text_muted">#C7D2FE</color>
+</resources>

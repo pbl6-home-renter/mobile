@@ -5,7 +5,9 @@ import com.rentify.app.core.network.adapter.NetworkResult
 import com.rentify.app.core.network.api.ContractApiService
 import com.rentify.app.core.network.api.InvoiceApiService
 import com.rentify.app.core.network.api.IssueApiService
+import com.rentify.app.core.network.api.PaymentApiService
 import com.rentify.app.core.network.client.NetworkClient
+import com.rentify.app.core.network.dto.contract.ContractMyListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceMyListResponseDto
 import com.rentify.app.core.network.dto.room.MyRoomHubItemDto
 import com.rentify.app.core.network.dto.room.MyRoomHubResponseDto
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.first
 class MyRoomHubLoader(
     private val roomRepository: TenantRoomRepository,
     private val invoiceRepository: TenantInvoiceRepository,
+    private val paymentRepository: TenantPaymentRepository,
     private val contractRepository: TenantContractRepository,
     private val issueRepository: TenantIssueRepository,
     private val currentUserId: suspend () -> String?
@@ -41,6 +44,46 @@ class MyRoomHubLoader(
             is NetworkResult.NetworkError -> result
             is NetworkResult.UnknownError -> result
         }
+    }
+
+    suspend fun loadForContract(contract: ContractMyListResponseDto): MyRoomHubResponseDto = coroutineScope {
+        val userId = currentUserId()
+        val detail = async { roomRepository.getRoomDetail(contract.roomId) }
+        val invoice = async { latestInvoiceOf(contract.id) }
+        val roommates = async { roommatesOf(contract.id, userId) }
+        val activeIssues = async { activeIssueCountOf(contract.roomId) }
+
+        val roomDetail = (detail.await() as? NetworkResult.Success)?.data?.data
+        val landlord = roomDetail?.landlord
+
+        MyRoomHubResponseDto(
+            room = RoomHubRoomDto(
+                id = contract.roomId,
+                name = contract.roomName.ifBlank { roomDetail?.name.orEmpty() },
+                area = roomDetail?.area,
+                rentPrice = contract.rentPrice.toLong(),
+                buildingId = roomDetail?.buildingId.orEmpty(),
+                buildingName = contract.buildingName.ifBlank { roomDetail?.buildingName.orEmpty() },
+                address = listOfNotNull(roomDetail?.address, roomDetail?.ward, roomDetail?.province)
+                    .filter { it.isNotBlank() }
+                    .joinToString(", "),
+                photoUrls = roomDetail?.photoUrls.orEmpty()
+            ),
+            landlord = landlord?.let {
+                RoomHubLandlordDto(id = it.id, name = it.name, phone = it.phone, avatarUrl = it.avatarUrl)
+            },
+            contract = RoomHubContractDto(
+                id = contract.id,
+                contractCode = contract.contractCode,
+                rentalType = contract.rentalType.orEmpty(),
+                startDate = contract.startDate,
+                endDate = contract.endDate,
+                status = contract.status
+            ),
+            currentInvoice = invoice.await(),
+            roommates = roommates.await(),
+            activeIssuesCount = activeIssues.await()
+        )
     }
 
     private suspend fun MyRoomHubItemDto.toHub(userId: String?): MyRoomHubResponseDto = coroutineScope {
@@ -80,7 +123,14 @@ class MyRoomHubLoader(
     private suspend fun latestInvoiceOf(contractId: String): RoomHubInvoiceDto? {
         val result = invoiceRepository.getMyInvoices(contractId = contractId, pageSize = INVOICE_PAGE_SIZE)
         if (result !is NetworkResult.Success) return null
-        return result.data.data.maxByOrNull { it.period }?.toHubInvoice()
+        val latest = result.data.data.maxByOrNull { it.period } ?: return null
+        val remaining = if (latest.invoiceStatus.equals("issued", ignoreCase = true)) {
+            val summary = paymentRepository.getInvoicePaymentSummary(latest.id)
+            (summary as? NetworkResult.Success)?.data?.data?.remainingAmount?.toLongOrNull() ?: 0L
+        } else {
+            0L
+        }
+        return latest.toHubInvoice(remaining)
     }
 
     private suspend fun roommatesOf(contractId: String, userId: String?): List<RoomHubRoommateDto> {
@@ -103,14 +153,14 @@ class MyRoomHubLoader(
         return result.data.data.count { it.status in OPEN_ISSUE_STATUSES }
     }
 
-    private fun InvoiceMyListResponseDto.toHubInvoice(): RoomHubInvoiceDto {
+    private fun InvoiceMyListResponseDto.toHubInvoice(remaining: Long): RoomHubInvoiceDto {
         return RoomHubInvoiceDto(
             id = id,
             code = code,
             period = period,
             totalAmount = totalAmountLong,
-            remainingAmount = remainingAmount,
-            dueDate = dueDate,
+            remainingAmount = remaining,
+            dueDate = "",
             invoiceStatus = invoiceStatus
         )
     }
@@ -131,6 +181,9 @@ class MyRoomHubLoader(
                 roomRepository = roomRepository,
                 invoiceRepository = TenantInvoiceRepositoryImpl(
                     NetworkClient.createService<InvoiceApiService>(tokenProvider = tokenProvider)
+                ),
+                paymentRepository = TenantPaymentRepositoryImpl(
+                    NetworkClient.createService<PaymentApiService>(tokenProvider = tokenProvider)
                 ),
                 contractRepository = TenantContractRepositoryImpl(
                     NetworkClient.createService<ContractApiService>(tokenProvider = tokenProvider)

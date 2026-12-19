@@ -5,6 +5,7 @@ import android.app.Dialog
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.rentify.app.core.ui.component.RentifyMessageBar
 import com.rentify.app.core.ui.component.RentifyMessageBar.Duration
 import com.rentify.app.core.ui.component.RentifyMessageBar.Type
@@ -34,6 +35,21 @@ fun Activity.showError(
     duration: Duration? = null,
     onAction: (() -> Unit)? = null
 ) = showMessage(message, Type.ERROR, actionText, duration, onAction)
+
+fun Activity.showErrorDialog(
+    message: String,
+    title: String = "Không thể thực hiện",
+    buttonText: String = "Đã hiểu",
+    onDismiss: (() -> Unit)? = null
+) {
+    if (isFinishing || isDestroyed) return
+    MaterialAlertDialogBuilder(this)
+        .setTitle(title)
+        .setMessage(message)
+        .setPositiveButton(buttonText) { dialog, _ -> dialog.dismiss() }
+        .setOnDismissListener { onDismiss?.invoke() }
+        .show()
+}
 
 fun Dialog.showMessage(
     message: String,

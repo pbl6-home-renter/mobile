@@ -14,6 +14,8 @@ import com.rentify.app.core.network.dto.contract.ContractMemberLeaveResponseDto
 import com.rentify.app.core.network.dto.contract.ContractMemberListResponseDto
 import com.rentify.app.core.network.dto.contract.ContractMyListResponseDto
 import com.rentify.app.core.network.dto.contract.ContractTemplateItemDto
+import com.rentify.app.core.network.dto.contract.ContractTenantDetailDto
+import com.rentify.app.core.network.dto.contract.ContractTenantListItemDto
 import com.rentify.app.core.network.dto.contract.ContractUpdateRequestDto
 import com.rentify.app.core.network.dto.contract.DepositSettlementRequestDto
 import com.rentify.app.core.network.dto.contract.DepositSettlementResponseDto
@@ -51,6 +53,20 @@ interface ContractApiService {
         @Query("pageSize") pageSize: Int = 50,
         @Query("format") format: String = "json"
     ): Response<ApiListResponse<ContractListResponseDto>>
+
+    @GET("contracts/tenants")
+    suspend fun getContractTenants(
+        @Query("filter[scope]") scope: String? = null,
+        @Query("sort") sort: String = "tenantName",
+        @Query("order") order: String = "asc",
+        @Query("pageNo") pageNo: Int = 1,
+        @Query("pageSize") pageSize: Int = 100
+    ): Response<ApiListResponse<ContractTenantListItemDto>>
+
+    @GET("contracts/tenants/{contractMemberId}")
+    suspend fun getContractTenantDetail(
+        @Path("contractMemberId") contractMemberId: String
+    ): Response<ApiSingleResponse<ContractTenantDetailDto>>
 
     @POST("contracts")
     suspend fun createContract(

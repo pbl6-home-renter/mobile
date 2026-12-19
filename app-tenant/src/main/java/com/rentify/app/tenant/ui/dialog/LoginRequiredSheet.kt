@@ -75,8 +75,8 @@ class LoginRequiredSheet : BottomSheetDialogFragment() {
         savedInstanceState: Bundle?
     ): View {
         val ctx = requireContext()
-        val fontRegular = ResourcesCompat.getFont(ctx, CoreUiR.font.plus_jakarta_sans)
-        val fontMedium = ResourcesCompat.getFont(ctx, CoreUiR.font.plus_jakarta_sans_medium)
+        val fontRegular = ResourcesCompat.getFont(ctx, CoreUiR.font.be_vietnam_pro)
+        val fontMedium = ResourcesCompat.getFont(ctx, CoreUiR.font.be_vietnam_pro_medium)
 
         val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL

@@ -8,8 +8,11 @@ import com.rentify.app.core.network.dto.notification.NotificationMarkReadRespons
 import com.rentify.app.core.network.dto.notification.NotificationPreferenceDetailResponseDto
 import com.rentify.app.core.network.dto.notification.NotificationPreferenceUpdateRequestDto
 import com.rentify.app.core.network.dto.notification.NotificationPreferenceUpdateResponseDto
+import com.rentify.app.core.network.dto.notification.PushDeviceRegisterRequestDto
+import com.rentify.app.core.network.dto.notification.PushDeviceRegisterResponseDto
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -40,4 +43,14 @@ interface NotificationApiService {
     suspend fun updateNotificationPreferences(
         @Body request: NotificationPreferenceUpdateRequestDto
     ): Response<ApiSingleResponse<NotificationPreferenceUpdateResponseDto>>
+
+    @POST("me/push-devices")
+    suspend fun registerPushDevice(
+        @Body request: PushDeviceRegisterRequestDto
+    ): Response<ApiSingleResponse<PushDeviceRegisterResponseDto>>
+
+    @DELETE("me/push-devices/{deviceId}")
+    suspend fun unregisterPushDevice(
+        @Path("deviceId") deviceId: String
+    ): Response<Unit>
 }

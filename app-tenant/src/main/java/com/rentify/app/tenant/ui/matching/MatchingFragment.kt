@@ -17,8 +17,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.core.ui.extension.showError
+import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.core.ui.R as CoreR
 import com.rentify.app.tenant.databinding.FragmentMatchingBinding
@@ -167,6 +169,7 @@ class MatchingFragment : BaseFragment<FragmentMatchingBinding>(FragmentMatchingB
             binding.edtSearchArea.text?.clear()
             viewModel.loadFeed(isRefresh = true, areaFilter = null)
         }
+        binding.edtSearchArea.enableClearFocusOnTouchOutside(binding.btnClearSearch)
     }
 
     private fun setupRefreshLayouts() {
@@ -193,12 +196,6 @@ class MatchingFragment : BaseFragment<FragmentMatchingBinding>(FragmentMatchingB
         binding.btnMyProfile.setOnSingleClickListener {
             startActivity(EditRoommateProfileActivity.createIntent(requireContext()))
         }
-
-        binding.btnGuestLogin.setOnSingleClickListener {
-            showLoginRequiredSheet(LoginFeature.ROOMMATE) {
-                listener?.onNavigateToLoginRequested()
-            }
-        }
     }
 
     private fun observeViewModel() {
@@ -206,14 +203,7 @@ class MatchingFragment : BaseFragment<FragmentMatchingBinding>(FragmentMatchingB
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.isLoggedIn.collect { loggedIn ->
-                        if (loggedIn == false) {
-                            binding.layoutGuest.isVisible = true
-                            binding.layoutExploreTab.isVisible = false
-                            binding.layoutRequestsTab.isVisible = false
-                            binding.tabLayoutMatching.isVisible = false
-                            binding.btnMyProfile.isVisible = false
-                        } else if (loggedIn == true) {
-                            binding.layoutGuest.isVisible = false
+                        if (loggedIn == true) {
                             binding.tabLayoutMatching.isVisible = true
                             binding.btnMyProfile.isVisible = true
                             if (binding.tabLayoutMatching.selectedTabPosition == 0) {
@@ -325,6 +315,7 @@ class MatchingFragment : BaseFragment<FragmentMatchingBinding>(FragmentMatchingB
                     viewModel.uiEvent.collect { event ->
                         when (event) {
                             is MatchingUiEvent.ShowToast -> showError(event.message)
+                            is MatchingUiEvent.ShowSuccess -> showSuccess(event.message)
                             is MatchingUiEvent.OpenChat -> {
                                 val intent = ChatDetailActivity.createIntent(
                                     context = requireContext(),

@@ -14,4 +14,6 @@ interface LandlordMediaRepository {
     ): NetworkResult<MediaCompleteUploadResponseDto>
 
     suspend fun getMediaDownloadUrl(mediaId: String): NetworkResult<String>
+
+    suspend fun deleteMedia(mediaId: String): NetworkResult<Unit>
 }

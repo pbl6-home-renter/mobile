@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_rounded_surface"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_ml">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/be_vietnam_pro_medium"
+            android:text="Tài khoản nhận tiền"
+            android:textColor="@color/rentify_text"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:text="Tiền thuê thu qua mã VietQR sẽ về tài khoản này. Hệ thống xác minh tài khoản trước khi kích hoạt và chỉ có một tài khoản hoạt động."
+            android:textColor="@color/rentify_text_secondary"
+            android:textSize="13sp" />
+
+        <com.rentify.app.core.ui.component.RentifyTextField
+            android:id="@+id/etReceivingBankCode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:imeOptions="actionNext"
+            android:inputType="textCapCharacters"
+            app:hint="Mã ngân hàng (VD: VCB, MB, TCB, ACB) *" />
+
+        <com.rentify.app.core.ui.component.RentifyTextField
+            android:id="@+id/etReceivingAccountNumber"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_smd"
+            android:imeOptions="actionDone"
+            android:inputType="number"
+            app:hint="Số tài khoản (6–20 chữ số) *" />
+
+        <TextView
+            android:id="@+id/tvReceivingAccountName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:textColor="@color/rentify_text_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveReceivingAccount"
+            style="@style/Widget.Rentify.PillButton"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="@dimen/spacing_ml"
+            android:text="Xác minh và kích hoạt" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

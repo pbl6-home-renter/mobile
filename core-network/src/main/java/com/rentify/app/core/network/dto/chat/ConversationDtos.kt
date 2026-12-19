@@ -55,7 +55,8 @@ data class ConversationMemberDto(
     @field:Json(name = "joinedAt") val joinedAt: String? = null,
     @field:Json(name = "leftAt") val leftAt: String? = null,
     @field:Json(name = "leftSequence") val leftSequence: String? = null,
-    @field:Json(name = "lastReadSequence") val lastReadSequence: String = "0"
+    @field:Json(name = "lastReadSequence") val lastReadSequence: String = "0",
+    @field:Json(name = "isLocked") val isLocked: Boolean = false
 )
 
 @JsonClass(generateAdapter = true)

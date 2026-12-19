@@ -1,20 +1,22 @@
 package com.rentify.app.landlord.ui.operations
 
+import com.rentify.app.core.ui.component.RentifyDropdownField
+import com.rentify.app.core.ui.component.RentifyTextField
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
 import androidx.activity.viewModels
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.rentify.app.core.network.dto.room.RoomMyListResponseDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
@@ -53,7 +55,12 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
 
-        binding.btnBack.setOnClickListener {
+        binding.layoutEmptyState.ivEmptyIcon.setImageResource(CoreUiR.drawable.ic_wrench_tool_regular)
+        binding.layoutEmptyState.tvEmptyTitle.setText(R.string.issue_empty_title)
+        binding.layoutEmptyState.tvEmptyMessage.isVisible = false
+        binding.layoutErrorState.btnRetry.setOnClickListener { loadIssues() }
+
+        binding.toolbar.setNavigationOnClickListener {
             finish()
         }
 
@@ -96,7 +103,8 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
 
     private fun loadIssues() {
         binding.progressBar.visibility = View.VISIBLE
-        binding.emptyStateView.visibility = View.GONE
+        binding.layoutEmptyState.root.isVisible = false
+        binding.layoutErrorState.root.isVisible = false
         issueViewModel.loadIssues(status = currentStatusFilter)
     }
 
@@ -105,13 +113,11 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
         val sheetView = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_create_issue, null)
         dialog.setContentView(sheetView)
 
-        val tilRoom = sheetView.findViewById<TextInputLayout>(R.id.tilIssueRoom)
-        val actvRoom = sheetView.findViewById<AutoCompleteTextView>(R.id.actvIssueRoom)
-        val tilTitle = sheetView.findViewById<TextInputLayout>(R.id.tilIssueTitle)
-        val etTitle = sheetView.findViewById<TextInputEditText>(R.id.etIssueTitle)
-        val actvCategory = sheetView.findViewById<AutoCompleteTextView>(R.id.actvIssueCategory)
-        val actvUrgency = sheetView.findViewById<AutoCompleteTextView>(R.id.actvIssueUrgency)
-        val etDescription = sheetView.findViewById<TextInputEditText>(R.id.etIssueDescription)
+        val actvRoom = sheetView.findViewById<RentifyDropdownField>(R.id.actvIssueRoom)
+        val etTitle = sheetView.findViewById<RentifyTextField>(R.id.etIssueTitle)
+        val actvCategory = sheetView.findViewById<RentifyDropdownField>(R.id.actvIssueCategory)
+        val actvUrgency = sheetView.findViewById<RentifyDropdownField>(R.id.actvIssueUrgency)
+        val etDescription = sheetView.findViewById<RentifyTextField>(R.id.etIssueDescription)
         val btnCancel = sheetView.findViewById<MaterialButton>(R.id.btnCancelCreateIssue)
         val btnSubmit = sheetView.findViewById<MaterialButton>(R.id.btnSubmitCreateIssue)
 
@@ -149,21 +155,19 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
         btnSubmit.setOnClickListener {
             val roomId = selectedRoomId
             if (roomId.isNullOrBlank()) {
-                tilRoom.error = "Vui lòng chọn phòng"
+                actvRoom.setError("Vui lòng chọn phòng")
                 return@setOnClickListener
-            } else {
-                tilRoom.error = null
             }
+            actvRoom.setError(null)
 
-            val title = etTitle.text?.toString()?.trim().orEmpty()
+            val title = etTitle.text.trim()
             if (title.isEmpty()) {
-                tilTitle.error = "Vui lòng nhập tiêu đề sự cố"
+                etTitle.setError("Vui lòng nhập tiêu đề sự cố")
                 return@setOnClickListener
-            } else {
-                tilTitle.error = null
             }
+            etTitle.setError(null)
 
-            val desc = etDescription.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val desc = etDescription.text.trim().takeIf { it.isNotEmpty() }
 
             issueViewModel.createIssue(
                 roomId = roomId,
@@ -176,6 +180,7 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     override fun observeData() {
@@ -194,20 +199,20 @@ class LandlordIssuesActivity : BaseActivity<ActivityLandlordIssuesBinding>(
 
                         when (state) {
                             is IssueListUiState.Success -> {
-                                if (state.issues.isEmpty()) {
-                                    binding.emptyStateView.visibility = View.VISIBLE
-                                    binding.rvIssues.visibility = View.GONE
-                                } else {
-                                    binding.emptyStateView.visibility = View.GONE
-                                    binding.rvIssues.visibility = View.VISIBLE
-                                    adapter.submitList(state.issues)
-                                }
+                                adapter.submitList(state.issues)
+                                binding.layoutErrorState.root.isVisible = false
+                                binding.layoutEmptyState.root.isVisible = state.issues.isEmpty()
+                                binding.rvIssues.isVisible = state.issues.isNotEmpty()
                             }
                             is IssueListUiState.Error -> {
-                                binding.emptyStateView.visibility = View.VISIBLE
-                                binding.rvIssues.visibility = View.GONE
-                                binding.tvEmptyMessage.text = state.message
-                                showError(state.message)
+                                if (adapter.itemCount == 0) {
+                                    binding.layoutEmptyState.root.isVisible = false
+                                    binding.rvIssues.isVisible = false
+                                    binding.layoutErrorState.tvErrorMessage.text = state.message
+                                    binding.layoutErrorState.root.isVisible = true
+                                } else {
+                                    showError(state.message)
+                                }
                             }
                             IssueListUiState.Loading -> {
                                 binding.progressBar.visibility = View.VISIBLE

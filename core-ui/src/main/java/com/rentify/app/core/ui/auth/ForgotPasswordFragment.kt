@@ -12,6 +12,7 @@ import com.rentify.app.core.network.client.NetworkClient
 import com.rentify.app.core.ui.R
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.databinding.FragmentForgotPasswordBinding
+import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.state.UiState
 
 class ForgotPasswordFragment : BaseFragment<FragmentForgotPasswordBinding>(FragmentForgotPasswordBinding::inflate) {
@@ -104,7 +105,12 @@ class ForgotPasswordFragment : BaseFragment<FragmentForgotPasswordBinding>(Fragm
                 }
                 is UiState.Error -> {
                     showLoadingState(false)
-                    showInlineError(state.message)
+                    if (viewModel.isNetworkError.value) {
+                        showError(state.message)
+                        viewModel.resetRequestState()
+                    } else {
+                        showInlineError(state.message)
+                    }
                 }
             }
         }

@@ -10,6 +10,7 @@ import com.rentify.app.core.network.dto.chat.ConversationMemberDto
 import com.rentify.app.core.network.dto.chat.ConversationMetadataUpdateResponseDto
 import com.rentify.app.core.network.dto.chat.MessageListResponseDto
 import com.rentify.app.core.network.dto.chat.MessageMarkReadResponseDto
+import com.rentify.app.core.network.dto.chat.MessageSearchResponseDto
 import com.rentify.app.core.network.dto.chat.MessageSendResponseDto
 import com.rentify.app.core.network.dto.user.UserDirectoryResponseDto
 
@@ -19,6 +20,11 @@ interface LandlordChatRepository {
         pageSize: Int = 50,
         kind: String? = null,
         q: String? = null
+    ): NetworkResult<ApiListResponse<ConversationListResponseDto>>
+
+    suspend fun findContextConversation(
+        contextType: String,
+        contextId: String
     ): NetworkResult<ApiListResponse<ConversationListResponseDto>>
 
     suspend fun createConversation(
@@ -49,6 +55,12 @@ interface LandlordChatRepository {
         userId: String
     ): NetworkResult<ApiSingleResponse<Any?>>
 
+    suspend fun updateMemberRole(
+        conversationId: String,
+        userId: String,
+        role: String
+    ): NetworkResult<ApiSingleResponse<Any?>>
+
     suspend fun leaveConversation(
         conversationId: String
     ): NetworkResult<ApiSingleResponse<Any?>>
@@ -65,6 +77,13 @@ interface LandlordChatRepository {
         pageSize: Int = 30,
         maxSequence: String? = null
     ): NetworkResult<ApiListResponse<MessageListResponseDto>>
+
+    suspend fun searchMessages(
+        conversationId: String,
+        q: String,
+        cursor: String? = null,
+        pageSize: Int = 20
+    ): NetworkResult<ApiListResponse<MessageSearchResponseDto>>
 
     suspend fun sendMessage(
         conversationId: String,

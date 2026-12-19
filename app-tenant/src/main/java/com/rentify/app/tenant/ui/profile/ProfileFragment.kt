@@ -1,5 +1,6 @@
 package com.rentify.app.tenant.ui.profile
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Context
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
@@ -78,7 +79,6 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
             binding.progressBar.isVisible = state.isLoading && !state.isRefreshing
 
             if (state.isLoggedIn) {
-                binding.layoutGuestMode.isVisible = false
                 binding.layoutLoggedInMode.isVisible = true
 
                 val profile = state.profile
@@ -92,8 +92,18 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
                 }
 
                 binding.tvAvatarLetter.text = (displayName.trim().firstOrNull() ?: 'U').uppercaseChar().toString()
+                val isLocked = profile?.status.equals("locked", ignoreCase = true)
+                binding.layoutAccountLockedBanner.isVisible = isLocked
+                binding.layoutAccountLockedBanner.setOnClickListener {
+                    startActivity(
+                        com.rentify.app.tenant.ui.moderation.TenantAccountLockedActivity.newIntent(
+                            requireContext(),
+                            email = profile?.email,
+                            phone = profile?.phone
+                        )
+                    )
+                }
             } else {
-                binding.layoutGuestMode.isVisible = false
                 binding.layoutLoggedInMode.isVisible = false
             }
         }
@@ -126,18 +136,6 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
             viewModel.loadUserProfile(isRefresh = true)
         }
 
-        binding.btnGuestLogin.setOnClickListener {
-            listener?.onNavigateToLoginRequested()
-        }
-
-        binding.btnGuestDevTweaks.setOnClickListener {
-            showDevTweaksDialog()
-        }
-
-        binding.btnGuestTerms.setOnClickListener {
-            showMessage("Điều khoản và chính sách đang được cập nhật")
-        }
-
         binding.btnTermsRow.setOnClickListener {
             showMessage("Điều khoản và chính sách đang được cập nhật")
         }
@@ -149,7 +147,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
 
         binding.btnNotifications.setOnClickListener {
-            showMessage("Cài đặt thông báo đang được hoàn thiện")
+            com.rentify.app.tenant.ui.notification.TenantNotificationsActivity.start(requireContext())
         }
 
         binding.btnQuickEditProfile.setOnClickListener {
@@ -210,6 +208,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
         editProfileDialog = dialog
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun showChangePasswordBottomSheet() {
@@ -231,6 +230,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
         changePasswordDialog = dialog
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     companion object {

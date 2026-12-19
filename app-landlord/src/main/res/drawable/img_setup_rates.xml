@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="84dp"
+    android:height="84dp"
+    android:viewportWidth="84"
+    android:viewportHeight="84">
+
+    <!-- Nền bo góc xanh nhạt -->
+    <path
+        android:fillColor="#EFF4FF"
+        android:pathData="M14,0 L70,0 A14,14 0 0,1 84,14 L84,70 A14,14 0 0,1 70,84 L14,84 A14,14 0 0,1 0,70 L0,14 A14,14 0 0,1 14,0 Z" />
+
+    <!-- Vòng sáng nhẹ phía sau -->
+    <path
+        android:fillColor="#E2ECFF"
+        android:pathData="M42,42m-28,0a28,28 0 1,1 56,0a28,28 0 1,1 -56,0" />
+
+    <!-- Thẻ hóa đơn phía sau -->
+    <path
+        android:fillColor="#BFDBFE"
+        android:pathData="M24,20 L52,20 A4,4 0 0,1 56,24 L56,42 L20,42 L20,24 A4,4 0 0,1 24,20 Z" />
+
+    <!-- Thẻ ví / bảng giá chính -->
+    <path
+        android:fillColor="#3978E8"
+        android:pathData="M20,29 L52,29 A6,6 0 0,1 58,35 L58,56 A6,6 0 0,1 52,62 L20,62 A6,6 0 0,1 14,56 L14,35 A6,6 0 0,1 20,29 Z" />
+
+    <!-- Tia sét (điện) -->
+    <path
+        android:fillColor="#93C5FD"
+        android:pathData="M34,37 L27,47 L33,47 L31,55 L40,44 L34,44 Z" />
+
+    <!-- Thẻ giọt nước nổi ở góc phải dưới -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,40 L64,40 A6,6 0 0,1 70,46 L70,60 A6,6 0 0,1 64,66 L48,66 A6,6 0 0,1 42,60 L42,46 A6,6 0 0,1 48,40 Z" />
+
+    <path
+        android:fillColor="#3978E8"
+        android:pathData="M56,46 C56,46 61.5,52.2 61.5,55.5 A5.5,5.5 0 0,1 50.5,55.5 C50.5,52.2 56,46 56,46 Z" />
+
+    <!-- Tia nhấn góc trên phải -->
+    <path
+        android:strokeColor="#3978E8"
+        android:strokeLineCap="round"
+        android:strokeWidth="2"
+        android:pathData="M56,16 L58,12 M62,19 L66,17 M63,25 L67,25" />
+</vector>

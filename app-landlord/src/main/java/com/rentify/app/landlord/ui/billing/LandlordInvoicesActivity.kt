@@ -1,17 +1,20 @@
 package com.rentify.app.landlord.ui.billing
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
+import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.showError
@@ -20,6 +23,7 @@ import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityLandlordInvoicesBinding
 import com.rentify.app.landlord.databinding.DialogGenerateInvoicesBinding
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import com.rentify.app.landlord.ui.property.BuildingListUiState
 import com.rentify.app.landlord.ui.property.BuildingViewModel
 import com.rentify.app.landlord.ui.property.BuildingViewModelFactory
@@ -50,25 +54,47 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
     override fun initView() {
         binding.rootLayout.applySystemBarsPadding(top = true, bottom = true)
 
-        binding.btnBack.setOnClickListener {
+        binding.layoutEmptyState.ivEmptyIcon.setImageResource(CoreUiR.drawable.ic_invoice_doc_regular)
+        binding.layoutEmptyState.tvEmptyTitle.setText(R.string.invoice_empty_title)
+        binding.layoutEmptyState.tvEmptyMessage.isVisible = false
+        binding.layoutErrorState.btnRetry.setOnClickListener { loadInvoices() }
+
+        binding.toolbar.setNavigationOnClickListener {
             finish()
         }
 
-        adapter = LandlordInvoiceAdapter { invoice ->
-            val intent = Intent(this, LandlordInvoiceDetailActivity::class.java).apply {
-                putExtra(LandlordInvoiceDetailActivity.EXTRA_INVOICE_ID, invoice.id)
+        adapter = LandlordInvoiceAdapter(
+            onItemClick = { invoice ->
+                val intent = Intent(this, LandlordInvoiceDetailActivity::class.java).apply {
+                    putExtra(LandlordInvoiceDetailActivity.EXTRA_INVOICE_ID, invoice.id)
+                }
+                startActivity(intent)
+            },
+            onQuickMarkPaidClick = { invoice ->
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Xác nhận thu đủ")
+                    .setMessage("Đánh dấu hóa đơn ${invoice.code.ifBlank { invoice.roomName }} đã thanh toán đủ?")
+                    .setPositiveButton("Xác nhận") { _, _ ->
+                        billingViewModel.markInvoicePaid(invoice.id, reloadListAfter = true)
+                    }
+                    .setNegativeButton("Hủy", null)
+                    .show()
             }
-            startActivity(intent)
-        }
+        )
 
         binding.rvInvoices.layoutManager = LinearLayoutManager(this)
         binding.rvInvoices.adapter = adapter
 
         binding.swipeRefresh.setOnRefreshListener {
             loadInvoices()
+            billingViewModel.loadReceiptsForReview()
         }
 
         setupFilterChips()
+
+        val isLocked = LandlordAccountLockState.isLocked
+        binding.btnGenerateInvoices.isVisible = !isLocked
+        binding.btnIssueAll.isVisible = !isLocked
 
         binding.btnGenerateInvoices.setOnClickListener {
             showGenerateInvoicesDialog()
@@ -78,8 +104,23 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
             issueAllPendingInvoices()
         }
 
+        binding.btnReviewReceipts.setOnClickListener {
+            val reviewItems = billingViewModel.reviewReceipts.value
+            val targetInvoices = allLoadedInvoices.filter { it.invoiceStatus.equals("issued", ignoreCase = true) }
+            InvoiceDialogsHelper.showReviewReceiptsBottomSheet(
+                context = this,
+                reviewItems = reviewItems,
+                targetInvoices = targetInvoices
+            ) { receiptId, invoiceId, reason ->
+                billingViewModel.allocateReceipt(receiptId, invoiceId, reason)
+            }
+        }
+
         buildingViewModel.loadBuildings(status = "approved")
         loadInvoices()
+        if (!isLocked) {
+            billingViewModel.loadReceiptsForReview()
+        }
     }
 
     private fun setupFilterChips() {
@@ -92,19 +133,37 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
             pList.add(fmt.format(c.time))
         }
         periodsList = pList
-        val periodLabels = listOf("Tất cả kỳ") + pList
-        binding.actvFilterInvoicePeriod.setAdapter(
-            ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, periodLabels)
-        )
-        binding.actvFilterInvoicePeriod.setText("Tất cả kỳ", false)
-        binding.actvFilterInvoicePeriod.setOnItemClickListener { _, _, position, _ ->
-            currentPeriodFilter = if (position == 0) null else periodsList.getOrNull(position - 1)
-            loadInvoices()
+        binding.tvFilterPeriodLabel.text = "Tất cả kỳ"
+
+        binding.btnFilterInvoicePeriod.setOnClickListener {
+            val labels = (listOf("Tất cả kỳ") + periodsList).toTypedArray()
+            val selectedIdx = if (currentPeriodFilter == null) 0 else (periodsList.indexOf(currentPeriodFilter) + 1).coerceAtLeast(0)
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Chọn kỳ hóa đơn")
+                .setSingleChoiceItems(labels, selectedIdx) { dialog, which ->
+                    currentPeriodFilter = if (which == 0) null else periodsList.getOrNull(which - 1)
+                    binding.tvFilterPeriodLabel.text = labels.getOrNull(which) ?: "Tất cả kỳ"
+                    dialog.dismiss()
+                    loadInvoices()
+                }
+                .setNegativeButton("Đóng", null)
+                .show()
         }
 
-        binding.actvFilterInvoiceBuilding.setOnItemClickListener { _, _, position, _ ->
-            currentBuildingFilter = if (position == 0) null else buildingsList.getOrNull(position - 1)?.id
-            loadInvoices()
+        binding.btnFilterInvoiceBuilding.setOnClickListener {
+            val labels = (listOf("Tất cả tòa nhà") + buildingsList.map { it.name }).toTypedArray()
+            val selectedIdx = if (currentBuildingFilter == null) 0 else (buildingsList.indexOfFirst { it.id == currentBuildingFilter } + 1).coerceAtLeast(0)
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Lọc theo tòa nhà")
+                .setSingleChoiceItems(labels, selectedIdx) { dialog, which ->
+                    val building = if (which == 0) null else buildingsList.getOrNull(which - 1)
+                    currentBuildingFilter = building?.id
+                    binding.tvFilterBuildingLabel.text = building?.name ?: "Tất cả tòa nhà"
+                    dialog.dismiss()
+                    loadInvoices()
+                }
+                .setNegativeButton("Đóng", null)
+                .show()
         }
 
         binding.chipGroupFilter.setOnCheckedStateChangeListener { _, checkedIds ->
@@ -122,7 +181,8 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
 
     private fun loadInvoices() {
         binding.progressBar.visibility = View.VISIBLE
-        binding.emptyStateView.visibility = View.GONE
+        binding.layoutEmptyState.root.isVisible = false
+        binding.layoutErrorState.root.isVisible = false
         billingViewModel.loadInvoices(
             status = currentStatusFilter,
             buildingId = currentBuildingFilter,
@@ -137,7 +197,7 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
             return
         }
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Phát hành hóa đơn")
             .setMessage("Bạn có chắc chắn muốn phát hành ${pendingInvoices.size} hóa đơn đang chờ?")
             .setPositiveButton("Phát hành") { _, _ ->
@@ -150,7 +210,7 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
     private fun showGenerateInvoicesDialog() {
         val dialogBinding = DialogGenerateInvoicesBinding.inflate(LayoutInflater.from(this))
         val currentPeriod = SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(Date())
-        dialogBinding.etDialogPeriod.setText(currentPeriod)
+        dialogBinding.etDialogPeriod.text = currentPeriod
 
         var selectedBuildingId: String? = null
         val buildingNames = buildingsList.map { it.name }
@@ -164,11 +224,11 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
             selectedBuildingId = buildingsList.getOrNull(position)?.id
         }
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Lập hóa đơn") { _, _ ->
                 val buildingId = selectedBuildingId
-                val period = dialogBinding.etDialogPeriod.text?.toString()?.trim() ?: ""
+                val period = dialogBinding.etDialogPeriod.text.trim()
 
                 if (buildingId.isNullOrBlank()) {
                     showMessage("Vui lòng chọn tòa nhà")
@@ -182,7 +242,7 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
                 billingViewModel.generateInvoices(buildingId = buildingId, period = period)
             }
             .setNegativeButton("Đóng", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     override fun observeData() {
@@ -192,14 +252,8 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
                     buildingViewModel.buildingListState.collect { state ->
                         if (state is BuildingListUiState.Success) {
                             buildingsList = state.buildings
-                            val labels = listOf("Tất cả tòa nhà") + buildingsList.map { it.name }
-                            binding.actvFilterInvoiceBuilding.setAdapter(
-                                ArrayAdapter(
-                                    this@LandlordInvoicesActivity,
-                                    android.R.layout.simple_dropdown_item_1line,
-                                    labels
-                                )
-                            )
+                            val matchedName = buildingsList.firstOrNull { it.id == currentBuildingFilter }?.name
+                            binding.tvFilterBuildingLabel.text = matchedName ?: "Tất cả tòa nhà"
                         }
                     }
                 }
@@ -213,28 +267,44 @@ class LandlordInvoicesActivity : BaseActivity<ActivityLandlordInvoicesBinding>(
                             is InvoicesUiState.Success -> {
                                 allLoadedInvoices = state.invoices
                                 val pendingCount = state.invoices.count { it.invoiceStatus == "pending" }
-                                binding.tvPendingCount.text = "Hóa đơn chờ phát hành: $pendingCount"
-                                binding.btnIssueAll.isEnabled = pendingCount > 0
-
-                                if (state.invoices.isEmpty()) {
-                                    binding.emptyStateView.visibility = View.VISIBLE
-                                    binding.rvInvoices.visibility = View.GONE
+                                binding.chipPending.text = if (pendingCount > 0) {
+                                    "Chờ phát hành ($pendingCount)"
                                 } else {
-                                    binding.emptyStateView.visibility = View.GONE
-                                    binding.rvInvoices.visibility = View.VISIBLE
-                                    adapter.submitList(state.invoices)
+                                    "Chờ phát hành"
                                 }
+                                binding.btnIssueAll.isVisible = pendingCount > 0
+                                binding.btnIssueAll.isEnabled = pendingCount > 0
+                                binding.batchActionBar.isVisible =
+                                    binding.btnReviewReceipts.isVisible || binding.btnIssueAll.isVisible
+
+                                adapter.submitList(state.invoices)
+                                binding.layoutErrorState.root.isVisible = false
+                                binding.layoutEmptyState.root.isVisible = state.invoices.isEmpty()
+                                binding.rvInvoices.isVisible = state.invoices.isNotEmpty()
                             }
                             is InvoicesUiState.Error -> {
-                                binding.emptyStateView.visibility = View.VISIBLE
-                                binding.rvInvoices.visibility = View.GONE
-                                binding.tvEmptyMessage.text = state.message
-                                showError(state.message)
+                                if (adapter.itemCount == 0) {
+                                    binding.layoutEmptyState.root.isVisible = false
+                                    binding.rvInvoices.isVisible = false
+                                    binding.layoutErrorState.tvErrorMessage.text = state.message
+                                    binding.layoutErrorState.root.isVisible = true
+                                } else {
+                                    showError(state.message)
+                                }
                             }
                             InvoicesUiState.Loading -> {
                                 binding.progressBar.visibility = View.VISIBLE
                             }
                         }
+                    }
+                }
+
+                launch {
+                    billingViewModel.reviewReceipts.collect { items ->
+                        binding.btnReviewReceipts.isVisible = !LandlordAccountLockState.isLocked && items.isNotEmpty()
+                        binding.btnReviewReceipts.text = "Tra soát (${items.size})"
+                        binding.batchActionBar.isVisible =
+                            binding.btnReviewReceipts.isVisible || binding.btnIssueAll.isVisible
                     }
                 }
 

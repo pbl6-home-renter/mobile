@@ -20,6 +20,7 @@ import com.rentify.app.core.network.dto.auth.AuthRegisterResponseDto
 import com.rentify.app.core.ui.R
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.databinding.FragmentRegisterBinding
+import com.rentify.app.core.ui.extension.showError
 import com.rentify.app.core.ui.state.UiState
 
 class RegisterFragment : BaseFragment<FragmentRegisterBinding>(FragmentRegisterBinding::inflate) {
@@ -250,7 +251,12 @@ class RegisterFragment : BaseFragment<FragmentRegisterBinding>(FragmentRegisterB
                 }
                 is UiState.Error -> {
                     showLoadingState(false)
-                    showInlineError(state.message)
+                    if (viewModel.isNetworkError.value) {
+                        showError(state.message)
+                        viewModel.resetState()
+                    } else {
+                        showInlineError(state.message)
+                    }
                 }
             }
         }

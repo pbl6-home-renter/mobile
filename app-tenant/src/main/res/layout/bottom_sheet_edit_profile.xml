@@ -10,7 +10,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Chỉnh sửa thông tin cá nhân"
         android:textColor="@color/rentify_text_primary"
         android:textSize="18sp"
@@ -20,7 +20,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_xs"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Cập nhật họ tên và số điện thoại liên hệ"
         android:textColor="@color/rentify_text_secondary"
         android:textSize="13sp" />
@@ -47,7 +47,7 @@
         android:layout_height="50dp"
         android:layout_marginTop="@dimen/spacing_ml"
         android:backgroundTint="@color/rentify_primary_gradient_start"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Lưu thay đổi"
         android:textColor="@color/rentify_on_primary"
         android:textSize="15sp"
@@ -60,7 +60,7 @@
         android:layout_width="match_parent"
         android:layout_height="44dp"
         android:layout_marginTop="@dimen/spacing_sm"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Hủy bỏ"
         android:textColor="@color/rentify_text_secondary"
         android:textSize="14sp" />

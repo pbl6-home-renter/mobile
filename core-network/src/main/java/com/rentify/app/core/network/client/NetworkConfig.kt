@@ -6,6 +6,6 @@ data class NetworkConfig(
     val readTimeoutSeconds: Long = 30L
 ) {
     companion object {
-        const val DEFAULT_BASE_URL = "http://3.26.114.197/api/v1/"
+        const val DEFAULT_BASE_URL = "http://3.27.238.7/api/v1/"
     }
 }

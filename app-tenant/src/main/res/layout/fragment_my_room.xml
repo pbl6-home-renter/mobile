@@ -11,68 +11,6 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- Guest State -->
-        <LinearLayout
-            android:id="@+id/layoutGuest"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="@dimen/spacing_xl"
-            android:visibility="gone"
-            tools:visibility="gone">
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                app:cardBackgroundColor="#102563EB"
-                app:cardCornerRadius="40dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/rentify_primary_gradient_start"
-                app:strokeWidth="1.5dp">
-
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_nav_my_room"
-                    app:tint="@color/rentify_primary_gradient_start" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_ml"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="Chưa đăng nhập"
-                android:textColor="@color/rentify_text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_sm"
-                android:gravity="center"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="Vui lòng đăng nhập để theo dõi hợp đồng, hóa đơn và yêu cầu sửa chữa phòng của bạn."
-                android:textColor="@color/rentify_text_secondary"
-                android:textSize="14sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGuestLogin"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginTop="@dimen/spacing_lg"
-                android:backgroundTint="@color/rentify_primary_gradient_start"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:paddingHorizontal="@dimen/spacing_28"
-                android:text="Đăng nhập ngay"
-                android:textColor="@color/rentify_on_primary"
-                android:textSize="14sp"
-                app:cornerRadius="12dp" />
-        </LinearLayout>
-
         <!-- No Room State -->
         <LinearLayout
             android:id="@+id/layoutNoRoom"
@@ -86,7 +24,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans_medium"
+                android:fontFamily="@font/be_vietnam_pro_medium"
                 android:paddingHorizontal="16dp"
                 android:paddingTop="22dp"
                 android:text="@string/my_rooms_title"
@@ -105,7 +43,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
                     android:text="@string/my_rooms_empty_active_title"
                     android:textColor="@color/rentify_text"
                     android:textSize="16sp" />
@@ -114,7 +52,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:gravity="center"
                     android:text="@string/my_rooms_empty_active_desc"
                     android:textColor="@color/rentify_text_muted"
@@ -177,7 +115,7 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentStart="true"
                             android:layout_centerVertical="true"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:text="@string/my_rooms_title"
                             android:textColor="@color/rentify_on_primary"
                             android:textSize="22sp" />
@@ -223,7 +161,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
-                                android:fontFamily="@font/plus_jakarta_sans_medium"
+                                android:fontFamily="@font/be_vietnam_pro_medium"
                                 android:maxLines="1"
                                 android:textColor="@color/rentify_on_primary"
                                 android:textSize="17sp"
@@ -236,7 +174,7 @@
                                 android:layout_marginTop="2dp"
                                 android:alpha="0.85"
                                 android:ellipsize="end"
-                                android:fontFamily="@font/plus_jakarta_sans"
+                                android:fontFamily="@font/be_vietnam_pro"
                                 android:maxLines="1"
                                 android:textColor="@color/rentify_on_primary"
                                 android:textSize="13sp"
@@ -280,7 +218,7 @@
                                     android:id="@+id/tvInvoicePeriod"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:fontFamily="@font/plus_jakarta_sans"
+                                    android:fontFamily="@font/be_vietnam_pro"
                                     android:textColor="@color/rentify_text_muted"
                                     android:textSize="12sp"
                                     tools:text="Hóa đơn tháng 10" />
@@ -290,7 +228,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_alignParentEnd="true"
-                                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                                    android:fontFamily="@font/be_vietnam_pro_medium"
                                     android:textColor="@color/rentify_warning_text"
                                     android:textSize="12sp"
                                     tools:text="Hạn 05/11" />
@@ -301,7 +239,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                                android:fontFamily="@font/be_vietnam_pro_semibold"
                                 android:textColor="@color/rentify_text"
                                 android:textSize="24sp"
                                 tools:text="3.850.000 đ" />
@@ -360,7 +298,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="10dp"
                                 android:layout_weight="1"
-                                android:fontFamily="@font/plus_jakarta_sans_medium"
+                                android:fontFamily="@font/be_vietnam_pro_medium"
                                 android:textColor="@color/rentify_teal"
                                 android:textSize="14sp"
                                 tools:text="Đã thanh toán hóa đơn tháng 10" />
@@ -413,7 +351,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="@string/my_room_action_contract"
                             android:textColor="@color/rentify_text_secondary"
                             android:textSize="14sp" />
@@ -450,7 +388,7 @@
                                 android:layout_height="16dp"
                                 android:layout_gravity="top|end"
                                 android:background="@drawable/bg_unread_badge"
-                                android:fontFamily="@font/plus_jakarta_sans_medium"
+                                android:fontFamily="@font/be_vietnam_pro_medium"
                                 android:gravity="center"
                                 android:minWidth="16dp"
                                 android:paddingHorizontal="4dp"
@@ -465,7 +403,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="@string/my_room_action_issues"
                             android:textColor="@color/rentify_text_secondary"
                             android:textSize="14sp" />
@@ -496,7 +434,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="@string/my_room_action_invoices"
                             android:textColor="@color/rentify_text_secondary"
                             android:textSize="14sp" />
@@ -508,7 +446,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
                     android:paddingHorizontal="16dp"
                     android:text="@string/my_room_people_title"
                     android:textColor="@color/rentify_text"
@@ -541,7 +479,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
-                            android:fontFamily="@font/plus_jakarta_sans_medium"
+                            android:fontFamily="@font/be_vietnam_pro_medium"
                             android:maxLines="1"
                             android:textColor="@color/rentify_text"
                             android:textSize="14sp"
@@ -551,7 +489,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:fontFamily="@font/plus_jakarta_sans"
+                            android:fontFamily="@font/be_vietnam_pro"
                             android:text="@string/my_room_role_landlord"
                             android:textColor="@color/rentify_text_muted"
                             android:textSize="12sp" />
@@ -614,7 +552,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
-                    android:fontFamily="@font/plus_jakarta_sans_medium"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
                     android:text="@string/my_rooms_title"
                     android:textColor="@color/rentify_text"
                     android:textSize="22sp" />
@@ -670,7 +608,7 @@
                         android:id="@+id/tvEmptyContractsTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/plus_jakarta_sans_medium"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
                         android:textColor="@color/rentify_text"
                         android:textSize="16sp"
                         tools:text="Bạn chưa thuê phòng nào" />
@@ -680,7 +618,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:fontFamily="@font/plus_jakarta_sans"
+                        android:fontFamily="@font/be_vietnam_pro"
                         android:gravity="center"
                         android:textColor="@color/rentify_text_muted"
                         android:textSize="13sp"

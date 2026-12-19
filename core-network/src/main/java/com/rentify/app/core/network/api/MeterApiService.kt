@@ -7,6 +7,7 @@ import com.rentify.app.core.network.dto.meter.BulkMeterReadingResponseDto
 import com.rentify.app.core.network.dto.meter.MeterReadingCreateRequestDto
 import com.rentify.app.core.network.dto.meter.MeterReadingEvidenceAttachRequestDto
 import com.rentify.app.core.network.dto.meter.MeterReadingListResponseDto
+import com.rentify.app.core.network.dto.meter.MeterReadingUpdateRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -40,6 +41,12 @@ interface MeterApiService {
     suspend fun attachEvidence(
         @Path("readingId") readingId: String,
         @Body request: MeterReadingEvidenceAttachRequestDto
+    ): Response<ApiSingleResponse<MeterReadingListResponseDto>>
+
+    @PATCH("meter-readings/{meterReadingId}")
+    suspend fun updateMeterReading(
+        @Path("meterReadingId") meterReadingId: String,
+        @Body request: MeterReadingUpdateRequestDto
     ): Response<ApiSingleResponse<MeterReadingListResponseDto>>
 }
 

@@ -11,6 +11,13 @@ interface TenantMediaRepository {
         contentType: String = "image/jpeg"
     ): NetworkResult<MediaCompleteUploadResponseDto>
 
+    suspend fun uploadIssuePhoto(
+        issueId: String,
+        fileBytes: ByteArray,
+        fileName: String = "issue_${System.currentTimeMillis()}.jpg",
+        contentType: String = "image/jpeg"
+    ): NetworkResult<MediaCompleteUploadResponseDto>
+
     suspend fun getMediaDownloadUrl(mediaId: String): NetworkResult<String>
 }
 

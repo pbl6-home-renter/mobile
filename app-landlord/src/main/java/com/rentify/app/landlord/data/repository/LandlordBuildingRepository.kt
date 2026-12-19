@@ -7,6 +7,8 @@ import com.rentify.app.core.network.dto.building.BuildingCreateRequestDto
 import com.rentify.app.core.network.dto.building.BuildingMyDetailResponseDto
 import com.rentify.app.core.network.dto.building.BuildingMyListResponseDto
 import com.rentify.app.core.network.dto.building.BuildingUpdateRequestDto
+import com.rentify.app.core.network.dto.building.BuildingValidateAddressRequestDto
+import com.rentify.app.core.network.dto.building.BuildingValidateAddressResponseDto
 import com.rentify.app.core.network.dto.building.BuildingVietQrConfigRequestDto
 import com.rentify.app.core.network.dto.building.BuildingVietQrConfigResponseDto
 
@@ -17,6 +19,10 @@ interface LandlordBuildingRepository {
         pageNo: Int = 1,
         pageSize: Int = 50
     ): NetworkResult<ApiListResponse<BuildingMyListResponseDto>>
+
+    suspend fun validateBuildingAddress(
+        request: BuildingValidateAddressRequestDto
+    ): NetworkResult<ApiSingleResponse<BuildingValidateAddressResponseDto>>
 
     suspend fun createBuilding(
         request: BuildingCreateRequestDto

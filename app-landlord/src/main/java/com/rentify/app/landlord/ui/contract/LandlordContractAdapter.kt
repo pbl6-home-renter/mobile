@@ -1,6 +1,5 @@
 package com.rentify.app.landlord.ui.contract
 
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -14,6 +13,7 @@ import com.rentify.app.core.ui.extension.toDisplayDate
 import com.rentify.app.landlord.R
 import java.text.NumberFormat
 import java.util.Locale
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordContractAdapter(
     private val onContractClick: (ContractListResponseDto) -> Unit
@@ -44,24 +44,30 @@ class LandlordContractAdapter(
             tvCode.text = item.contractCode.ifEmpty { "HĐ-${item.id.take(6)}" }
             tvRoomName.text = "Phòng ${item.roomName}"
 
-            val tenantName = item.tenantName ?: "Chưa rõ tên"
-            val tenantPhone = item.tenantPhone ?: "Chưa rõ SĐT"
-            tvTenantInfo.text = "Khách thuê: $tenantName • $tenantPhone"
+            val tenantName = item.tenantName?.takeIf { it.isNotBlank() } ?: "Chưa có khách thuê"
+            tvTenantInfo.text = tenantName
 
             val priceFormatted = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).format(item.rentPrice.toLong())
-            val depositFormatted = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).format(item.depositAmount.toLong())
-            tvPrice.text = "$priceFormatted đ/tháng • Cọc: $depositFormatted đ"
+            tvPrice.text = "$priceFormatted đ/tháng"
 
             tvDuration.text = "${item.startDate.toDisplayDate()} → ${item.endDate.toDisplayDate()}"
 
-            val (badgeText, textColor, bgColor) = when (item.status.lowercase()) {
-                "active" -> Triple("Đang hiệu lực", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-                "signed" -> Triple("Đã ký", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-                "draft" -> Triple("Nháp", Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
-                "suspended" -> Triple("Tạm dừng", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-                "expired" -> Triple("Hết hạn", Color.parseColor("#7C3AED"), Color.parseColor("#F3E8FF"))
-                "terminated" -> Triple("Đã thanh lý", Color.parseColor("#DC2626"), Color.parseColor("#FEE2E2"))
-                else -> Triple(item.status, Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+            val (badgeText, textColor, bgColor) = when {
+                ContractUiHelper.isContractOverdue(item.status, item.endDate) ->
+                    Triple("Quá hạn", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
+                item.status.equals("active", ignoreCase = true) ->
+                    Triple("Đang hiệu lực", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
+                item.status.equals("signed", ignoreCase = true) ->
+                    Triple("Đã ký", StatusPalette.infoText(itemView.context), StatusPalette.infoBg(itemView.context))
+                item.status.equals("draft", ignoreCase = true) ->
+                    Triple("Nháp", StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
+                item.status.equals("suspended", ignoreCase = true) ->
+                    Triple("Tạm dừng", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
+                item.status.equals("expired", ignoreCase = true) ->
+                    Triple("Hết hạn", StatusPalette.purpleText(itemView.context), StatusPalette.purpleBg(itemView.context))
+                item.status.equals("terminated", ignoreCase = true) ->
+                    Triple("Đã chấm dứt", StatusPalette.dangerText(itemView.context), StatusPalette.dangerBg(itemView.context))
+                else -> Triple(item.status, StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
             }
 
             tvStatusBadge.text = badgeText

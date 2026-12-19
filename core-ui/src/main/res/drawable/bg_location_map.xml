@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="128dp"
+    android:viewportWidth="240"
+    android:viewportHeight="128">
+
+    <path
+        android:fillColor="@color/rentify_location_map_bg"
+        android:pathData="M0,0 L240,0 L240,128 L0,128 Z" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,38 L240,38"
+        android:strokeColor="@color/rentify_surface"
+        android:strokeWidth="10" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,96 L240,96"
+        android:strokeColor="@color/rentify_surface"
+        android:strokeWidth="10" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M70,0 L70,128"
+        android:strokeColor="@color/rentify_surface"
+        android:strokeWidth="10" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M176,0 L176,128"
+        android:strokeColor="@color/rentify_surface"
+        android:strokeWidth="10" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M-10,66 C50,42 120,96 250,58"
+        android:strokeColor="@color/rentify_location_map_river"
+        android:strokeWidth="6" />
+</vector>

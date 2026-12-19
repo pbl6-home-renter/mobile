@@ -10,6 +10,7 @@ import com.rentify.app.core.network.dto.meter.BulkMeterReadingResponseDto
 import com.rentify.app.core.network.dto.meter.MeterReadingCreateRequestDto
 import com.rentify.app.core.network.dto.meter.MeterReadingEvidenceAttachRequestDto
 import com.rentify.app.core.network.dto.meter.MeterReadingListResponseDto
+import com.rentify.app.core.network.dto.meter.MeterReadingUpdateRequestDto
 
 class LandlordMeterRepositoryImpl(
     private val meterApiService: MeterApiService
@@ -57,6 +58,22 @@ class LandlordMeterRepositoryImpl(
             meterApiService.attachEvidence(
                 readingId = readingId,
                 request = MeterReadingEvidenceAttachRequestDto(evidenceMediaIds = evidenceMediaIds)
+            )
+        }
+    }
+
+    override suspend fun updateMeterReading(
+        meterReadingId: String,
+        currentReading: String?,
+        evidenceMediaId: String?
+    ): NetworkResult<ApiSingleResponse<MeterReadingListResponseDto>> {
+        return safeApiCall {
+            meterApiService.updateMeterReading(
+                meterReadingId = meterReadingId,
+                request = MeterReadingUpdateRequestDto(
+                    currentReading = currentReading,
+                    evidenceMediaId = evidenceMediaId
+                )
             )
         }
     }

@@ -17,10 +17,12 @@ import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.core.ui.extension.showError
+import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.view.RentifyAvatarView
 import com.rentify.app.tenant.R
 import com.rentify.app.tenant.databinding.ActivityChatDetailBinding
 import com.rentify.app.tenant.ui.chat.group.GroupInfoBottomSheetDialog
+import com.rentify.app.tenant.ui.moderation.TenantReportUserBottomSheetHelper
 import kotlinx.coroutines.launch
 
 class ChatDetailActivity : BaseActivity<ActivityChatDetailBinding>(ActivityChatDetailBinding::inflate),
@@ -178,6 +180,10 @@ class ChatDetailActivity : BaseActivity<ActivityChatDetailBinding>(ActivityChatD
             finish()
         }
 
+        binding.btnReportUser.setOnClickListener {
+            openReportUserFlow()
+        }
+
         if (isGroupChat) {
             binding.ivHeaderChevronRight.isVisible = true
             binding.layoutHeaderCenter.isClickable = true
@@ -202,6 +208,50 @@ class ChatDetailActivity : BaseActivity<ActivityChatDetailBinding>(ActivityChatD
         }
 
         updateHeaderUi()
+    }
+
+    private fun openReportUserFlow() {
+        val currentUserId = viewModel.currentUserId.value
+        val otherMembers = viewModel.members.value.filter { m ->
+            m.participantType.equals("user", ignoreCase = true) &&
+                !m.userId.isNullOrBlank() &&
+                (currentUserId.isNullOrBlank() || m.userId != currentUserId)
+        }
+        val convId = viewModel.conversationId.takeIf { it.isNotBlank() }
+
+        fun showSheet(userId: String, name: String?) {
+            TenantReportUserBottomSheetHelper.show(
+                context = this,
+                lifecycleOwner = this,
+                reportedUserId = userId,
+                targetName = name,
+                contextType = if (convId != null) "conversation" else null,
+                contextId = convId,
+                onSuccess = { msg -> showSuccess(msg) },
+                onError = { err -> showError(err) }
+            )
+        }
+
+        when {
+            otherMembers.size == 1 -> {
+                val target = otherMembers.first()
+                showSheet(target.userId!!, target.displayName)
+            }
+            otherMembers.size > 1 -> {
+                val names = otherMembers.map { it.displayName?.ifBlank { "Thành viên" } ?: "Thành viên" }.toTypedArray()
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle("Chọn người dùng muốn báo cáo")
+                    .setItems(names) { _, idx ->
+                        val target = otherMembers[idx]
+                        showSheet(target.userId!!, target.displayName)
+                    }
+                    .show()
+            }
+            !recipientUserId.isNullOrBlank() -> {
+                showSheet(recipientUserId!!, binding.txtHeaderTitle.text?.toString())
+            }
+            else -> showError("Không tìm thấy người dùng để báo cáo")
+        }
     }
 
     private fun updateHeaderUi() {

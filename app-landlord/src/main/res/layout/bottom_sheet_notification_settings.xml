@@ -17,7 +17,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:text="Cài đặt thông báo đẩy"
         android:textColor="@color/rentify_text_primary"
         android:textSize="18sp"
@@ -27,8 +27,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_2xs"
-        android:fontFamily="@font/plus_jakarta_sans"
-        android:text="Tùy chỉnh nhận thông báo đẩy (Push) theo từng nhóm sự kiện. Tắt thông báo đẩy không làm ẩn thông báo trong hộp thư."
+        android:fontFamily="@font/be_vietnam_pro"
+        android:text="Chọn loại thông báo đẩy bạn muốn nhận."
         android:textColor="@color/rentify_text_secondary"
         android:textSize="13sp" />
 
@@ -39,9 +39,9 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_md"
         android:checked="true"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:paddingVertical="@dimen/spacing_xs"
-        android:text="Tin nhắn &amp; Trò chuyện (Chat)"
+        android:text="Tin nhắn &amp; Trò chuyện"
         android:textColor="@color/rentify_text_primary"
         android:textSize="14sp" />
 
@@ -56,9 +56,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:checked="true"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:paddingVertical="@dimen/spacing_xs"
-        android:text="Hóa đơn &amp; Thanh toán (Invoice)"
+        android:text="Hóa đơn &amp; Thanh toán"
         android:textColor="@color/rentify_text_primary"
         android:textSize="14sp" />
 
@@ -73,9 +73,26 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:checked="true"
-        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFamily="@font/be_vietnam_pro"
         android:paddingVertical="@dimen/spacing_xs"
-        android:text="Sự cố &amp; Bảo trì (Issue)"
+        android:text="Sự cố &amp; Bảo trì"
+        android:textColor="@color/rentify_text_primary"
+        android:textSize="14sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/rentify_divider" />
+
+    <!-- System Preference -->
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchPrefSystem"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:fontFamily="@font/be_vietnam_pro"
+        android:paddingVertical="@dimen/spacing_xs"
+        android:text="Hệ thống &amp; Tài khoản"
         android:textColor="@color/rentify_text_primary"
         android:textSize="14sp" />
 

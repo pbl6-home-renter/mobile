@@ -14,10 +14,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.chat.ConversationListResponseDto
 import com.rentify.app.core.ui.R as CoreUiR
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import com.rentify.app.core.ui.extension.showMessage
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.tenant.R
@@ -29,8 +31,6 @@ import com.rentify.app.tenant.ui.dialog.showLoginRequiredSheet
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.text.Normalizer
-import java.util.Locale
 
 class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::inflate) {
 
@@ -41,7 +41,6 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
     private enum class ConversationFilter {
         ALL,
         UNREAD,
-        LANDLORD,
         GROUP
     }
 
@@ -59,7 +58,6 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
 
     private var allConversations: List<ConversationListResponseDto> = emptyList()
     private var selectedFilter: ConversationFilter = ConversationFilter.ALL
-    private var searchQuery: String = ""
     private var searchDebounceJob: Job? = null
 
     private val skeletonPulseAnimation by lazy {
@@ -86,30 +84,15 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
         setupRecyclerView()
         setupSwipeRefresh()
         setupSearchBox()
+        binding.edtSearch.enableClearFocusOnTouchOutside()
         setupFilterChips()
         setupErrorState()
-        setupGuestView()
         setupCreateGroupButton()
     }
 
     override fun observeData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    viewModel.isLoggedIn.collect { loggedIn ->
-                        binding.layoutGuest.isVisible = !loggedIn
-                        binding.swipeRefreshLayout.isVisible = loggedIn
-                        binding.btnCreateGroup.isVisible = loggedIn
-                        binding.layoutSearchContainer.isVisible = loggedIn
-                        binding.scrollFilterChips.isVisible = loggedIn
-                        if (!loggedIn) {
-                            stopSkeletonLoading()
-                            binding.layoutEmptyState.root.isVisible = false
-                            binding.layoutErrorState.root.isVisible = false
-                        }
-                    }
-                }
-
                 launch {
                     viewModel.currentUserId.collect { userId ->
                         conversationAdapter.currentUserId = userId
@@ -125,6 +108,16 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
                 launch {
                     viewModel.conversationsState.collect { state ->
                         handleConversationsState(state)
+                    }
+                }
+
+                launch {
+                    viewModel.unreadConversationsCount.collect { unreadConvCount ->
+                        binding.chipFilterUnread.text = if (unreadConvCount > 0) {
+                            "Chưa đọc $unreadConvCount"
+                        } else {
+                            "Chưa đọc"
+                        }
                     }
                 }
             }
@@ -150,6 +143,19 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
             if (itemDecorationCount == 0) {
                 addItemDecoration(ConversationDividerItemDecoration(requireContext()))
             }
+            addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    super.onScrolled(recyclerView, dx, dy)
+                    if (dy <= 0) return
+                    val lm = recyclerView.layoutManager as? LinearLayoutManager ?: return
+                    val visibleCount = lm.childCount
+                    val totalCount = lm.itemCount
+                    val firstVisible = lm.findFirstVisibleItemPosition()
+                    if (firstVisible >= 0 && (visibleCount + firstVisible) >= totalCount - 3) {
+                        viewModel.loadNextPage()
+                    }
+                }
+            })
         }
     }
 
@@ -161,16 +167,11 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
 
     private fun setupSearchBox() {
         binding.edtSearch.doAfterTextChanged { editable ->
-            val raw = editable?.toString()?.trim().orEmpty()
+            val raw = editable?.toString().orEmpty()
             searchDebounceJob?.cancel()
             searchDebounceJob = viewLifecycleOwner.lifecycleScope.launch {
                 delay(300L)
-                if (searchQuery != raw) {
-                    searchQuery = raw
-                    if (viewModel.conversationsState.value is UiState.Success) {
-                        applyFiltersAndRender()
-                    }
-                }
+                viewModel.updateSearchQuery(raw)
             }
         }
     }
@@ -182,9 +183,6 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
         binding.chipFilterUnread.setOnClickListener {
             selectFilter(ConversationFilter.UNREAD)
         }
-        binding.chipFilterLandlord.setOnClickListener {
-            selectFilter(ConversationFilter.LANDLORD)
-        }
         binding.chipFilterGroup.setOnClickListener {
             selectFilter(ConversationFilter.GROUP)
         }
@@ -193,17 +191,22 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
 
     private fun selectFilter(filter: ConversationFilter) {
         if (selectedFilter == filter) return
+        val previousKind = if (selectedFilter == ConversationFilter.GROUP) "group" else null
         selectedFilter = filter
         updateFilterChipsAppearance()
-        if (viewModel.conversationsState.value is UiState.Success) {
+
+        val nextKind = if (filter == ConversationFilter.GROUP) "group" else null
+        if (previousKind != nextKind) {
+            viewModel.updateKindFilter(nextKind)
+        } else if (viewModel.conversationsState.value is UiState.Success) {
             applyFiltersAndRender()
         }
     }
 
     private fun updateFilterChipsAppearance() {
         val context = requireContext()
-        val fontRegular = ResourcesCompat.getFont(context, CoreUiR.font.plus_jakarta_sans)
-        val fontMedium = ResourcesCompat.getFont(context, CoreUiR.font.plus_jakarta_sans_medium)
+        val fontRegular = ResourcesCompat.getFont(context, CoreUiR.font.be_vietnam_pro)
+        val fontMedium = ResourcesCompat.getFont(context, CoreUiR.font.be_vietnam_pro_medium)
         val colorSelectedText = ContextCompat.getColor(context, CoreUiR.color.rentify_text)
         val colorNormalText = ContextCompat.getColor(context, CoreUiR.color.rentify_text_secondary)
 
@@ -218,17 +221,7 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
 
         styleChip(binding.chipFilterAll, selectedFilter == ConversationFilter.ALL)
         styleChip(binding.chipFilterUnread, selectedFilter == ConversationFilter.UNREAD)
-        styleChip(binding.chipFilterLandlord, selectedFilter == ConversationFilter.LANDLORD)
         styleChip(binding.chipFilterGroup, selectedFilter == ConversationFilter.GROUP)
-    }
-
-    private fun updateUnreadChipLabel(conversations: List<ConversationListResponseDto>) {
-        val unreadConvCount = conversations.count { it.unreadCount > 0 }
-        binding.chipFilterUnread.text = if (unreadConvCount > 0) {
-            "Chưa đọc $unreadConvCount"
-        } else {
-            "Chưa đọc"
-        }
     }
 
     private fun setupErrorState() {
@@ -237,18 +230,14 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
         }
     }
 
-    private fun setupGuestView() {
-        binding.btnLogin.setOnClickListener {
-            showLoginRequiredSheet(LoginFeature.MESSAGES) {
-                listener?.onNavigateToLoginRequested()
-            }
-        }
-    }
-
     private fun setupCreateGroupButton() {
         binding.btnCreateGroup.setOnClickListener {
             if (viewModel.isLoggedIn.value) {
-                CreateGroupChatDialogFragment.newInstance().show(childFragmentManager, "CreateGroupChatDialog")
+                CreateGroupChatDialogFragment.newInstance().apply {
+                    onGroupCreated = {
+                        viewModel.checkAuthAndLoad(isRefresh = true)
+                    }
+                }.show(childFragmentManager, "CreateGroupChatDialog")
             } else {
                 showMessage("Vui lòng đăng nhập để tạo nhóm trò chuyện")
             }
@@ -267,7 +256,6 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
                 stopSkeletonLoading()
                 binding.layoutErrorState.root.isVisible = false
                 allConversations = state.data
-                updateUnreadChipLabel(allConversations)
                 applyFiltersAndRender()
             }
             is UiState.Error -> {
@@ -287,24 +275,12 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
     }
 
     private fun applyFiltersAndRender() {
-        val normalizedQuery = normalizeForSearch(searchQuery)
-        val hasActiveFilterOrQuery = selectedFilter != ConversationFilter.ALL || normalizedQuery.isNotEmpty()
+        val hasActiveFilterOrQuery = selectedFilter != ConversationFilter.ALL || viewModel.hasActiveServerFilterOrQuery()
 
-        val filtered = allConversations.filter { conv ->
-            val matchesChip = when (selectedFilter) {
-                ConversationFilter.ALL -> true
-                ConversationFilter.UNREAD -> conv.unreadCount > 0
-                ConversationFilter.GROUP -> conv.kind.equals("group", ignoreCase = true)
-                ConversationFilter.LANDLORD -> false
-            }
-            if (!matchesChip) return@filter false
-
-            if (normalizedQuery.isEmpty()) return@filter true
-
-            val nameCandidate = conv.displayName ?: conv.title ?: ""
-            val lastMsgCandidate = conv.lastMessage?.contentPreview ?: ""
-            normalizeForSearch(nameCandidate).contains(normalizedQuery) ||
-                normalizeForSearch(lastMsgCandidate).contains(normalizedQuery)
+        val filtered = if (selectedFilter == ConversationFilter.UNREAD) {
+            allConversations.filter { it.unreadCount > 0 }
+        } else {
+            allConversations
         }
 
         conversationAdapter.submitList(filtered)
@@ -325,14 +301,6 @@ class ChatFragment : BaseFragment<FragmentChatBinding>(FragmentChatBinding::infl
             binding.rvConversations.isVisible = true
             binding.layoutEmptyState.root.isVisible = false
         }
-    }
-
-    private fun normalizeForSearch(input: String): String {
-        if (input.isBlank()) return ""
-        val decomposed = Normalizer.normalize(input.lowercase(Locale.ROOT), Normalizer.Form.NFD)
-        return decomposed
-            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
-            .replace('đ', 'd')
     }
 
     private fun startSkeletonLoading() {

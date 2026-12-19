@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/spacing_smd"
-    app:cardBackgroundColor="@color/rentify_soft_surface"
-    app:cardCornerRadius="@dimen/radius_md"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/rentify_surface"
+    app:cardCornerRadius="14dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/rentify_divider"
+    app:strokeColor="#E2E8F0"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_smd">
+        android:padding="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -27,160 +28,265 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:text="Dịch vụ #1"
+                android:fontFamily="@font/be_vietnam_pro_semibold"
                 android:textColor="@color/rentify_text_primary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="14sp"
+                tools:text="Điện" />
+
+            <TextView
+                android:id="@+id/tvElectricityStaticMode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_badge_pill"
+                android:backgroundTint="#EFF6FF"
+                android:fontFamily="@font/be_vietnam_pro_medium"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="Theo chỉ số (kWh)"
+                android:textColor="#3978E8"
+                android:textSize="11sp"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRemoveRateBlock"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro_medium"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
-                android:paddingHorizontal="@dimen/spacing_sm"
+                android:paddingHorizontal="8dp"
                 android:text="Xóa"
                 android:textColor="@color/rentify_error"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textSize="12sp" />
         </LinearLayout>
 
+        <!-- Chế độ chỉ xem cho giá bậc thang (tiered) -->
         <LinearLayout
+            android:id="@+id/layoutReadOnlyTiered"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
-            android:orientation="horizontal">
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_rounded_surface"
+            android:backgroundTint="#F8FAFC"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilServiceType"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/spacing_xs"
-                android:layout_weight="1"
-                android:hint="Loại dịch vụ *"
-                app:boxBackgroundColor="@color/rentify_surface"
-                app:boxCornerRadiusBottomEnd="10dp"
-                app:boxCornerRadiusBottomStart="10dp"
-                app:boxCornerRadiusTopEnd="10dp"
-                app:boxCornerRadiusTopStart="10dp">
-
-                <AutoCompleteTextView
-                    android:id="@+id/actvServiceType"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:inputType="none"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="13sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilServiceName"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_xs"
-                android:layout_weight="1"
-                android:hint="Tên hiển thị *"
-                app:boxBackgroundColor="@color/rentify_surface"
-                app:boxCornerRadiusBottomEnd="10dp"
-                app:boxCornerRadiusBottomStart="10dp"
-                app:boxCornerRadiusTopEnd="10dp"
-                app:boxCornerRadiusTopStart="10dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etServiceName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:inputType="textCapSentences"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="13sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_sm"
-            android:orientation="horizontal">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilRateKind"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/spacing_xs"
-                android:layout_weight="1"
-                android:hint="Cách tính *"
-                app:boxBackgroundColor="@color/rentify_surface"
-                app:boxCornerRadiusBottomEnd="10dp"
-                app:boxCornerRadiusBottomStart="10dp"
-                app:boxCornerRadiusTopEnd="10dp"
-                app:boxCornerRadiusTopStart="10dp">
-
-                <AutoCompleteTextView
-                    android:id="@+id/actvRateKind"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:inputType="none"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="13sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilBillingUnit"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_xs"
-                android:layout_weight="1"
-                android:hint="Đơn vị tính *"
-                app:boxBackgroundColor="@color/rentify_surface"
-                app:boxCornerRadiusBottomEnd="10dp"
-                app:boxCornerRadiusBottomStart="10dp"
-                app:boxCornerRadiusTopEnd="10dp"
-                app:boxCornerRadiusTopStart="10dp">
-
-                <AutoCompleteTextView
-                    android:id="@+id/actvBillingUnit"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
-                    android:inputType="none"
-                    android:textColor="@color/rentify_text_primary"
-                    android:textSize="13sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilUnitPrice"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_sm"
-            android:hint="Đơn giá (VNĐ) *"
-            app:boxBackgroundColor="@color/rentify_surface"
-            app:boxCornerRadiusBottomEnd="10dp"
-            app:boxCornerRadiusBottomStart="10dp"
-            app:boxCornerRadiusTopEnd="10dp"
-            app:boxCornerRadiusTopStart="10dp">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etUnitPrice"
+            <TextView
+                android:id="@+id/tvReadOnlyTierNotice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
-                android:inputType="number"
-                android:textColor="@color/rentify_text_primary"
-                android:textSize="13sp" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:fontFamily="@font/be_vietnam_pro_medium"
+                android:text="Đang dùng giá bậc thang (chỉnh sửa trên Web)"
+                android:textColor="#3978E8"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvReadOnlyTierSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/be_vietnam_pro"
+                android:textColor="@color/rentify_text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Nhóm trường nhập liệu chuẩn -->
+        <LinearLayout
+            android:id="@+id/layoutEditableFields"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Segmented control 2 nút cho Điện -->
+            <LinearLayout
+                android:id="@+id/layoutElectricityModeGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_rounded_surface"
+                android:backgroundTint="#F1F5F9"
+                android:orientation="horizontal"
+                android:padding="4dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/btnElectricityFlat"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_white"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:gravity="center"
+                    android:text="Đồng giá"
+                    android:textColor="#3978E8"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/btnElectricityTiered"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:gravity="center"
+                    android:text="Bậc thang"
+                    android:textColor="@color/rentify_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Segmented control 2 nút cho Nước -->
+            <LinearLayout
+                android:id="@+id/layoutWaterModeGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_rounded_surface"
+                android:backgroundTint="#F1F5F9"
+                android:orientation="horizontal"
+                android:padding="4dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/btnWaterMetered"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_white"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:gravity="center"
+                    android:text="Theo đồng hồ"
+                    android:textColor="#3978E8"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/btnWaterPerHead"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:gravity="center"
+                    android:text="Theo người"
+                    android:textColor="@color/rentify_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/btnWaterPerRoom"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:gravity="center"
+                    android:text="Theo phòng"
+                    android:textColor="@color/rentify_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.rentify.app.core.ui.component.RentifyDropdownField
+                android:id="@+id/actvServiceType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:hint="Loại dịch vụ" />
+
+            <com.rentify.app.core.ui.component.RentifyTextField
+                android:id="@+id/etServiceName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:imeOptions="actionNext"
+                android:inputType="textCapSentences"
+                app:hint="Tên hiển thị" />
+
+            <com.rentify.app.core.ui.component.RentifyDropdownField
+                android:id="@+id/actvRateKind"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:hint="Cách tính" />
+
+            <com.rentify.app.core.ui.component.RentifyDropdownField
+                android:id="@+id/actvBillingUnit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:hint="Đơn vị tính" />
+
+            <FrameLayout
+                android:id="@+id/layoutUnitPriceField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp">
+
+                <com.rentify.app.core.ui.component.RentifyTextField
+                    android:id="@+id/etUnitPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    android:inputType="number"
+                    app:hint="Đơn giá" />
+
+                <TextView
+                    android:id="@+id/tvUnitPriceSuffix"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|top"
+                    android:layout_marginTop="29dp"
+                    android:layout_marginEnd="14dp"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:textColor="@color/rentify_text_muted"
+                    android:textSize="13sp"
+                    tools:text="đ / kWh" />
+            </FrameLayout>
+
+            <!-- Danh sách bậc thang cho Điện -->
+            <LinearLayout
+                android:id="@+id/layoutElectricityTierSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/layoutElectricityTierRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAddElectricityTier"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="+ Thêm bậc"
+                    android:textColor="#3978E8"
+                    android:textSize="12sp"
+                    app:backgroundTint="#F8FAFC"
+                    app:cornerRadius="20dp"
+                    app:strokeColor="#CBD5E1"
+                    app:strokeWidth="1dp" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

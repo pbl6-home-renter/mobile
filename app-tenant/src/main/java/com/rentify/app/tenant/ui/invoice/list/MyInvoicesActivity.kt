@@ -8,7 +8,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.tabs.TabLayout
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.R as CoreR
@@ -24,13 +23,11 @@ class MyInvoicesActivity : BaseActivity<ActivityMyInvoicesBinding>(ActivityMyInv
     }
 
     private lateinit var invoicesAdapter: MyInvoicesAdapter
-    private lateinit var paymentsAdapter: PaymentHistoryAdapter
 
     override fun initView() {
         binding.root.applySystemBarsPadding(top = true, bottom = true)
 
         setupToolbar()
-        setupTabs()
         setupChips()
         setupRecyclerViews()
         setupSwipeRefresh()
@@ -43,23 +40,11 @@ class MyInvoicesActivity : BaseActivity<ActivityMyInvoicesBinding>(ActivityMyInv
         }
     }
 
-    private fun setupTabs() {
-        binding.tabLayoutInvoices.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab?) {
-                viewModel.selectTab(tab?.position ?: 0)
-            }
-
-            override fun onTabUnselected(tab: TabLayout.Tab?) {}
-            override fun onTabReselected(tab: TabLayout.Tab?) {}
-        })
-    }
-
     private fun setupChips() {
         binding.chipGroupStatus.setOnCheckedStateChangeListener { _, checkedIds ->
             val filter = when (checkedIds.firstOrNull()) {
                 binding.chipStatusUnpaid.id -> InvoiceFilterStatus.UNPAID
                 binding.chipStatusPaid.id -> InvoiceFilterStatus.PAID
-                binding.chipStatusOverdue.id -> InvoiceFilterStatus.OVERDUE
                 else -> InvoiceFilterStatus.ALL
             }
             viewModel.setFilter(filter)
@@ -75,12 +60,6 @@ class MyInvoicesActivity : BaseActivity<ActivityMyInvoicesBinding>(ActivityMyInv
         binding.rvInvoices.apply {
             layoutManager = LinearLayoutManager(this@MyInvoicesActivity)
             adapter = invoicesAdapter
-        }
-
-        paymentsAdapter = PaymentHistoryAdapter()
-        binding.rvPayments.apply {
-            layoutManager = LinearLayoutManager(this@MyInvoicesActivity)
-            adapter = paymentsAdapter
         }
     }
 
@@ -105,27 +84,10 @@ class MyInvoicesActivity : BaseActivity<ActivityMyInvoicesBinding>(ActivityMyInv
                         showError(error)
                     }
 
-                    // Tab visibility
-                    val isTabInvoices = state.selectedTab == 0
-                    binding.layoutChipsContainer.isVisible = isTabInvoices
-
-                    if (isTabInvoices) {
-                        binding.rvPayments.isVisible = false
-                        binding.layoutEmptyPayments.isVisible = false
-
-                        val hasInvoices = state.displayedInvoices.isNotEmpty()
-                        binding.rvInvoices.isVisible = hasInvoices
-                        binding.layoutEmptyInvoices.isVisible = !hasInvoices
-                        invoicesAdapter.submitList(state.displayedInvoices)
-                    } else {
-                        binding.rvInvoices.isVisible = false
-                        binding.layoutEmptyInvoices.isVisible = false
-
-                        val hasPayments = state.payments.isNotEmpty()
-                        binding.rvPayments.isVisible = hasPayments
-                        binding.layoutEmptyPayments.isVisible = !hasPayments
-                        paymentsAdapter.submitList(state.payments)
-                    }
+                    val hasInvoices = state.displayedInvoices.isNotEmpty()
+                    binding.rvInvoices.isVisible = hasInvoices
+                    binding.layoutEmptyInvoices.isVisible = !hasInvoices
+                    invoicesAdapter.submitList(state.displayedInvoices)
                 }
             }
         }

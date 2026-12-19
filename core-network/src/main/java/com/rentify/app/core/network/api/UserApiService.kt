@@ -35,4 +35,11 @@ interface UserApiService {
         @Query("pageNo") pageNo: Int = 1,
         @Query("pageSize") pageSize: Int = 20
     ): Response<ApiListResponse<UserDirectoryResponseDto>>
+
+    @GET("users/contacts")
+    suspend fun getUsersContacts(
+        @Query("q") q: String? = null,
+        @Query("pageNo") pageNo: Int = 1,
+        @Query("pageSize") pageSize: Int = 20
+    ): Response<ApiListResponse<UserDirectoryResponseDto>>
 }

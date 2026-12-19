@@ -1,6 +1,5 @@
 package com.rentify.app.landlord.ui.property
 
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -15,6 +14,7 @@ import com.rentify.app.core.network.dto.room.RoomMyListResponseDto
 import com.rentify.app.landlord.R
 import java.text.NumberFormat
 import java.util.Locale
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordRoomAdapter(
     private val onRoomClick: (RoomMyListResponseDto) -> Unit,
@@ -58,9 +58,9 @@ class LandlordRoomAdapter(
             tvRoomPrice.text = "$formattedPrice đ/tháng"
 
             val (badgeText, textColor, bgColor) = when (item.status.lowercase()) {
-                "occupied" -> Triple("Đang thuê", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-                "maintenance" -> Triple("Bảo trì", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-                else -> Triple("Trống", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
+                "occupied" -> Triple("Đang thuê", StatusPalette.infoText(itemView.context), StatusPalette.infoBg(itemView.context))
+                "maintenance" -> Triple("Bảo trì", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
+                else -> Triple("Trống", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
             }
 
             tvStatusBadge.text = badgeText
@@ -80,7 +80,7 @@ class LandlordRoomAdapter(
 
             if (item.activeIssuesCount > 0) {
                 layoutActiveIssues.visibility = View.VISIBLE
-                tvActiveIssues.text = "⚠️ Có ${item.activeIssuesCount} sự cố chưa xử lý"
+                tvActiveIssues.text = "Có ${item.activeIssuesCount} sự cố chưa xử lý"
             } else {
                 layoutActiveIssues.visibility = View.GONE
             }

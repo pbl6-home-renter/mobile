@@ -2,17 +2,28 @@ package com.rentify.app.landlord.ui.main
 
 import android.content.Context
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.rentify.app.core.data.local.datastore.TokenDataStore
+import com.rentify.app.core.data.repository.user.UserRepositoryImpl
+import com.rentify.app.core.network.adapter.NetworkResult
+import com.rentify.app.core.network.api.UserApiService
+import com.rentify.app.core.network.client.NetworkClient
 import com.rentify.app.core.ui.base.BaseFragment
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
+import com.rentify.app.core.ui.push.NotificationPermissionRequester
 import com.rentify.app.core.ui.R as CoreR
 import com.rentify.app.core.ui.view.RentifyFloatingBottomBar
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.FragmentLandlordMainBinding
 import com.rentify.app.landlord.ui.chat.LandlordChatFragment
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
 import com.rentify.app.landlord.ui.dashboard.DashboardFragment
 import com.rentify.app.landlord.ui.operations.OperationsHubFragment
 import com.rentify.app.landlord.ui.profile.LandlordProfileFragment
 import com.rentify.app.landlord.ui.property.PropertiesFragment
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 class LandlordMainFragment : BaseFragment<FragmentLandlordMainBinding>(FragmentLandlordMainBinding::inflate),
     DashboardFragment.DashboardListener,
@@ -41,9 +52,26 @@ class LandlordMainFragment : BaseFragment<FragmentLandlordMainBinding>(FragmentL
         listener = null
     }
 
+    private val notificationPermissionRequester = NotificationPermissionRequester(this)
+
     override fun initView() {
         binding.root.applySystemBarsPadding(top = false, bottom = true)
         setupBottomNavigation()
+        notificationPermissionRequester.askOnce()
+        syncCurrentUserLockState()
+    }
+
+    private fun syncCurrentUserLockState() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val tokenDataStore = TokenDataStore(requireContext().applicationContext)
+            val userApi = NetworkClient.createService<UserApiService>(
+                tokenProvider = { runBlocking { tokenDataStore.accessToken.first() } }
+            )
+            val result = UserRepositoryImpl(userApi).getCurrentUser()
+            if (result is NetworkResult.Success) {
+                result.data.data?.let { LandlordAccountLockState.updateFromUser(it) }
+            }
+        }
     }
 
     private fun setupBottomNavigation() {

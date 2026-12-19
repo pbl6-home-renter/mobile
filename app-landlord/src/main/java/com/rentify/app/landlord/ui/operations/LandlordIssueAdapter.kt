@@ -1,6 +1,5 @@
 package com.rentify.app.landlord.ui.operations
 
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -10,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rentify.app.core.network.dto.issue.IssueReportListResponseDto
 import com.rentify.app.core.ui.R as CoreR
 import com.rentify.app.landlord.databinding.ItemLandlordIssueBinding
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordIssueAdapter(
     private val onItemClick: (IssueReportListResponseDto) -> Unit
@@ -59,11 +59,11 @@ class LandlordIssueAdapter(
 
             // Urgency badge
             val (urgencyText, uTextColor, uBgColor) = when (item.urgency.uppercase()) {
-                "EMERGENCY" -> Triple("● Khẩn cấp", Color.parseColor("#DC2626"), Color.parseColor("#FEE2E2"))
-                "HIGH" -> Triple("● Cao", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-                "MEDIUM" -> Triple("● Trung bình", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-                "LOW" -> Triple("● Thấp", Color.parseColor("#059669"), Color.parseColor("#D1FAE5"))
-                else -> Triple("● ${item.urgency}", Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+                "EMERGENCY" -> Triple("● Khẩn cấp", StatusPalette.dangerText(itemView.context), StatusPalette.dangerBg(itemView.context))
+                "HIGH" -> Triple("● Cao", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
+                "MEDIUM" -> Triple("● Trung bình", StatusPalette.infoText(itemView.context), StatusPalette.infoBg(itemView.context))
+                "LOW" -> Triple("● Thấp", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
+                else -> Triple("● ${item.urgency}", StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
             }
             binding.tvUrgencyBadge.text = urgencyText
             binding.tvUrgencyBadge.setTextColor(uTextColor)
@@ -74,11 +74,11 @@ class LandlordIssueAdapter(
 
             // Status badge
             val (statusText, sTextColor, sBgColor) = when (item.status.lowercase()) {
-                "open" -> Triple("Mới gửi", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-                "in_progress" -> Triple("Đang xử lý", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-                "resolved" -> Triple("Đã giải quyết", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-                "cancelled" -> Triple("Đã hủy", Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
-                else -> Triple(item.status, Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+                "open" -> Triple("Mới gửi", StatusPalette.warningText(itemView.context), StatusPalette.warningBg(itemView.context))
+                "in_progress" -> Triple("Đang xử lý", StatusPalette.infoText(itemView.context), StatusPalette.infoBg(itemView.context))
+                "resolved" -> Triple("Đã giải quyết", StatusPalette.successText(itemView.context), StatusPalette.successBg(itemView.context))
+                "cancelled" -> Triple("Đã hủy", StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
+                else -> Triple(item.status, StatusPalette.neutralText(itemView.context), StatusPalette.neutralBg(itemView.context))
             }
             binding.tvStatusBadge.text = statusText
             binding.tvStatusBadge.setTextColor(sTextColor)

@@ -1,17 +1,20 @@
 package com.rentify.app.landlord.ui.property
 
-import android.app.AlertDialog
+import com.rentify.app.core.ui.component.RentifyDropdownField
+import com.rentify.app.core.ui.component.RentifyTextField
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.text.InputFilter
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -26,12 +29,11 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.rentify.app.core.network.client.NetworkConfig
 import com.rentify.app.core.network.dto.billing.BillingSettingResponseDto
 import com.rentify.app.core.network.dto.billing.RateItemDto
 import com.rentify.app.core.network.dto.room.RoomAmenitiesDto
+import com.rentify.app.core.network.dto.room.RoomContractSummaryDto
 import com.rentify.app.core.network.dto.room.RoomDetailResponseDto
 import com.rentify.app.core.network.dto.room.RoomMemberDto
 import com.rentify.app.core.network.dto.room.RoomUpdateRequestDto
@@ -44,10 +46,18 @@ import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.view.RentifyAvatarView
 import com.rentify.app.landlord.R
 import com.rentify.app.landlord.databinding.ActivityLandlordRoomDetailBinding
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
+import com.rentify.app.landlord.ui.contract.ContractListUiState
+import com.rentify.app.landlord.ui.contract.ContractMembersUiState
+import com.rentify.app.landlord.ui.contract.ContractViewModel
+import com.rentify.app.landlord.ui.contract.ContractViewModelFactory
+import com.rentify.app.landlord.ui.contract.CreateContractActivity
 import com.rentify.app.landlord.ui.contract.LandlordContractDetailActivity
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.rentify.app.landlord.ui.common.MoneyInputHelper
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBinding>(
     ActivityLandlordRoomDetailBinding::inflate
@@ -56,14 +66,19 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         RoomViewModelFactory(this)
     }
 
+    private val contractViewModel: ContractViewModel by viewModels {
+        ContractViewModelFactory(this)
+    }
+
     private var roomId: String = ""
     private var currentRoom: RoomDetailResponseDto? = null
     private var hasMutated: Boolean = false
+    private var isRoomProfileExpanded: Boolean? = null
 
     private val genderPolicyOptions = listOf(
-        "Tất cả (Không giới hạn)" to "any",
-        "Nam" to "male",
-        "Nữ" to "female"
+        "Nam & Nữ" to "any",
+        "Chỉ Nam" to "male",
+        "Chỉ Nữ" to "female"
     )
 
     private val pickRoomPhotoLauncher = registerForActivityResult(
@@ -71,6 +86,32 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
     ) { uri: Uri? ->
         if (uri != null && roomId.isNotEmpty()) {
             uploadSelectedPhoto(uri)
+        }
+    }
+
+    private val createContractLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK && roomId.isNotEmpty()) {
+            hasMutated = true
+            setResult(RESULT_OK)
+            viewModel.loadRoomDetail(roomId)
+        }
+    }
+
+    private val ratePolicyLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val room = currentRoom ?: return@registerForActivityResult
+        when (val parsed = RatePolicyActivity.parseResult(result.data)) {
+            is RatePolicyActivity.Result.Save -> {
+                viewModel.saveRoomRatePolicies(roomId, room.buildingId, parsed.rates)
+            }
+            is RatePolicyActivity.Result.InheritBuilding -> {
+                viewModel.inheritBuildingRatePolicies(roomId, room.buildingId)
+            }
+            null -> Unit
         }
     }
 
@@ -113,6 +154,27 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
             pickRoomPhotoLauncher.launch("image/*")
         }
 
+        binding.btnCreateContractFromRoom.setOnClickListener {
+            val room = currentRoom ?: return@setOnClickListener
+            if (LandlordAccountLockState.isLocked) {
+                showError("Tài khoản đang bị khóa, không thể tạo hợp đồng")
+                return@setOnClickListener
+            }
+            createContractLauncher.launch(
+                CreateContractActivity.newIntent(
+                    context = this,
+                    buildingId = room.buildingId,
+                    roomId = room.id
+                )
+            )
+        }
+
+        binding.layoutRoomProfileHeader.setOnClickListener {
+            val next = !(isRoomProfileExpanded ?: true)
+            isRoomProfileExpanded = next
+            applyRoomProfileExpanded(next)
+        }
+
         binding.btnConfigRoomRates.setOnClickListener {
             val room = currentRoom ?: return@setOnClickListener
             val roomPolicy = viewModel.roomRatePolicyState.value
@@ -123,16 +185,14 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
                 bldPolicy != null && bldPolicy.rates.isNotEmpty() -> bldPolicy.rates
                 else -> emptyList()
             }
-            PolicySettingBottomSheetHelper.showRatePoliciesSheet(
-                context = this,
-                initialRates = initialRates,
-                canInheritBuilding = hasCustomActive,
-                onInheritBuilding = {
-                    viewModel.inheritBuildingRatePolicies(roomId, room.buildingId)
-                },
-                onSave = { rates ->
-                    viewModel.saveRoomRatePolicies(roomId, room.buildingId, rates)
-                }
+            ratePolicyLauncher.launch(
+                RatePolicyActivity.newIntent(
+                    context = this,
+                    title = "Biểu giá dịch vụ phòng",
+                    subtitle = "Thiết lập giá điện, nước và dịch vụ áp dụng riêng cho phòng này.",
+                    initialRates = initialRates,
+                    canInheritBuilding = hasCustomActive
+                )
             )
         }
 
@@ -159,6 +219,49 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
     }
 
     override fun observeData() {
+        contractViewModel.contractListState.collectWhenStarted { state ->
+            val room = currentRoom ?: return@collectWhenStarted
+            if (room.currentContract?.id?.isNotBlank() == true) return@collectWhenStarted
+            if (state is ContractListUiState.Success) {
+                val activeContract = state.contracts.firstOrNull { it.roomId == room.id }
+                    ?: state.contracts.firstOrNull()
+                if (activeContract != null) {
+                    bindContractSection(
+                        RoomContractSummaryDto(
+                            id = activeContract.id,
+                            contractCode = activeContract.contractCode,
+                            startDate = activeContract.startDate,
+                            endDate = activeContract.endDate,
+                            status = activeContract.status
+                        ),
+                        room
+                    )
+                    if (room.currentMembers.isEmpty()) {
+                        contractViewModel.loadContractMembers(activeContract.id)
+                    }
+                }
+            }
+        }
+
+        contractViewModel.contractMembersState.collectWhenStarted { state ->
+            val room = currentRoom ?: return@collectWhenStarted
+            if (room.currentMembers.isNotEmpty()) return@collectWhenStarted
+            if (state is ContractMembersUiState.Success) {
+                val activeMembers = state.members
+                    .filter { it.status.equals("active", ignoreCase = true) }
+                    .map { m ->
+                        RoomMemberDto(
+                            id = m.id,
+                            name = m.tenantName.orEmpty(),
+                            phone = m.tenantPhone,
+                            avatarUrl = null,
+                            isRepresentative = false
+                        )
+                    }
+                bindCurrentMembers(activeMembers)
+            }
+        }
+
         viewModel.roomDetailState.collectWhenStarted { state ->
             binding.swipeRefresh.isRefreshing = false
             when (state) {
@@ -228,13 +331,13 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
     }
 
     private fun bindRoomDetail(room: RoomDetailResponseDto) {
-        binding.toolbar.title = room.name.ifBlank { "Chi tiết Phòng" }
+        binding.toolbar.title = "Chi tiết phòng"
         binding.tvRoomDetailName.text = room.name.ifBlank { "Phòng trọ" }
 
         val floorStr = room.floorNumber?.takeIf { it > 0 }?.let { "Tầng $it" } ?: "Chưa rõ tầng"
         val areaStr = room.area?.takeIf { it.isNotBlank() }?.let { "$it m²" } ?: "Chưa rõ DT"
         val buildingPart = room.buildingName.takeIf { it.isNotBlank() }
-        binding.tvRoomDetailSubtitle.text = listOfNotNull(buildingPart, floorStr, areaStr).joinToString(" • ")
+        binding.tvRoomDetailSubtitle.text = listOfNotNull(buildingPart, floorStr).joinToString(" - ")
 
         val fullAddr = listOfNotNull(room.address, room.ward, room.province)
             .map { it.trim() }
@@ -248,11 +351,11 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         }
 
         val (badgeText, textColor, bgColor) = when (room.status.lowercase(Locale.ROOT)) {
-            "occupied" -> Triple("Đang thuê", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-            "maintenance" -> Triple("Đang bảo trì", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "cleaning" -> Triple("Đang dọn dẹp", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "pending_cleanup" -> Triple("Chờ dọn dẹp", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            else -> Triple("Phòng trống", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
+            "occupied" -> Triple("Đang thuê", StatusPalette.infoText(this@LandlordRoomDetailActivity), StatusPalette.infoBg(this@LandlordRoomDetailActivity))
+            "maintenance" -> Triple("Đang bảo trì", StatusPalette.warningText(this@LandlordRoomDetailActivity), StatusPalette.warningBg(this@LandlordRoomDetailActivity))
+            "cleaning" -> Triple("Đang dọn dẹp", StatusPalette.warningText(this@LandlordRoomDetailActivity), StatusPalette.warningBg(this@LandlordRoomDetailActivity))
+            "pending_cleanup" -> Triple("Chờ dọn dẹp", StatusPalette.warningText(this@LandlordRoomDetailActivity), StatusPalette.warningBg(this@LandlordRoomDetailActivity))
+            else -> Triple("Phòng trống", StatusPalette.successText(this@LandlordRoomDetailActivity), StatusPalette.successBg(this@LandlordRoomDetailActivity))
         }
 
         binding.tvRoomDetailStatusBadge.text = badgeText
@@ -268,24 +371,38 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
             View.GONE
         }
 
+        val isOccupied = room.status.equals("occupied", ignoreCase = true)
+        binding.btnDeleteRoom.visibility = if (isOccupied) View.GONE else View.VISIBLE
+
+        if (isRoomProfileExpanded == null) {
+            isRoomProfileExpanded = !isOccupied
+        }
+        applyRoomProfileExpanded(isRoomProfileExpanded == true)
+
         // 2. Photos
-        bindRoomPhotos(room.photoUrls)
+        bindRoomPhotos(room.photoUrls, room.photoMediaIds)
 
         // 3. Technical Specs & Price
         val numberFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
-        binding.tvSpecRentPrice.text = "${numberFormat.format(room.rentPrice)} đ"
+        binding.tvSpecRentPrice.text = "${numberFormat.format(room.rentPrice)} đ/tháng"
         binding.tvSpecDepositAmount.text = "${numberFormat.format(room.depositAmount)} đ"
         binding.tvSpecArea.text = areaStr
-        binding.tvSpecFloor.text = floorStr
         binding.tvSpecMaxOccupancy.text = when {
             room.maxOccupancy == null -> "Không giới hạn"
             room.maxOccupancy!! <= 0 -> "Không giới hạn"
             else -> "${room.maxOccupancy} người"
         }
         binding.tvSpecGenderPolicy.text = when (room.genderPolicy?.lowercase(Locale.ROOT)) {
-            "male" -> "Nam"
-            "female" -> "Nữ"
-            else -> "Tất cả (Không giới hạn)"
+            "male" -> "Chỉ Nam"
+            "female" -> "Chỉ Nữ"
+            else -> "Nam & Nữ"
+        }
+        val cleanDescription = room.description?.trim().orEmpty()
+        if (cleanDescription.isNotEmpty()) {
+            binding.layoutRoomDescriptionSection.visibility = View.VISIBLE
+            binding.tvRoomDescription.text = cleanDescription
+        } else {
+            binding.layoutRoomDescriptionSection.visibility = View.GONE
         }
 
         bindRoomAmenities(room.amenities)
@@ -294,36 +411,11 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
 
         // 4. Contract & Members
         val contract = room.currentContract
-        if (contract != null && contract.id.isNotBlank()) {
-            binding.layoutActiveContractContent.visibility = View.VISIBLE
-            binding.tvNoActiveContract.visibility = View.GONE
-            binding.tvContractCode.text = contract.contractCode?.takeIf { it.isNotBlank() } ?: "HĐ-${contract.id.take(6).uppercase()}"
-
-            val (cStatusText, cTextColor, cBgColor) = when (contract.status?.lowercase(Locale.ROOT)) {
-                "active" -> Triple("Đang hiệu lực", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-                "draft" -> Triple("Bản nháp", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-                else -> Triple(contract.status ?: "Đang hiệu lực", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-            }
-            binding.tvContractStatusBadge.text = cStatusText
-            binding.tvContractStatusBadge.setTextColor(cTextColor)
-            binding.tvContractStatusBadge.background = GradientDrawable().apply {
-                setColor(cBgColor)
-                cornerRadius = 12f
-            }
-
-            val start = contract.startDate?.take(10) ?: "---"
-            val end = contract.endDate?.take(10) ?: "---"
-            binding.tvContractDuration.text = "Thời hạn thuê: $start → $end"
-
-            binding.cardContractSummaryBox.setOnClickListener {
-                val intent = LandlordContractDetailActivity.newIntent(this, contract.id, room.name)
-                startActivity(intent)
-            }
-
-            bindCurrentMembers(room.currentMembers)
-        } else {
-            binding.layoutActiveContractContent.visibility = View.GONE
-            binding.tvNoActiveContract.visibility = View.VISIBLE
+        bindContractSection(contract, room)
+        if ((contract == null || contract.id.isBlank()) &&
+            (room.status.equals("occupied", ignoreCase = true) || room.status.equals("rented", ignoreCase = true))
+        ) {
+            contractViewModel.loadContracts(status = "active", roomId = room.id)
         }
 
         // 5. Meter Readings
@@ -340,90 +432,40 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         }
     }
 
+    private fun applyRoomProfileExpanded(expanded: Boolean) {
+        binding.layoutRoomProfileContent.visibility = if (expanded) View.VISIBLE else View.GONE
+        binding.ivRoomProfileChevron.rotation = if (expanded) 180f else 0f
+    }
+
     private fun refreshRoomRatesUi() {
         val roomPolicy = viewModel.roomRatePolicyState.value
-        val bldPolicy = viewModel.buildingRatePolicyState.value
         val isCustom = roomPolicy?.isActive == true
-        binding.tvRoomRateScopeBadge.text = if (isCustom) "Biểu giá riêng" else "Kế thừa tòa nhà"
-
-        val rates = when {
-            isCustom -> roomPolicy?.rates.orEmpty()
-            bldPolicy != null -> bldPolicy.rates
-            else -> emptyList()
-        }
-
-        binding.layoutRoomRatesList.removeAllViews()
-        val density = resources.displayMetrics.density
-        val padV = (4f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
-
-        if (rates.isNotEmpty()) {
-            binding.tvRoomNoRatesNote.visibility = View.GONE
-            for (rate in rates) {
-                val tv = TextView(this).apply {
-                    text = "• ${PolicySettingBottomSheetHelper.formatRateSummary(rate)}"
-                    setTextColor(ContextCompat.getColor(this@LandlordRoomDetailActivity, CoreUiR.color.rentify_text_primary))
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                    typeface = fontRegular
-                    setPadding(0, padV, 0, padV)
-                }
-                binding.layoutRoomRatesList.addView(tv)
-            }
+        if (isCustom) {
+            binding.tvRoomRateScopeBadge.text = "Riêng phòng này"
+            binding.tvRoomRateScopeBadge.setBackgroundResource(R.drawable.bg_tag_active)
+            binding.tvRoomRateScopeBadge.setTextColor(android.graphics.Color.WHITE)
         } else {
-            val summary = currentRoom?.effectiveRatePolicySummary
-            val elec = summary?.electricity?.takeIf { it.isNotBlank() }
-            val water = summary?.water?.takeIf { it.isNotBlank() }
-            if (elec != null || water != null) {
-                binding.tvRoomNoRatesNote.visibility = View.GONE
-                if (elec != null) {
-                    val tvE = TextView(this).apply {
-                        text = "• Điện: $elec"
-                        setTextColor(ContextCompat.getColor(this@LandlordRoomDetailActivity, CoreUiR.color.rentify_text_primary))
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                        typeface = fontRegular
-                        setPadding(0, padV, 0, padV)
-                    }
-                    binding.layoutRoomRatesList.addView(tvE)
-                }
-                if (water != null) {
-                    val tvW = TextView(this).apply {
-                        text = "• Nước: $water"
-                        setTextColor(ContextCompat.getColor(this@LandlordRoomDetailActivity, CoreUiR.color.rentify_text_primary))
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                        typeface = fontRegular
-                        setPadding(0, padV, 0, padV)
-                    }
-                    binding.layoutRoomRatesList.addView(tvW)
-                }
-            } else {
-                binding.tvRoomNoRatesNote.visibility = View.VISIBLE
-            }
+            binding.tvRoomRateScopeBadge.text = "Theo tòa nhà"
+            binding.tvRoomRateScopeBadge.setBackgroundResource(R.drawable.bg_tag_neutral)
+            binding.tvRoomRateScopeBadge.setTextColor(android.graphics.Color.parseColor("#475569"))
         }
     }
 
     private fun refreshRoomBillingUi() {
         val roomSetting = viewModel.roomBillingSettingState.value
-        val bldSetting = viewModel.buildingBillingSettingState.value
         val isCustom = roomSetting?.isActive == true
-        binding.tvRoomBillingScopeBadge.text = if (isCustom) "Cài đặt riêng" else "Kế thừa tòa nhà"
-
-        val effective: BillingSettingResponseDto? = if (isCustom) roomSetting else bldSetting
-        val dueDay = effective?.paymentDueDay ?: 5
-        val remindDay = effective?.remindDay
-        val botOn = effective?.botEnabled ?: true
-
-        binding.tvRoomDueDay.text = "Ngày $dueDay hàng tháng"
-        binding.tvRoomRemindDay.text = if (remindDay != null) "Ngày $remindDay" else "Không nhắc"
-        binding.tvRoomBotStatus.text = if (botOn) "Đang bật" else "Đang tắt"
-        binding.tvRoomBotStatus.setTextColor(
-            ContextCompat.getColor(
-                this,
-                if (botOn) CoreUiR.color.rentify_success else CoreUiR.color.rentify_text_muted
-            )
-        )
+        if (isCustom) {
+            binding.tvRoomBillingScopeBadge.text = "Riêng phòng này"
+            binding.tvRoomBillingScopeBadge.setBackgroundResource(R.drawable.bg_tag_active)
+            binding.tvRoomBillingScopeBadge.setTextColor(android.graphics.Color.WHITE)
+        } else {
+            binding.tvRoomBillingScopeBadge.text = "Theo tòa nhà"
+            binding.tvRoomBillingScopeBadge.setBackgroundResource(R.drawable.bg_tag_neutral)
+            binding.tvRoomBillingScopeBadge.setTextColor(android.graphics.Color.parseColor("#475569"))
+        }
     }
 
-    private fun bindRoomPhotos(photoUrls: List<String>) {
+    private fun bindRoomPhotos(photoUrls: List<String>, photoMediaIds: List<String>) {
         binding.layoutRoomPhotosContainer.removeAllViews()
         if (photoUrls.isEmpty()) {
             binding.tvRoomPhotosCount.text = "Chưa có ảnh phòng"
@@ -437,10 +479,11 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val sizePx = (96f * density).roundToInt()
         val marginPx = (8f * density).roundToInt()
         val radiusPx = 12f * density
+        val canDelete = photoUrls.size > 1
 
         val gatewayOrigin = NetworkConfig.DEFAULT_BASE_URL.substringBefore("/api/")
 
-        for (rawUrl in photoUrls) {
+        photoUrls.forEachIndexed { index, rawUrl ->
             val resolvedUrl = if (rawUrl.startsWith("http")) rawUrl else "$gatewayOrigin/${rawUrl.trimStart('/')}"
             val card = MaterialCardView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(sizePx, sizePx).apply {
@@ -451,10 +494,16 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
                 strokeWidth = (1f * density).roundToInt()
                 strokeColor = ContextCompat.getColor(this@LandlordRoomDetailActivity, CoreUiR.color.rentify_divider)
             }
+            val frame = FrameLayout(this).apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            }
             val iv = ImageView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.MATCH_PARENT
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
                 )
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 load(resolvedUrl) {
@@ -463,7 +512,41 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
                     error(CoreUiR.drawable.ic_nav_properties)
                 }
             }
-            card.addView(iv)
+            frame.addView(iv)
+
+            val mediaId = photoMediaIds.getOrNull(index)
+            if (canDelete && !mediaId.isNullOrBlank()) {
+                val btnSize = (24f * density).roundToInt()
+                val btnMargin = (4f * density).roundToInt()
+                val deleteBadge = TextView(this).apply {
+                    layoutParams = FrameLayout.LayoutParams(btnSize, btnSize).apply {
+                        gravity = Gravity.TOP or Gravity.END
+                        setMargins(btnMargin, btnMargin, btnMargin, btnMargin)
+                    }
+                    text = "✕"
+                    gravity = Gravity.CENTER
+                    setTextColor(android.graphics.Color.WHITE)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                    paint.isFakeBoldText = true
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(android.graphics.Color.parseColor("#99000000"))
+                    }
+                    setOnClickListener {
+                        MaterialAlertDialogBuilder(this@LandlordRoomDetailActivity)
+                            .setTitle("Xóa ảnh phòng")
+                            .setMessage("Bạn có chắc chắn muốn xóa ảnh này khỏi phòng?")
+                            .setPositiveButton("Xóa") { _, _ ->
+                                viewModel.deleteRoomPhoto(roomId, photoMediaIds, mediaId)
+                            }
+                            .setNegativeButton("Hủy", null)
+                            .show()
+                    }
+                }
+                frame.addView(deleteBadge)
+            }
+
+            card.addView(frame)
             binding.layoutRoomPhotosContainer.addView(card)
         }
     }
@@ -493,7 +576,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val padV = (8f * density).roundToInt()
         val iconSize = (16f * density).roundToInt()
         val iconGap = (6f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
         val iconColor = ContextCompat.getColor(this, CoreUiR.color.rentify_icon_slate)
         val textColor = ContextCompat.getColor(this, CoreUiR.color.rentify_text_primary)
         val pillBgColor = ContextCompat.getColor(this, CoreUiR.color.rentify_soft_surface)
@@ -535,6 +618,44 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         }
     }
 
+    private fun bindContractSection(contract: RoomContractSummaryDto?, room: RoomDetailResponseDto) {
+        if (contract != null && contract.id.isNotBlank()) {
+            binding.layoutActiveContractContent.visibility = View.VISIBLE
+            binding.tvNoActiveContract.visibility = View.GONE
+            binding.tvContractCode.text = contract.contractCode?.takeIf { it.isNotBlank() } ?: "HĐ-${contract.id.take(6).uppercase()}"
+
+            val (cStatusText, cTextColor, cBgColor) = when (contract.status?.lowercase(Locale.ROOT)) {
+                "active" -> Triple("Đang hiệu lực", StatusPalette.successText(this), StatusPalette.successBg(this))
+                "draft" -> Triple("Bản nháp", StatusPalette.warningText(this), StatusPalette.warningBg(this))
+                else -> Triple(contract.status ?: "Đang hiệu lực", StatusPalette.infoText(this), StatusPalette.infoBg(this))
+            }
+            binding.tvContractStatusBadge.text = cStatusText
+            binding.tvContractStatusBadge.setTextColor(cTextColor)
+            binding.tvContractStatusBadge.background = GradientDrawable().apply {
+                setColor(cBgColor)
+                cornerRadius = 12f
+            }
+
+            val start = contract.startDate?.take(10) ?: "---"
+            val end = contract.endDate?.take(10) ?: "---"
+            binding.tvContractDuration.text = "Thời hạn thuê: $start → $end"
+
+            binding.cardContractSummaryBox.setOnClickListener {
+                val intent = LandlordContractDetailActivity.newIntent(this, contract.id, room.name)
+                startActivity(intent)
+            }
+
+            bindCurrentMembers(room.currentMembers)
+            binding.btnCreateContractFromRoom.visibility = View.GONE
+        } else {
+            binding.layoutActiveContractContent.visibility = View.GONE
+            binding.tvNoActiveContract.visibility = View.VISIBLE
+            val canCreateContract = room.status.equals("available", ignoreCase = true) &&
+                !LandlordAccountLockState.isLocked
+            binding.btnCreateContractFromRoom.visibility = if (canCreateContract) View.VISIBLE else View.GONE
+        }
+    }
+
     private fun bindCurrentMembers(members: List<RoomMemberDto>) {
         binding.layoutCurrentMembersContainer.removeAllViews()
         if (members.isEmpty()) {
@@ -545,7 +666,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val density = resources.displayMetrics.density
         val avatarSizePx = (40f * density).roundToInt()
         val padV = (8f * density).roundToInt()
-        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.plus_jakarta_sans)
+        val fontRegular = ResourcesCompat.getFont(this, CoreUiR.font.be_vietnam_pro)
 
         for (member in members) {
             val row = LinearLayout(this).apply {
@@ -620,17 +741,13 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         dialog.setContentView(sheetView)
 
         val tvTitle = sheetView.findViewById<TextView>(R.id.tvEditRoomTitle)
-        val tilName = sheetView.findViewById<TextInputLayout>(R.id.tilEditRoomName)
-        val etName = sheetView.findViewById<TextInputEditText>(R.id.etEditRoomName)
-        val tilFloor = sheetView.findViewById<TextInputLayout>(R.id.tilEditFloor)
-        val etFloor = sheetView.findViewById<TextInputEditText>(R.id.etEditFloor)
-        val tilArea = sheetView.findViewById<TextInputLayout>(R.id.tilEditArea)
-        val etArea = sheetView.findViewById<TextInputEditText>(R.id.etEditArea)
-        val tilRentPrice = sheetView.findViewById<TextInputLayout>(R.id.tilEditRentPrice)
-        val etRentPrice = sheetView.findViewById<TextInputEditText>(R.id.etEditRentPrice)
-        val etMaxOccupancy = sheetView.findViewById<TextInputEditText>(R.id.etEditMaxOccupancy)
-        val actvGender = sheetView.findViewById<AutoCompleteTextView>(R.id.actvEditGenderPolicy)
-        val etDescription = sheetView.findViewById<TextInputEditText>(R.id.etEditDescription)
+        val etName = sheetView.findViewById<RentifyTextField>(R.id.etEditRoomName)
+        val etFloor = sheetView.findViewById<RentifyTextField>(R.id.etEditFloor)
+        val etArea = sheetView.findViewById<RentifyTextField>(R.id.etEditArea)
+        val etRentPrice = sheetView.findViewById<RentifyTextField>(R.id.etEditRentPrice)
+        val etMaxOccupancy = sheetView.findViewById<RentifyTextField>(R.id.etEditMaxOccupancy)
+        val actvGender = sheetView.findViewById<RentifyDropdownField>(R.id.actvEditGenderPolicy)
+        val etDescription = sheetView.findViewById<RentifyTextField>(R.id.etEditDescription)
 
         val cbAircon = sheetView.findViewById<MaterialCheckBox>(R.id.cbEditAircon)
         val cbFridge = sheetView.findViewById<MaterialCheckBox>(R.id.cbEditFridge)
@@ -643,13 +760,28 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         val btnCancel = sheetView.findViewById<MaterialButton>(R.id.btnCancelEditRoom)
         val btnSave = sheetView.findViewById<MaterialButton>(R.id.btnSaveEditRoom)
 
-        tvTitle.text = "Chỉnh sửa thông tin phòng ${room.name}"
-        etName.setText(room.name)
-        etFloor.setText((room.floorNumber ?: 1).toString())
-        etArea.setText(room.area ?: "")
-        etRentPrice.setText(room.rentPrice.toString())
-        etMaxOccupancy.setText(room.maxOccupancy?.takeIf { it > 0 }?.toString() ?: "")
-        etDescription.setText(room.description ?: "")
+        tvTitle.text = "Chỉnh sửa phòng ${room.name}"
+        listOf(etName, etFloor, etArea, etRentPrice, etMaxOccupancy, etDescription).forEach { field ->
+            field.textInputLayout.isExpandedHintEnabled = false
+        }
+        listOf(etFloor, etArea, etRentPrice, etMaxOccupancy).forEach { field ->
+            field.editText.setSelectAllOnFocus(true)
+        }
+        MoneyInputHelper.attachThousandsFormatter(etRentPrice)
+        etDescription.editText.apply {
+            filters = arrayOf(InputFilter.LengthFilter(500))
+            isSingleLine = false
+            setHorizontallyScrolling(false)
+            minLines = 3
+            maxLines = Int.MAX_VALUE
+        }
+
+        etName.text = room.name
+        etFloor.text = (room.floorNumber ?: 1).toString()
+        etArea.text = room.area ?: ""
+        etRentPrice.text = room.rentPrice.toString()
+        etMaxOccupancy.text = room.maxOccupancy?.takeIf { it > 0 }?.toString() ?: ""
+        etDescription.text = room.description ?: ""
 
         var selectedGenderCode = room.genderPolicy?.lowercase(Locale.ROOT) ?: "any"
         val genderAdapter = ArrayAdapter(
@@ -678,40 +810,36 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         }
 
         btnSave.setOnClickListener {
-            val newName = etName.text?.toString()?.trim().orEmpty()
+            val newName = etName.text.trim()
             if (newName.isEmpty()) {
-                tilName.error = "Vui lòng nhập tên phòng"
+                etName.setError("Vui lòng nhập tên phòng")
                 return@setOnClickListener
-            } else {
-                tilName.error = null
             }
+            etName.setError(null)
 
-            val newFloor = etFloor.text?.toString()?.trim()?.toIntOrNull()
+            val newFloor = etFloor.text.trim().toIntOrNull()
             if (newFloor == null || newFloor < 1) {
-                tilFloor.error = "Số tầng không hợp lệ"
+                etFloor.setError("Số tầng không hợp lệ")
                 return@setOnClickListener
-            } else {
-                tilFloor.error = null
             }
+            etFloor.setError(null)
 
-            val newArea = etArea.text?.toString()?.trim()?.toDoubleOrNull()
+            val newArea = etArea.text.trim().toDoubleOrNull()
             if (newArea == null || newArea <= 0.0) {
-                tilArea.error = "Diện tích không hợp lệ"
+                etArea.setError("Diện tích không hợp lệ")
                 return@setOnClickListener
-            } else {
-                tilArea.error = null
             }
+            etArea.setError(null)
 
-            val newRentPrice = etRentPrice.text?.toString()?.trim()?.toLongOrNull()
-            if (newRentPrice == null || newRentPrice < 0L) {
-                tilRentPrice.error = "Giá thuê không hợp lệ"
+            val newRentPrice = MoneyInputHelper.parseDigitsToLong(etRentPrice.text)
+            if (newRentPrice == null || newRentPrice <= 0L) {
+                etRentPrice.setError("Giá thuê không hợp lệ")
                 return@setOnClickListener
-            } else {
-                tilRentPrice.error = null
             }
+            etRentPrice.setError(null)
 
-            val newMaxOcc = etMaxOccupancy.text?.toString()?.trim()?.toIntOrNull()
-            val newDesc = etDescription.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val newMaxOcc = etMaxOccupancy.text.trim().toIntOrNull()
+            val newDesc = etDescription.text.trim().takeIf { it.isNotEmpty() }
 
             val newAmenities = RoomAmenitiesDto(
                 aircon = cbAircon.isChecked,
@@ -739,6 +867,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
         }
 
         dialog.show()
+        dialog.enableClearFocusOnTouchOutside()
     }
 
     private fun showDeleteRoomDialog() {
@@ -748,7 +877,7 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
             return
         }
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Xác nhận xóa phòng")
             .setMessage("Bạn có chắc chắn muốn xóa phòng ${room?.name ?: ""} không? Hành động này không thể hoàn tác.")
             .setPositiveButton("Xóa") { _, _ ->
@@ -772,7 +901,8 @@ class LandlordRoomDetailActivity : BaseActivity<ActivityLandlordRoomDetailBindin
                 else -> "jpg"
             }
             val fileName = "room_${roomId.take(6)}_${System.currentTimeMillis()}.$ext"
-            viewModel.uploadRoomPhoto(roomId, bytes, fileName, contentType)
+            val currentPhotoIds = currentRoom?.photoMediaIds.orEmpty()
+            viewModel.uploadRoomPhoto(roomId, currentPhotoIds, bytes, fileName, contentType)
         } catch (e: Exception) {
             showError("Lỗi đọc ảnh: ${e.message}")
         }

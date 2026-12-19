@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 
 sealed interface RoommateDetailUiEvent {
     data class ShowToast(val message: String) : RoommateDetailUiEvent
+    data class ShowSuccess(val message: String) : RoommateDetailUiEvent
     data object RequestSentSuccess : RoommateDetailUiEvent
     data class RequireProfileVisibility(val reason: String) : RoommateDetailUiEvent
     data object RequireCreateProfile : RoommateDetailUiEvent
@@ -96,7 +97,7 @@ class RoommateDetailViewModel(
 
             when (val result = matchingRepository.createMatchRequest(currentDetail.tenantId)) {
                 is NetworkResult.Success -> {
-                    _uiEvent.emit(RoommateDetailUiEvent.ShowToast("Đã gửi lời mời ghép đôi tới ${currentDetail.tenantName}!"))
+                    _uiEvent.emit(RoommateDetailUiEvent.ShowSuccess("Đã gửi lời mời ghép đôi tới ${currentDetail.tenantName}!"))
                     _uiEvent.emit(RoommateDetailUiEvent.RequestSentSuccess)
                 }
                 is NetworkResult.ApiError -> {

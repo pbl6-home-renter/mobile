@@ -17,9 +17,13 @@ class RegisterViewModel(
     private val _registerState = MutableStateFlow<UiState<AuthRegisterResponseDto>>(UiState.Idle)
     val registerState: StateFlow<UiState<AuthRegisterResponseDto>> = _registerState.asStateFlow()
 
+    private val _isNetworkError = MutableStateFlow(false)
+    val isNetworkError: StateFlow<Boolean> = _isNetworkError.asStateFlow()
+
     fun register(name: String, email: String, phone: String, password: String, role: String = "TENANT") {
         if (name.isBlank() || email.isBlank() || phone.isBlank() || password.isBlank()) return
 
+        _isNetworkError.value = false
         _registerState.value = UiState.Loading
         launchSafe(
             onError = { throwable ->
@@ -50,6 +54,7 @@ class RegisterViewModel(
                     _registerState.value = UiState.Error(errorMessage)
                 }
                 is NetworkResult.NetworkError -> {
+                    _isNetworkError.value = true
                     _registerState.value = UiState.Error("Không có kết nối mạng, vui lòng kiểm tra lại")
                 }
                 is NetworkResult.UnknownError -> {

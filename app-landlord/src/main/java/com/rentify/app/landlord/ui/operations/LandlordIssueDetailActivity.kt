@@ -1,14 +1,14 @@
 package com.rentify.app.landlord.ui.operations
 
+import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -23,6 +23,7 @@ import com.rentify.app.landlord.databinding.DialogUpdateIssueBinding
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
+import com.rentify.app.landlord.ui.common.StatusPalette
 
 class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBinding>(
     ActivityLandlordIssueDetailBinding::inflate
@@ -71,11 +72,11 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
 
         // Urgency badge
         val (urgencyText, uTextColor, uBgColor) = when (detail.urgency.uppercase()) {
-            "EMERGENCY" -> Triple("● Khẩn cấp", Color.parseColor("#DC2626"), Color.parseColor("#FEE2E2"))
-            "HIGH" -> Triple("● Cao", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "MEDIUM" -> Triple("● Trung bình", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-            "LOW" -> Triple("● Thấp", Color.parseColor("#059669"), Color.parseColor("#D1FAE5"))
-            else -> Triple("● ${detail.urgency}", Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+            "EMERGENCY" -> Triple("● Khẩn cấp", StatusPalette.dangerText(this@LandlordIssueDetailActivity), StatusPalette.dangerBg(this@LandlordIssueDetailActivity))
+            "HIGH" -> Triple("● Cao", StatusPalette.warningText(this@LandlordIssueDetailActivity), StatusPalette.warningBg(this@LandlordIssueDetailActivity))
+            "MEDIUM" -> Triple("● Trung bình", StatusPalette.infoText(this@LandlordIssueDetailActivity), StatusPalette.infoBg(this@LandlordIssueDetailActivity))
+            "LOW" -> Triple("● Thấp", StatusPalette.successText(this@LandlordIssueDetailActivity), StatusPalette.successBg(this@LandlordIssueDetailActivity))
+            else -> Triple("● ${detail.urgency}", StatusPalette.neutralText(this@LandlordIssueDetailActivity), StatusPalette.neutralBg(this@LandlordIssueDetailActivity))
         }
         binding.tvUrgencyBadge.text = urgencyText
         binding.tvUrgencyBadge.setTextColor(uTextColor)
@@ -86,11 +87,11 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
 
         // Status badge
         val (statusText, sTextColor, sBgColor) = when (detail.status.lowercase()) {
-            "open" -> Triple("Mới gửi", Color.parseColor("#D97706"), Color.parseColor("#FEF3C7"))
-            "in_progress" -> Triple("Đang xử lý", Color.parseColor("#2563EB"), Color.parseColor("#EFF6FF"))
-            "resolved" -> Triple("Đã giải quyết", Color.parseColor("#16A34A"), Color.parseColor("#DCFCE7"))
-            "cancelled" -> Triple("Đã hủy", Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
-            else -> Triple(detail.status, Color.parseColor("#64748B"), Color.parseColor("#F1F5F9"))
+            "open" -> Triple("Mới gửi", StatusPalette.warningText(this@LandlordIssueDetailActivity), StatusPalette.warningBg(this@LandlordIssueDetailActivity))
+            "in_progress" -> Triple("Đang xử lý", StatusPalette.infoText(this@LandlordIssueDetailActivity), StatusPalette.infoBg(this@LandlordIssueDetailActivity))
+            "resolved" -> Triple("Đã giải quyết", StatusPalette.successText(this@LandlordIssueDetailActivity), StatusPalette.successBg(this@LandlordIssueDetailActivity))
+            "cancelled" -> Triple("Đã hủy", StatusPalette.neutralText(this@LandlordIssueDetailActivity), StatusPalette.neutralBg(this@LandlordIssueDetailActivity))
+            else -> Triple(detail.status, StatusPalette.neutralText(this@LandlordIssueDetailActivity), StatusPalette.neutralBg(this@LandlordIssueDetailActivity))
         }
         binding.tvStatusBadge.text = statusText
         binding.tvStatusBadge.setTextColor(sTextColor)
@@ -180,79 +181,79 @@ class LandlordIssueDetailActivity : BaseActivity<ActivityLandlordIssueDetailBind
         val dialogBinding = DialogUpdateIssueBinding.inflate(LayoutInflater.from(this))
         dialogBinding.tvDialogTitle.text = "Tiếp nhận xử lý sự cố"
         dialogBinding.tvDialogSubtitle.text = "Phân công thợ sửa chữa hoặc ghi chú kế hoạch kiểm tra sự cố."
-        dialogBinding.tilRepairCost.visibility = View.GONE
+        dialogBinding.etRepairCost.visibility = View.GONE
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Tiếp nhận") { _, _ ->
-                val assignedTo = dialogBinding.etAssignedTo.text?.toString()?.trim()
-                val note = dialogBinding.etResolutionNote.text?.toString()?.trim()
+                val assignedTo = dialogBinding.etAssignedTo.text.trim()
+                val note = dialogBinding.etResolutionNote.text.trim()
 
                 issueViewModel.updateIssueStatus(
                     issueId = detail.id,
                     status = "in_progress",
-                    assignedTo = if (!assignedTo.isNullOrBlank()) assignedTo else null,
-                    resolutionNote = if (!note.isNullOrBlank()) note else null
+                    assignedTo = assignedTo.ifBlank { null },
+                    resolutionNote = note.ifBlank { null }
                 )
             }
             .setNegativeButton("Đóng", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     private fun showUpdateProgressDialog(detail: IssueReportDetailResponseDto) {
         val dialogBinding = DialogUpdateIssueBinding.inflate(LayoutInflater.from(this))
         dialogBinding.tvDialogTitle.text = "Cập nhật tiến độ xử lý"
         dialogBinding.tvDialogSubtitle.text = "Cập nhật thông tin thợ phụ trách và ghi chú tiến độ mới nhất."
-        dialogBinding.tilRepairCost.visibility = View.GONE
-        dialogBinding.etAssignedTo.setText(detail.assignedTo ?: "")
-        dialogBinding.etResolutionNote.setText(detail.resolutionNote ?: "")
+        dialogBinding.etRepairCost.visibility = View.GONE
+        dialogBinding.etAssignedTo.text = detail.assignedTo ?: ""
+        dialogBinding.etResolutionNote.text = detail.resolutionNote ?: ""
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Lưu cập nhật") { _, _ ->
-                val assignedTo = dialogBinding.etAssignedTo.text?.toString()?.trim()
-                val note = dialogBinding.etResolutionNote.text?.toString()?.trim()
+                val assignedTo = dialogBinding.etAssignedTo.text.trim()
+                val note = dialogBinding.etResolutionNote.text.trim()
 
                 issueViewModel.updateIssueStatus(
                     issueId = detail.id,
                     status = "in_progress",
-                    assignedTo = if (!assignedTo.isNullOrBlank()) assignedTo else null,
-                    resolutionNote = if (!note.isNullOrBlank()) note else null
+                    assignedTo = assignedTo.ifBlank { null },
+                    resolutionNote = note.ifBlank { null }
                 )
             }
             .setNegativeButton("Đóng", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     private fun showResolveIssueDialog(detail: IssueReportDetailResponseDto) {
         val dialogBinding = DialogUpdateIssueBinding.inflate(LayoutInflater.from(this))
         dialogBinding.tvDialogTitle.text = "Nghiệm thu & Hoàn tất sự cố"
         dialogBinding.tvDialogSubtitle.text = "Xác nhận sự cố đã được sửa chữa xong, nhập chi phí và ghi chú xử lý."
-        dialogBinding.etAssignedTo.setText(detail.assignedTo ?: "")
-        dialogBinding.etResolutionNote.setText(detail.resolutionNote ?: "")
+        dialogBinding.etAssignedTo.text = detail.assignedTo ?: ""
+        dialogBinding.etResolutionNote.text = detail.resolutionNote ?: ""
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setView(dialogBinding.root)
             .setPositiveButton("Hoàn tất") { _, _ ->
-                val assignedTo = dialogBinding.etAssignedTo.text?.toString()?.trim()
-                val costStr = dialogBinding.etRepairCost.text?.toString()?.trim() ?: ""
+                val assignedTo = dialogBinding.etAssignedTo.text.trim()
+                val costStr = dialogBinding.etRepairCost.text.trim()
                 val repairCost = costStr.toLongOrNull()
-                val note = dialogBinding.etResolutionNote.text?.toString()?.trim()
+                val note = dialogBinding.etResolutionNote.text.trim()
 
                 issueViewModel.updateIssueStatus(
                     issueId = detail.id,
                     status = "resolved",
-                    assignedTo = if (!assignedTo.isNullOrBlank()) assignedTo else null,
+                    assignedTo = assignedTo.ifBlank { null },
                     repairCost = repairCost,
-                    resolutionNote = if (!note.isNullOrBlank()) note else null
+                    resolutionNote = note.ifBlank { null }
                 )
             }
             .setNegativeButton("Đóng", null)
-            .show()
+            .show().enableClearFocusOnTouchOutside()
     }
 
     private fun showCancelIssueDialog(issueId: String) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Hủy sự cố")
             .setMessage("Bạn có chắc chắn muốn hủy báo cáo sự cố này không?")
             .setPositiveButton("Hủy sự cố") { _, _ ->

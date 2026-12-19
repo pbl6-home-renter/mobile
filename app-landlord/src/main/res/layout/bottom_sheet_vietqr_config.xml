@@ -1,162 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_sheet_rounded"
-    android:orientation="vertical"
-    android:padding="@dimen/spacing_ml">
+    android:background="@drawable/bg_rounded_surface"
+    android:fillViewport="true">
 
-    <!-- Drag Handle -->
-    <View
-        android:layout_width="40dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="@dimen/spacing_md"
-        android:background="@color/rentify_divider" />
-
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/plus_jakarta_sans"
-        android:text="Cấu hình nhận tiền VietQR"
-        android:textColor="@color/rentify_text_primary"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_ml">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_xs"
-        android:layout_marginBottom="@dimen/spacing_md"
-        android:fontFamily="@font/plus_jakarta_sans"
-        android:text="Thông tin tài khoản nhận tiền chuyển khoản tự động từ khách thuê."
-        android:textColor="@color/rentify_text_secondary"
-        android:textSize="13sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:text="Tài khoản nhận tiền"
+            android:textColor="@color/rentify_text"
+            android:textSize="18sp" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilBankCode"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/spacing_smd"
-        android:hint="Mã ngân hàng (VD: MB, VCB, TCB) *"
-        app:boxCornerRadiusBottomEnd="12dp"
-        app:boxCornerRadiusBottomStart="12dp"
-        app:boxCornerRadiusTopEnd="12dp"
-        app:boxCornerRadiusTopStart="12dp">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etBankCode"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:fontFamily="@font/be_vietnam_pro"
+            android:text="Liên kết tài khoản ngân hàng để nhận tiền chuyển khoản từ khách thuê."
+            android:textColor="@color/rentify_text_secondary"
+            android:textSize="13sp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/layoutVerifiedAccountCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:visibility="gone"
+            app:cardBackgroundColor="#F8FAFC"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#E2E8F0"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    android:text="Tài khoản đang kích hoạt"
+                    android:textColor="@color/rentify_text_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvVerifiedAccountInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/be_vietnam_pro_semibold"
+                    android:textColor="@color/rentify_text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvVerifiedAccountHolder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/be_vietnam_pro_medium"
+                    android:textColor="#15803D"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.rentify.app.core.ui.component.RentifyDropdownField
+            android:id="@+id/actvReceivingBank"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            app:hint="Chọn ngân hàng" />
+
+        <com.rentify.app.core.ui.component.RentifyTextField
+            android:id="@+id/etCustomBankCode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_smd"
+            android:imeOptions="actionNext"
             android:inputType="textCapCharacters"
-            android:textColor="@color/rentify_text_primary" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:visibility="gone"
+            app:hint="Mã ngân hàng" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilBankName"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/spacing_smd"
-        android:hint="Tên ngân hàng *"
-        app:boxCornerRadiusBottomEnd="12dp"
-        app:boxCornerRadiusBottomStart="12dp"
-        app:boxCornerRadiusTopEnd="12dp"
-        app:boxCornerRadiusTopStart="12dp">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etBankName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
-            android:inputType="textCapWords"
-            android:textColor="@color/rentify_text_primary" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilAccountNumber"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/spacing_smd"
-        android:hint="Số tài khoản thụ hưởng *"
-        app:boxCornerRadiusBottomEnd="12dp"
-        app:boxCornerRadiusBottomStart="12dp"
-        app:boxCornerRadiusTopEnd="12dp"
-        app:boxCornerRadiusTopStart="12dp">
-
-        <com.google.android.material.textfield.TextInputEditText
+        <com.rentify.app.core.ui.component.RentifyTextField
             android:id="@+id/etAccountNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:layout_marginTop="@dimen/spacing_smd"
+            android:imeOptions="actionDone"
             android:inputType="number"
-            android:textColor="@color/rentify_text_primary" />
-    </com.google.android.material.textfield.TextInputLayout>
+            app:hint="Số tài khoản nhận tiền" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilAccountHolderName"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/spacing_smd"
-        android:hint="Tên chủ tài khoản (viết hoa không dấu) *"
-        app:boxCornerRadiusBottomEnd="12dp"
-        app:boxCornerRadiusBottomStart="12dp"
-        app:boxCornerRadiusTopEnd="12dp"
-        app:boxCornerRadiusTopStart="12dp">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etAccountHolderName"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveVietQr"
+            style="@style/Widget.Rentify.PillButton"
             android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="@dimen/spacing_ml"
+            android:text="Lưu tài khoản nhận tiền" />
+
+        <ProgressBar
+            android:id="@+id/pbVietQrLoading"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
-            android:inputType="textCapCharacters"
-            android:textColor="@color/rentify_text_primary" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilBranch"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/spacing_ml"
-        android:hint="Chi nhánh (tùy chọn)"
-        app:boxCornerRadiusBottomEnd="12dp"
-        app:boxCornerRadiusBottomStart="12dp"
-        app:boxCornerRadiusTopEnd="12dp"
-        app:boxCornerRadiusTopStart="12dp">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etBranch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/plus_jakarta_sans"
-            android:inputType="textCapWords"
-            android:textColor="@color/rentify_text_primary" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSaveVietQr"
-        style="@style/Widget.Material3.Button"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:fontFamily="@font/plus_jakarta_sans"
-        android:text="Lưu cấu hình VietQR"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        app:cornerRadius="14dp" />
-
-    <ProgressBar
-        android:id="@+id/pbVietQrLoading"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="@dimen/spacing_smd"
-        android:visibility="gone" />
-
-</LinearLayout>
-
+            android:layout_gravity="center"
+            android:layout_marginTop="@dimen/spacing_smd"
+            android:visibility="gone" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

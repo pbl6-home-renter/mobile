@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "579352357301",
+    "project_id": "rentify-55dba",
+    "storage_bucket": "rentify-55dba.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:579352357301:android:d5a519fb6f68de1d1c91fc",
+        "android_client_info": {
+          "package_name": "com.rentify.app.landlord"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBkgcSvcXo2qUgEF3Bb6oYatS83yhGuj0Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:579352357301:android:9d4895f442773df01c91fc",
+        "android_client_info": {
+          "package_name": "com.rentify.app.tenant"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBkgcSvcXo2qUgEF3Bb6oYatS83yhGuj0Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

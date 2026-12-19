@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rentify_surface"
+    android:orientation="vertical">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Quay lại"
+            android:padding="8dp"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/rentify_text" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/be_vietnam_pro_semibold"
+            android:includeFontPadding="false"
+            android:text="Trạng thái tài khoản"
+            android:textColor="@color/rentify_text"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/rentify_divider" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/scrollContent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <!-- Box trạng thái khóa -->
+                <LinearLayout
+                    android:id="@+id/layoutLockStatusBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/rentify_status_danger_bg"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tvLockStatusTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:text="Tài khoản đang bị khóa"
+                        android:textColor="@color/rentify_error"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/tvLockReason"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:textColor="@color/rentify_status_danger_strong"
+                        android:textSize="13sp"
+                        tools:text="Lý do: Vi phạm quy định cộng đồng" />
+
+                    <TextView
+                        android:id="@+id/tvLockedAt"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:textColor="@color/rentify_text_muted"
+                        android:textSize="12sp"
+                        tools:text="Thời điểm khóa: 13/12/2026" />
+                </LinearLayout>
+
+                <!-- Đơn khiếu nại hiện tại -->
+                <LinearLayout
+                    android:id="@+id/layoutCurrentAppeal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/bg_chat_search_box"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:text="Đơn khiếu nại gần nhất"
+                            android:textColor="@color/rentify_text"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvAppealStatusBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/be_vietnam_pro_semibold"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:textSize="11sp"
+                            tools:text="Đang chờ duyệt" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvAppealContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:textColor="@color/rentify_text_secondary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvAppealRejectReason"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
+                        android:textColor="@color/rentify_error"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- Form gửi khiếu nại -->
+                <LinearLayout
+                    android:id="@+id/layoutSubmitAppealForm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:text="Gửi khiếu nại mở khóa"
+                        android:textColor="@color/rentify_text"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/tvAppealHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/be_vietnam_pro"
+                        android:text="Trình bày rõ lý do và thông tin liên hệ để quản trị viên xem xét."
+                        android:textColor="@color/rentify_text_muted"
+                        android:textSize="12sp" />
+
+                    <com.rentify.app.core.ui.component.RentifyTextField
+                        android:id="@+id/etAppealContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:inputType="textMultiLine|textCapSentences"
+                        app:hint="Nội dung khiếu nại (tối thiểu 10 ký tự)" />
+
+                    <com.rentify.app.core.ui.component.RentifyTextField
+                        android:id="@+id/etAppealEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:inputType="textEmailAddress"
+                        app:hint="Email liên hệ" />
+
+                    <com.rentify.app.core.ui.component.RentifyTextField
+                        android:id="@+id/etAppealPhone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:inputType="phone"
+                        app:hint="Số điện thoại liên hệ" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSubmitAppeal"
+                        style="@style/Widget.Rentify.PillButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="18dp"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Gửi đơn khiếu nại"
+                        android:textSize="14sp"
+                        app:cornerRadius="23dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <com.rentify.app.tenant.ui.component.TenantLoadingView
+            android:id="@+id/progressBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/layoutErrorState"
+            layout="@layout/view_error_state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

@@ -3,6 +3,7 @@ package com.rentify.app.tenant.data.repository
 import com.rentify.app.core.data.repository.BaseRepository
 import com.rentify.app.core.network.adapter.NetworkResult
 import com.rentify.app.core.network.api.ChatApiService
+import com.rentify.app.core.network.api.UserApiService
 import com.rentify.app.core.network.dto.ApiListResponse
 import com.rentify.app.core.network.dto.ApiSingleResponse
 import com.rentify.app.core.network.dto.chat.ConversationCreateRequestDto
@@ -20,9 +21,11 @@ import com.rentify.app.core.network.dto.chat.MessageMarkReadResponseDto
 import com.rentify.app.core.network.dto.chat.MessageSearchResponseDto
 import com.rentify.app.core.network.dto.chat.MessageSendRequestDto
 import com.rentify.app.core.network.dto.chat.MessageSendResponseDto
+import com.rentify.app.core.network.dto.user.UserDirectoryResponseDto
 
 class TenantChatRepositoryImpl(
-    private val chatApiService: ChatApiService
+    private val chatApiService: ChatApiService,
+    private val userApiService: UserApiService? = null
 ) : BaseRepository(), TenantChatRepository {
 
     override suspend fun getConversations(
@@ -224,5 +227,31 @@ class TenantChatRepositoryImpl(
                 )
             )
         }
+    }
+
+    override suspend fun getChatContacts(
+        query: String?,
+        pageNo: Int,
+        pageSize: Int
+    ): NetworkResult<ApiListResponse<UserDirectoryResponseDto>> {
+        val api = userApiService ?: return NetworkResult.UnknownError(IllegalStateException("UserApiService not provided"))
+        val trimmedQuery = query?.trim()?.takeIf { it.isNotEmpty() }
+        val result = safeApiCall {
+            api.getUsersContacts(
+                q = trimmedQuery,
+                pageNo = pageNo,
+                pageSize = pageSize
+            )
+        }
+        if (result is NetworkResult.ApiError && result.code == 404 && trimmedQuery != null) {
+            return safeApiCall {
+                api.getUsersDirectory(
+                    q = trimmedQuery,
+                    pageNo = pageNo,
+                    pageSize = pageSize
+                )
+            }
+        }
+        return result
     }
 }

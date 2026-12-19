@@ -20,13 +20,21 @@ class RoommateFeedAdapter(
     override fun bind(binding: ItemRoommateProfileBinding, item: RoommateProfileListResponseDto, position: Int) {
         binding.ivAvatar.bindPersonal(item.tenantId, item.tenantName, item.avatarUrl)
 
-        val ageStr = item.birthYear?.let { ", ${Year.now().value - it} tuổi" } ?: ""
-        val genderStr = when (item.gender.lowercase()) {
+        val genderStr = when (item.gender?.lowercase()) {
             "male" -> "Nam"
             "female" -> "Nữ"
-            else -> "Khác"
+            "other" -> "Khác"
+            else -> ""
         }
-        binding.tvNameAge.text = "${item.tenantName} ($genderStr$ageStr)"
+        val metaParts = listOfNotNull(
+            genderStr.takeIf { it.isNotEmpty() },
+            item.birthYear?.let { "${Year.now().value - it} tuổi" }
+        )
+        binding.tvNameAge.text = if (metaParts.isNotEmpty()) {
+            "${item.tenantName} (${metaParts.joinToString(", ")})"
+        } else {
+            item.tenantName
+        }
         binding.tvOccupation.text = item.occupation ?: "Chưa cập nhật nghề nghiệp"
 
         if (item.matchScore != null) {

@@ -58,7 +58,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:maxLines="1"
                     android:textColor="@color/rentify_text_primary"
                     android:textSize="16sp"
@@ -69,27 +69,24 @@
                     android:id="@+id/tvConversationSubtitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/plus_jakarta_sans"
+                    android:fontFamily="@font/be_vietnam_pro"
                     android:text="Đang hoạt động"
-                    android:textColor="@color/rentify_success"
+                    android:textColor="@color/rentify_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
         <!-- Bot Reminder Quick Action -->
-        <com.google.android.material.button.MaterialButton
+        <ImageButton
             android:id="@+id/btnBotReminder"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:fontFamily="@font/plus_jakarta_sans"
-            android:paddingHorizontal="@dimen/spacing_smd"
-            android:text="Bot nhắc"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            app:cornerRadius="18dp"
-            app:icon="@drawable/ic_ai_sparkle"
-            app:iconSize="14dp" />
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Gửi lời nhắc"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_ai_sparkle"
+            app:tint="@color/rentify_text_primary" />
     </LinearLayout>
 
     <!-- Message List Container -->
@@ -105,7 +102,7 @@
             android:clipToPadding="false"
             android:paddingVertical="@dimen/spacing_sm" />
 
-        <ProgressBar
+        <com.rentify.app.landlord.ui.component.LandlordLoadingView
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -135,7 +132,7 @@
                 android:id="@+id/tvReplyPreviewSender"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:text="Đang trả lời..."
                 android:textColor="@color/rentify_primary"
                 android:textSize="12sp"
@@ -146,7 +143,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFamily="@font/be_vietnam_pro"
                 android:maxLines="1"
                 android:textColor="@color/rentify_text_secondary"
                 android:textSize="12sp" />
@@ -157,15 +154,17 @@
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="32dp"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minWidth="0dp"
             android:minHeight="0dp"
             android:paddingHorizontal="@dimen/spacing_sm"
-            android:text="✕"
-            android:textColor="@color/rentify_text_secondary"
-            android:textSize="14sp" />
+            app:icon="@drawable/ic_close"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="16dp"
+            app:iconTint="@color/rentify_text_secondary" />
     </LinearLayout>
 
     <!-- Bottom Input Bar -->
@@ -195,7 +194,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:background="@drawable/bg_pill_badge_role"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="@font/be_vietnam_pro"
             android:hint="Nhập tin nhắn..."
             android:maxLines="4"
             android:paddingHorizontal="@dimen/spacing_md"

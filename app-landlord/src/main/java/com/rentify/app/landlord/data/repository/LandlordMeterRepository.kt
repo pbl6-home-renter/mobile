@@ -29,5 +29,11 @@ interface LandlordMeterRepository {
         readingId: String,
         evidenceMediaIds: List<String>
     ): NetworkResult<ApiSingleResponse<MeterReadingListResponseDto>>
+
+    suspend fun updateMeterReading(
+        meterReadingId: String,
+        currentReading: String? = null,
+        evidenceMediaId: String? = null
+    ): NetworkResult<ApiSingleResponse<MeterReadingListResponseDto>>
 }
 

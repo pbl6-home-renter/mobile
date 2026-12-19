@@ -5,6 +5,7 @@ import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.core.network.adapter.NetworkResult
 import com.rentify.app.core.network.dto.chat.ConversationDetailResponseDto
 import com.rentify.app.core.network.dto.chat.MessageListResponseDto
+import com.rentify.app.core.network.dto.chat.MessageSearchResponseDto
 import com.rentify.app.core.network.dto.contract.ContractListResponseDto
 import com.rentify.app.core.network.dto.invoice.InvoiceListResponseDto
 import com.rentify.app.core.network.socket.CommunitySocketClient
@@ -55,6 +56,9 @@ class LandlordChatDetailViewModel(
     private val _conversationDetailState = MutableStateFlow<ConversationDetailResponseDto?>(null)
     val conversationDetailState: StateFlow<ConversationDetailResponseDto?> = _conversationDetailState.asStateFlow()
 
+    private val _searchResults = MutableStateFlow<List<MessageSearchResponseDto>?>(null)
+    val searchResults: StateFlow<List<MessageSearchResponseDto>?> = _searchResults.asStateFlow()
+
     private val _messagesState = MutableStateFlow<MessageListUiState>(MessageListUiState.Loading)
     val messagesState: StateFlow<MessageListUiState> = _messagesState.asStateFlow()
 
@@ -98,6 +102,11 @@ class LandlordChatDetailViewModel(
                             syncMessagesSilently(convId)
                         } else {
                             hasHandledInitialSession = true
+                        }
+                    }
+                    is CommunitySocketEvent.ConversationMemberLockUpdated -> {
+                        if (event.conversationId == convId) {
+                            loadConversationDetail(convId)
                         }
                     }
                     else -> {}
@@ -378,5 +387,69 @@ class LandlordChatDetailViewModel(
 
     fun resetBotReminderState() {
         _botReminderState.value = BotReminderUiState.Idle
+    }
+
+    fun searchMessages(conversationId: String, query: String) {
+        val q = query.trim()
+        if (q.length < 2) {
+            _searchResults.value = emptyList()
+            return
+        }
+        viewModelScope.launch {
+            val res = chatRepository.searchMessages(conversationId = conversationId, q = q)
+            if (res is NetworkResult.Success) {
+                _searchResults.value = res.data.data
+            }
+        }
+    }
+
+    fun clearSearchResults() {
+        _searchResults.value = null
+    }
+
+    fun updateGroupAvatar(conversationId: String, bytes: ByteArray, fileName: String, contentType: String) {
+        val mediaRepo = mediaRepository ?: return
+        viewModelScope.launch {
+            val upload = mediaRepo.uploadMedia(
+                ownerType = "conversation",
+                ownerId = conversationId,
+                purpose = "conversation_avatar",
+                fileBytes = bytes,
+                fileName = fileName,
+                contentType = contentType
+            )
+            if (upload is NetworkResult.Success) {
+                val res = chatRepository.updateConversationMetadata(
+                    conversationId = conversationId,
+                    title = null,
+                    avatarMediaId = upload.data.id
+                )
+                if (res is NetworkResult.Success) {
+                    _botReminderState.value = BotReminderUiState.Success("Đã cập nhật ảnh nhóm")
+                    loadConversationDetail(conversationId)
+                } else {
+                    _botReminderState.value = BotReminderUiState.Error("Không thể cập nhật ảnh nhóm")
+                }
+            } else {
+                _botReminderState.value = BotReminderUiState.Error("Tải ảnh nhóm thất bại")
+            }
+        }
+    }
+
+    fun updateMemberRole(conversationId: String, userId: String, role: String) {
+        viewModelScope.launch {
+            when (val res = chatRepository.updateMemberRole(conversationId, userId, role)) {
+                is NetworkResult.Success -> {
+                    _botReminderState.value = BotReminderUiState.Success("Đã cập nhật quyền thành viên")
+                    loadConversationDetail(conversationId)
+                }
+                is NetworkResult.ApiError -> {
+                    _botReminderState.value = BotReminderUiState.Error(res.error?.message ?: "Không thể cập nhật quyền")
+                }
+                else -> {
+                    _botReminderState.value = BotReminderUiState.Error("Lỗi kết nối khi cập nhật quyền")
+                }
+            }
+        }
     }
 }

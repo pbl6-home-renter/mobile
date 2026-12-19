@@ -1,6 +1,8 @@
 package com.rentify.app.landlord
 
+import android.content.Intent
 import androidx.lifecycle.lifecycleScope
+import com.airbnb.lottie.LottieCompositionFactory
 import com.rentify.app.core.data.local.datastore.AppDataStore
 import com.rentify.app.core.data.local.datastore.TokenDataStore
 import com.rentify.app.core.data.repository.auth.AuthRepositoryImpl
@@ -16,16 +18,25 @@ import com.rentify.app.core.ui.auth.VerifyEmailFragment
 import com.rentify.app.core.ui.auth.VerifyOtpFragment
 import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.showSuccess
+import com.rentify.app.core.ui.splash.SplashFragment
 import com.rentify.app.core.ui.home.HomePlaceholderFragment
 import com.rentify.app.landlord.databinding.ActivityMainBinding
+import com.rentify.app.core.ui.push.FcmPayload
+import com.rentify.app.core.ui.push.PushIntentReader
+import com.rentify.app.core.ui.push.PushRegistration
+import com.rentify.app.landlord.ui.common.LandlordAccountLockState
+import com.rentify.app.landlord.ui.notification.NotificationNavigator
 import com.rentify.app.landlord.ui.main.LandlordMainFragment
 import com.rentify.app.landlord.ui.onboarding.OnboardingFragment
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : BaseActivity<ActivityMainBinding>(
     ActivityMainBinding::inflate,
-), OnboardingFragment.OnboardingListener,
+), SplashFragment.SplashListener,
+    OnboardingFragment.OnboardingListener,
     LoginFragment.LoginListener,
     RegisterFragment.RegisterListener,
     ForgotPasswordFragment.ForgotPasswordListener,
@@ -37,11 +48,34 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
 
     private val tokenDataStore by lazy { TokenDataStore(applicationContext) }
     private val appDataStore by lazy { AppDataStore(applicationContext) }
+    private var pendingPushPayload: FcmPayload? = null
 
     override fun initView() {
-        if (supportFragmentManager.findFragmentById(R.id.fragmentContainer) == null) {
-            checkAppStartDestination()
+        lifecycleScope.launch(Dispatchers.IO) {
+            NetworkClient.warmUp()
         }
+        if (supportFragmentManager.findFragmentById(R.id.fragmentContainer) == null) {
+            showSplashScreen()
+        }
+        capturePushIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        capturePushIntent(intent)
+        openPendingPushIfHome()
+    }
+
+    private fun capturePushIntent(source: Intent?) {
+        PushIntentReader.read(source)?.let { pendingPushPayload = it }
+    }
+
+    private fun openPendingPushIfHome() {
+        val payload = pendingPushPayload ?: return
+        if (supportFragmentManager.findFragmentById(R.id.fragmentContainer) !is LandlordMainFragment) return
+        pendingPushPayload = null
+        NotificationNavigator.resolveIntent(this, payload.type, payload.deepLink, payload.data)
+            ?.let { startActivity(it) }
     }
 
     private fun checkAppStartDestination() {
@@ -63,8 +97,16 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         }
     }
 
+    override fun onSplashCompleted(isOnboardingCompleted: Boolean, hasAccessToken: Boolean) {
+        when {
+            hasAccessToken -> showHomeScreen()
+            isOnboardingCompleted -> showLoginScreen()
+            else -> showOnboardingScreen()
+        }
+    }
+
     override fun onNavigateToLogin() {
-        lifecycleScope.launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             appDataStore.setOnboardingCompleted(true)
         }
         showLoginScreen()
@@ -119,16 +161,32 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         showLoginScreen()
     }
 
+    private fun showSplashScreen() {
+        LottieCompositionFactory.fromAsset(applicationContext, "onboarding_1.json")
+        LottieCompositionFactory.fromAsset(applicationContext, "onboarding_2.json")
+        LottieCompositionFactory.fromAsset(applicationContext, "onboarding_3.json")
+        val splashFragment = SplashFragment.newInstance(
+            iconRes = R.mipmap.ic_launcher_round,
+            title = getString(R.string.app_name),
+        )
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, splashFragment)
+            .commit()
+    }
+
     private fun showOnboardingScreen() {
         val onboardingFragment = OnboardingFragment.newInstance()
         supportFragmentManager.beginTransaction()
+            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             .replace(R.id.fragmentContainer, onboardingFragment)
             .commit()
     }
 
     private fun showLoginScreen() {
+        pendingPushPayload = null
         supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, LoginFragment.newInstance())
+            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+            .replace(R.id.fragmentContainer, LoginFragment.newInstance("landlord"))
             .commit()
     }
 
@@ -139,19 +197,27 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
     private fun performLogout() {
         lifecycleScope.launch {
             val token = tokenDataStore.accessToken.first()
+            withContext(Dispatchers.IO) {
+                runCatching { PushRegistration(applicationContext).unregister() }
+            }
             val authApi = NetworkClient.createService<AuthApiService>(
                 tokenProvider = { token }
             )
             val authRepo = AuthRepositoryImpl(authApi, tokenDataStore)
             authRepo.logout()
+            LandlordAccountLockState.reset()
             showSuccess("Đã đăng xuất thành công")
             showLoginScreen()
         }
     }
 
     private fun showHomeScreen() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            PushRegistration(applicationContext).registerCurrentToken()
+        }
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, LandlordMainFragment.newInstance())
+            .runOnCommit { openPendingPushIfHome() }
             .commit()
     }
 

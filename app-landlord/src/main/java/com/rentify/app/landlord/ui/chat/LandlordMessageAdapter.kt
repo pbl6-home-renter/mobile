@@ -19,9 +19,18 @@ class LandlordMessageAdapter(
     private val onMessageLongClick: ((MessageListResponseDto) -> Unit)? = null
 ) : ListAdapter<MessageListResponseDto, RecyclerView.ViewHolder>(DiffCallback) {
 
+    private var lockedUserIds: Set<String> = emptySet()
+
     fun setCurrentUserId(userId: String?) {
         if (currentUserId != userId) {
             currentUserId = userId
+            notifyDataSetChanged()
+        }
+    }
+
+    fun setLockedUserIds(ids: Set<String>) {
+        if (lockedUserIds != ids) {
+            lockedUserIds = ids
             notifyDataSetChanged()
         }
     }
@@ -113,7 +122,8 @@ class LandlordMessageAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: MessageListResponseDto) {
             val senderName = item.senderName.ifBlank { "Khách thuê" }
-            binding.tvSenderName.text = senderName
+            val isLocked = !item.senderUserId.isNullOrBlank() && item.senderUserId in lockedUserIds
+            binding.tvSenderName.text = if (isLocked) "$senderName • Tài khoản bị khóa" else senderName
             binding.senderAvatarView.bindPersonal(
                 userId = item.senderUserId ?: senderName,
                 displayName = senderName,

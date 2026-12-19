@@ -16,6 +16,7 @@ import com.rentify.app.core.ui.base.BaseViewModel
 import com.rentify.app.landlord.data.repository.LandlordBuildingRepository
 import com.rentify.app.landlord.data.repository.LandlordContractRepository
 import com.rentify.app.landlord.data.repository.LandlordMediaRepository
+import com.rentify.app.landlord.data.repository.LandlordRoomRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,7 +52,8 @@ sealed interface ContractActionUiState {
 class ContractViewModel(
     private val contractRepository: LandlordContractRepository,
     private val buildingRepository: LandlordBuildingRepository? = null,
-    private val mediaRepository: LandlordMediaRepository? = null
+    private val mediaRepository: LandlordMediaRepository? = null,
+    private val roomRepository: LandlordRoomRepository? = null
 ) : BaseViewModel() {
 
     private val _contractListState = MutableStateFlow<ContractListUiState>(ContractListUiState.Loading)
@@ -68,6 +70,9 @@ class ContractViewModel(
 
     private val _contractTemplates = MutableStateFlow<List<ContractTemplateItemDto>>(emptyList())
     val contractTemplates: StateFlow<List<ContractTemplateItemDto>> = _contractTemplates.asStateFlow()
+
+    private val _roomLocationInfo = MutableStateFlow<Pair<String?, String?>?>(null)
+    val roomLocationInfo: StateFlow<Pair<String?, String?>?> = _roomLocationInfo.asStateFlow()
 
     private val _actionState = MutableStateFlow<ContractActionUiState>(ContractActionUiState.Idle)
     val actionState: StateFlow<ContractActionUiState> = _actionState.asStateFlow()
@@ -140,6 +145,9 @@ class ContractViewModel(
                     val detail = result.data.data
                     if (detail != null) {
                         _contractDetailState.value = ContractDetailUiState.Success(detail)
+                        if (detail.roomId.isNotBlank()) {
+                            loadRoomLocationLabel(detail.roomId)
+                        }
                     } else {
                         _contractDetailState.value = ContractDetailUiState.Error("Không tìm thấy hợp đồng")
                     }
@@ -152,6 +160,21 @@ class ContractViewModel(
                 }
                 is NetworkResult.UnknownError -> {
                     _contractDetailState.value = ContractDetailUiState.Error("Không thể tải chi tiết hợp đồng")
+                }
+            }
+        }
+    }
+
+    private fun loadRoomLocationLabel(roomId: String) {
+        val repo = roomRepository ?: return
+        viewModelScope.launch {
+            val result = repo.getRoomDetail(roomId)
+            if (result is NetworkResult.Success) {
+                val room = result.data.data ?: return@launch
+                val rName = room.name.takeIf { it.isNotBlank() }?.let { "Phòng $it" }
+                val bName = room.buildingName.takeIf { it.isNotBlank() }
+                if (rName != null || bName != null) {
+                    _roomLocationInfo.value = rName to bName
                 }
             }
         }
@@ -274,7 +297,7 @@ class ContractViewModel(
             val result = repo.uploadMedia(
                 ownerType = "contract",
                 ownerId = contractId,
-                purpose = "signed_contract",
+                purpose = "contract_signed",
                 fileBytes = fileBytes,
                 fileName = fileName,
                 contentType = contentType
@@ -327,7 +350,19 @@ class ContractViewModel(
                     loadContractDetail(contractId)
                 }
                 is NetworkResult.ApiError -> {
-                    _actionState.value = ContractActionUiState.Error(result.error?.message ?: "Trả phòng thất bại")
+                    val code = result.error?.code.orEmpty()
+                    val msg = when (code) {
+                        "SETTLEMENT_NOT_READY" ->
+                            "Chưa đủ điều kiện trả phòng: tháng hiện tại cần có ít nhất 1 hóa đơn đã phát hành và không còn hóa đơn đang chờ (pending)."
+                        "CONTRACT_NOT_ACTIVE" -> "Chỉ có thể trả phòng khi hợp đồng đang hiệu lực."
+                        "LEFT_DATE_INVALID" -> "Ngày trả phòng không hợp lệ (trước ngày vào ở của thành viên đang ở)."
+                        "VALIDATION_FAILED" -> "Ngày trả phòng không hợp lệ (phải nằm từ ngày bắt đầu hợp đồng đến hôm nay)."
+                        "CONTRACT_HANDOVER_CONFLICT" -> "Ngày bàn giao xung đột với dữ liệu bàn giao đã ghi nhận trước đó."
+                        "RESOURCE_NOT_FOUND" -> "Không tìm thấy hợp đồng."
+                        "FORBIDDEN", "ACCOUNT_LOCKED" -> "Tài khoản không có quyền thực hiện thao tác này."
+                        else -> result.error?.message?.takeIf { it.isNotBlank() } ?: "Trả phòng thất bại ($code)"
+                    }
+                    _actionState.value = ContractActionUiState.Error(msg)
                 }
                 is NetworkResult.NetworkError -> {
                     _actionState.value = ContractActionUiState.Error("Lỗi kết nối mạng")
@@ -390,7 +425,16 @@ class ContractViewModel(
                     loadContractMembers(request.contractId)
                 }
                 is NetworkResult.ApiError -> {
-                    _actionState.value = ContractActionUiState.Error(result.error?.message ?: "Thao tác thất bại")
+                    val code = result.error?.code.orEmpty()
+                    val msg = when (code) {
+                        "CONTRACT_NOT_ACTIVE" -> "Chỉ có thể xóa thành viên khi hợp đồng đang hiệu lực."
+                        "MEMBER_ALREADY_LEFT" -> "Thành viên này đã được ghi nhận rời phòng trước đó."
+                        "LEFT_DATE_INVALID" -> "Ngày rời phòng (hôm nay) không hợp lệ (ngoài thời hạn hợp đồng hoặc trước ngày vào ở)."
+                        "RESOURCE_NOT_FOUND" -> "Không tìm thấy thành viên hoặc hợp đồng."
+                        "FORBIDDEN", "ACCOUNT_LOCKED" -> "Tài khoản không có quyền thực hiện thao tác này."
+                        else -> result.error?.message ?: "Thao tác thất bại ($code)"
+                    }
+                    _actionState.value = ContractActionUiState.Error(msg)
                 }
                 is NetworkResult.NetworkError -> {
                     _actionState.value = ContractActionUiState.Error("Lỗi kết nối mạng")
