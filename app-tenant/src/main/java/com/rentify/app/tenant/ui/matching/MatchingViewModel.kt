@@ -31,6 +31,7 @@ sealed interface MyProfileStatus {
 
 sealed interface MatchingUiEvent {
     data class ShowToast(val message: String) : MatchingUiEvent
+    data class ShowSuccess(val message: String) : MatchingUiEvent
     data class OpenChat(val conversationId: String, val recipientName: String, val recipientAvatarUrl: String?) : MatchingUiEvent
     data object RequestSentSuccess : MatchingUiEvent
     data class RequireProfileVisibility(val reason: String) : MatchingUiEvent
@@ -133,7 +134,7 @@ class MatchingViewModel(
             when (val result = matchingRepository.saveMyRoommateProfile(request)) {
                 is NetworkResult.Success -> {
                     _myProfileStatus.value = MyProfileStatus.Visible(profile.copy(isVisible = true))
-                    _uiEvent.emit(MatchingUiEvent.ShowToast("Đã bật hiển thị hồ sơ ghép bạn thành công!"))
+                    _uiEvent.emit(MatchingUiEvent.ShowSuccess("Đã bật hiển thị hồ sơ ghép bạn thành công!"))
                     loadFeed(isRefresh = true)
                 }
                 is NetworkResult.ApiError -> {
@@ -183,7 +184,8 @@ class MatchingViewModel(
         viewModelScope.launch {
             when (val result = matchingRepository.getMatchRequests(direction = direction)) {
                 is NetworkResult.Success -> {
-                    val requests = result.data.data ?: emptyList()
+                    val requests = (result.data.data ?: emptyList())
+                        .filterNot { it.status.equals("withdrawn", ignoreCase = true) }
                     val counterpartIds = requests.map { if (direction == DIRECTION_INCOMING) it.requesterId else it.targetId }
                     val profiles = profileResolver.resolve(counterpartIds)
                     _requestsState.value = UiState.Success(
@@ -240,7 +242,7 @@ class MatchingViewModel(
         viewModelScope.launch {
             when (val result = matchingRepository.createMatchRequest(targetId)) {
                 is NetworkResult.Success -> {
-                    _uiEvent.emit(MatchingUiEvent.ShowToast("Đã gửi lời mời ghép đôi thành công!"))
+                    _uiEvent.emit(MatchingUiEvent.ShowSuccess("Đã gửi lời mời ghép đôi thành công!"))
                     _uiEvent.emit(MatchingUiEvent.RequestSentSuccess)
                     loadRequests(currentDirection, isRefresh = true)
                 }
@@ -266,7 +268,7 @@ class MatchingViewModel(
         viewModelScope.launch {
             when (val result = matchingRepository.acceptMatchRequest(item.request.id)) {
                 is NetworkResult.Success -> {
-                    _uiEvent.emit(MatchingUiEvent.ShowToast("Đã chấp nhận lời mời ghép đôi!"))
+                    _uiEvent.emit(MatchingUiEvent.ShowSuccess("Đã chấp nhận lời mời ghép đôi!"))
                     loadRequests(currentDirection, isRefresh = true)
                 }
                 is NetworkResult.ApiError -> {
@@ -286,7 +288,7 @@ class MatchingViewModel(
         viewModelScope.launch {
             when (val result = matchingRepository.rejectMatchRequest(item.request.id)) {
                 is NetworkResult.Success -> {
-                    _uiEvent.emit(MatchingUiEvent.ShowToast("Đã từ chối lời mời ghép đôi"))
+                    _uiEvent.emit(MatchingUiEvent.ShowSuccess("Đã từ chối lời mời ghép đôi"))
                     loadRequests(currentDirection, isRefresh = true)
                 }
                 is NetworkResult.ApiError -> {
@@ -306,7 +308,7 @@ class MatchingViewModel(
         viewModelScope.launch {
             when (val result = matchingRepository.withdrawMatchRequest(item.request.id)) {
                 is NetworkResult.Success -> {
-                    _uiEvent.emit(MatchingUiEvent.ShowToast("Đã rút lại lời mời ghép đôi"))
+                    _uiEvent.emit(MatchingUiEvent.ShowSuccess("Đã rút lại lời mời ghép đôi"))
                     loadRequests(currentDirection, isRefresh = true)
                 }
                 is NetworkResult.ApiError -> {

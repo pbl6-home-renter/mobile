@@ -21,7 +21,7 @@ class TenantBuildingRepositoryImpl(
         val summaries = rooms
             .groupBy { it.buildingId }
             .map { (buildingId, buildingRooms) -> summarize(buildingId, buildings[buildingId], buildingRooms) }
-            .sortedBy { it.minRentPrice }
+            .sortedBy { buildingWardResolver.orderIndexOf(it.id) }
         return NetworkResult.Success(summaries)
     }
 

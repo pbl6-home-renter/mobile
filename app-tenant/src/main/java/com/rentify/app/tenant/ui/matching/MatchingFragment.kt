@@ -20,6 +20,7 @@ import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.enableClearFocusOnTouchOutside
 import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.core.ui.extension.showError
+import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.core.ui.R as CoreR
 import com.rentify.app.tenant.databinding.FragmentMatchingBinding
@@ -314,6 +315,7 @@ class MatchingFragment : BaseFragment<FragmentMatchingBinding>(FragmentMatchingB
                     viewModel.uiEvent.collect { event ->
                         when (event) {
                             is MatchingUiEvent.ShowToast -> showError(event.message)
+                            is MatchingUiEvent.ShowSuccess -> showSuccess(event.message)
                             is MatchingUiEvent.OpenChat -> {
                                 val intent = ChatDetailActivity.createIntent(
                                     context = requireContext(),

@@ -1,12 +1,12 @@
 package com.rentify.app.tenant.ui.matching
 
-import androidx.core.content.ContextCompat
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import androidx.core.view.isVisible
 import com.rentify.app.core.ui.base.BaseListAdapter
 import com.rentify.app.core.ui.base.simpleDiff
 import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.core.ui.extension.toDisplayDateTime
-import com.rentify.app.core.ui.R as CoreR
 import com.rentify.app.tenant.data.repository.MatchRequestItem
 import com.rentify.app.tenant.databinding.ItemMatchRequestBinding
 
@@ -33,32 +33,23 @@ class MatchRequestAdapter(
 
         binding.ivUserAvatar.bindPersonal(user.id, user.name, user.avatarUrl)
 
-        val prefix = if (isIncoming) "Từ: " else "Gửi tới: "
-        binding.tvUserName.text = "$prefix${user.name}"
+        binding.tvUserName.text = user.name
         binding.tvCreatedAt.text = request.createdAt.toDisplayDateTime()
 
         // Status Tag
-        when (request.status.lowercase()) {
-            "pending" -> {
-                binding.tvRequestStatusBadge.text = if (isIncoming) "Chờ bạn phản hồi" else "Đang chờ đối phương"
-                binding.tvRequestStatusBadge.setTextColor(ContextCompat.getColor(context, CoreR.color.rentify_warning))
-            }
-            "accepted" -> {
-                binding.tvRequestStatusBadge.text = "Đã ghép đôi thành công"
-                binding.tvRequestStatusBadge.setTextColor(ContextCompat.getColor(context, CoreR.color.rentify_success))
-            }
-            "rejected" -> {
-                binding.tvRequestStatusBadge.text = "Đã từ chối"
-                binding.tvRequestStatusBadge.setTextColor(ContextCompat.getColor(context, CoreR.color.rentify_error))
-            }
-            "withdrawn" -> {
-                binding.tvRequestStatusBadge.text = "Đã rút lời mời"
-                binding.tvRequestStatusBadge.setTextColor(ContextCompat.getColor(context, CoreR.color.rentify_neutral))
-            }
-            else -> {
-                binding.tvRequestStatusBadge.text = request.status
-                binding.tvRequestStatusBadge.setTextColor(ContextCompat.getColor(context, CoreR.color.rentify_neutral))
-            }
+        val (statusLabel, textColor, bgColor) = when (request.status.lowercase()) {
+            "pending" -> Triple("Chờ phản hồi", Color.parseColor("#C2410C"), Color.parseColor("#FFF7ED"))
+            "accepted" -> Triple("Đã ghép đôi", Color.parseColor("#15803D"), Color.parseColor("#DCFCE7"))
+            "rejected" -> Triple("Đã từ chối", Color.parseColor("#B91C1C"), Color.parseColor("#FEE2E2"))
+            "withdrawn" -> Triple("Đã rút", Color.parseColor("#475569"), Color.parseColor("#F1F5F9"))
+            else -> Triple(request.status, Color.parseColor("#475569"), Color.parseColor("#F1F5F9"))
+        }
+        binding.tvRequestStatusBadge.text = statusLabel
+        binding.tvRequestStatusBadge.setTextColor(textColor)
+        binding.tvRequestStatusBadge.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 999f
+            setColor(bgColor)
         }
 
         // Actions visibility

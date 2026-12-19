@@ -27,13 +27,20 @@ class BuildingWardResolver(
         }
     }
 
+    fun orderIndexOf(buildingId: String): Int = orderIndexById[buildingId] ?: Int.MAX_VALUE
+
     private suspend fun loadAllBuildings() {
         var pageNo = 1
         var hasNextPage: Boolean
+        var orderIndex = 0
+        orderIndexById.clear()
         do {
             val result = safeApiCall { buildingApiService.getPublicBuildings(pageNo = pageNo) }
             if (result !is NetworkResult.Success) return
-            result.data.data.forEach { cache[it.id] = it }
+            result.data.data.forEach {
+                cache[it.id] = it
+                orderIndexById.putIfAbsent(it.id, orderIndex++)
+            }
             hasNextPage = result.data.pagination?.hasNextPage == true
             pageNo++
         } while (hasNextPage && pageNo <= MAX_PAGES)
@@ -49,6 +56,7 @@ class BuildingWardResolver(
     private companion object {
         const val MAX_PAGES = 20
         val cache = ConcurrentHashMap<String, BuildingPublicResponseDto>()
+        val orderIndexById = ConcurrentHashMap<String, Int>()
         val mutex = Mutex()
     }
 }

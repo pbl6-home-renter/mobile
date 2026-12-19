@@ -13,6 +13,7 @@ import com.rentify.app.core.ui.base.BaseActivity
 import com.rentify.app.core.ui.extension.applySystemBarsPadding
 import com.rentify.app.core.ui.extension.setOnSingleClickListener
 import com.rentify.app.core.ui.extension.showError
+import com.rentify.app.core.ui.extension.showSuccess
 import com.rentify.app.core.ui.extension.toVnd
 import com.rentify.app.core.ui.state.UiState
 import com.rentify.app.tenant.databinding.ActivityRoommateDetailBinding
@@ -77,6 +78,7 @@ class RoommateDetailActivity : BaseActivity<ActivityRoommateDetailBinding>(Activ
                     viewModel.uiEvent.collect { event ->
                         when (event) {
                             is RoommateDetailUiEvent.ShowToast -> showError(event.message)
+                            is RoommateDetailUiEvent.ShowSuccess -> showSuccess(event.message)
                             is RoommateDetailUiEvent.RequestSentSuccess -> {
                                 binding.btnSendMatchRequest.isEnabled = false
                                 binding.btnSendMatchRequest.text = "Đã gửi lời mời ghép đôi"
